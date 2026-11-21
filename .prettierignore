@@ -1,0 +1,6 @@
+dist
+coverage
+node_modules
+src/platform/sync/schema.snapshot.json
+src/ui-kit/icons/generated
+src/features/index.js

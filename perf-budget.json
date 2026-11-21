@@ -1,0 +1,12 @@
+{
+  "firstLoadGzipKB": {
+    "target": 156,
+    "warn": 160,
+    "fail": 180
+  },
+  "notes": "ci-cd.md stage 6 / F26 9.15. Using the 10 KB headroom needs a size-waiver label and a design-system 7.5 update.",
+  "interaction": {
+    "inpMs": 100,
+    "longTaskMs": 50
+  }
+}

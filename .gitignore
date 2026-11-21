@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.ladle/
+build/
+.env
+.env.local
+.DS_Store
+.idea/
+.vscode/
+tmp/
+.env*
+*.log
+.opencode/
+egm-review/**/set/

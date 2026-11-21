@@ -1,0 +1,149 @@
+# Replace @draqen/<team> handles with real teams. Features are owned by their feature doc owners.
+* @draqen/platform-leads
+
+/src/main.js @draqen/f26-owners
+/src/element/ @draqen/f26-owners
+/src/app/ @draqen/f26-owners
+/src/platform/ @draqen/f26-owners
+/src/ui-kit/ @draqen/design-system-owners
+/scripts/ @draqen/f26-owners
+/tools/ @draqen/f26-owners
+/e2e/fixtures/ @draqen/f26-owners
+/e2e/tests/shell/ @draqen/f26-owners
+/size-limit.json @draqen/platform-leads
+/perf-budget.json @draqen/platform-leads
+/eslint.config.js @draqen/platform-leads
+/.github/ @draqen/f27-owners
+
+/src/features/access-tools/ @draqen/f02-owners   # F02
+/e2e/tests/access-tools/ @draqen/f02-owners
+/src/features/admin-access/ @draqen/f02-owners   # F02
+/e2e/tests/admin-access/ @draqen/f02-owners
+/src/features/admin-api-keys/ @draqen/f19-owners   # F19
+/e2e/tests/admin-api-keys/ @draqen/f19-owners
+/src/features/admin-data/ @draqen/f21-owners   # F21
+/e2e/tests/admin-data/ @draqen/f21-owners
+/src/features/admin-fields/ @draqen/f06-owners   # F06
+/e2e/tests/admin-fields/ @draqen/f06-owners
+/src/features/admin-issue-types/ @draqen/f06-owners   # F06
+/e2e/tests/admin-issue-types/ @draqen/f06-owners
+/src/features/admin-oauth/ @draqen/f19-owners   # F19
+/e2e/tests/admin-oauth/ @draqen/f19-owners
+/src/features/admin-teams/ @draqen/f03-owners   # F03
+/e2e/tests/admin-teams/ @draqen/f03-owners
+/src/features/admin-webhooks/ @draqen/f19-owners   # F19
+/e2e/tests/admin-webhooks/ @draqen/f19-owners
+/src/features/admin-workflow/ @draqen/f06-owners   # F06
+/e2e/tests/admin-workflow/ @draqen/f06-owners
+/src/features/admin-workspace/ @draqen/f03-owners   # F03
+/e2e/tests/admin-workspace/ @draqen/f03-owners
+/src/features/api-explorer/ @draqen/f28-owners   # F28
+/e2e/tests/api-explorer/ @draqen/f28-owners
+/src/features/api-usage/ @draqen/f19-owners   # F19
+/e2e/tests/api-usage/ @draqen/f19-owners
+/src/features/attachments/ @draqen/f05-owners   # F05
+/e2e/tests/attachments/ @draqen/f05-owners
+/src/features/audit/ @draqen/f22-owners   # F22
+/e2e/tests/audit/ @draqen/f22-owners
+/src/features/auth/ @draqen/f01-owners   # F01
+/e2e/tests/auth/ @draqen/f01-owners
+/src/features/automation/ @draqen/f18-owners   # F18
+/e2e/tests/automation/ @draqen/f18-owners
+/src/features/billing/ @draqen/f25-owners   # F25
+/e2e/tests/billing/ @draqen/f25-owners
+/src/features/blueprints/ @draqen/f03-owners   # F03
+/e2e/tests/blueprints/ @draqen/f03-owners
+/src/features/bulk/ @draqen/f22-owners   # F22
+/e2e/tests/bulk/ @draqen/f22-owners
+/src/features/comments/ @draqen/f05-owners   # F05
+/e2e/tests/comments/ @draqen/f05-owners
+/src/features/config-drafts/ @draqen/f03-owners   # F03
+/e2e/tests/config-drafts/ @draqen/f03-owners
+/src/features/customer-people/ @draqen/f02-owners   # F02
+/e2e/tests/customer-people/ @draqen/f02-owners
+/src/features/customer-portal/ @draqen/f14-owners   # F14
+/e2e/tests/customer-portal/ @draqen/f14-owners
+/src/features/customers/ @draqen/f14-owners   # F14
+/e2e/tests/customers/ @draqen/f14-owners
+/src/features/cycles/ @draqen/f11-owners   # F11
+/e2e/tests/cycles/ @draqen/f11-owners
+/src/features/dashboards/ @draqen/f23-owners   # F23
+/e2e/tests/dashboards/ @draqen/f23-owners
+/src/features/docs/ @draqen/f12-owners   # F12
+/e2e/tests/docs/ @draqen/f12-owners
+/src/features/fields/ @draqen/f06-owners   # F06
+/e2e/tests/fields/ @draqen/f06-owners
+/src/features/filters/ @draqen/f07-owners   # F07
+/e2e/tests/filters/ @draqen/f07-owners
+/src/features/gates/ @draqen/f06-owners   # F06
+/e2e/tests/gates/ @draqen/f06-owners
+/src/features/home/ @draqen/f09-owners   # F09
+/e2e/tests/home/ @draqen/f09-owners
+/src/features/inbox/ @draqen/f17-owners   # F17
+/e2e/tests/inbox/ @draqen/f17-owners
+/src/features/instance-admin/ @draqen/f25-owners   # F25
+/e2e/tests/instance-admin/ @draqen/f25-owners
+/src/features/instance-console/ @draqen/f25-owners   # F25
+/e2e/tests/instance-console/ @draqen/f25-owners
+/src/features/instance-login/ @draqen/f01-owners   # F01
+/e2e/tests/instance-login/ @draqen/f01-owners
+/src/features/integrations/ @draqen/f20-owners   # F20
+/e2e/tests/integrations/ @draqen/f20-owners
+/src/features/issue-create/ @draqen/f04-owners   # F04
+/e2e/tests/issue-create/ @draqen/f04-owners
+/src/features/issue-detail/ @draqen/f05-owners   # F05
+/e2e/tests/issue-detail/ @draqen/f05-owners
+/src/features/issue-lifecycle/ @draqen/f04-owners   # F04
+/e2e/tests/issue-lifecycle/ @draqen/f04-owners
+/src/features/issue-list/ @draqen/f08-owners   # F08
+/e2e/tests/issue-list/ @draqen/f08-owners
+/src/features/issue-share/ @draqen/f02-owners   # F02
+/e2e/tests/issue-share/ @draqen/f02-owners
+/src/features/kb/ @draqen/f13-owners   # F13
+/e2e/tests/kb/ @draqen/f13-owners
+/src/features/my-issues/ @draqen/f09-owners   # F09
+/e2e/tests/my-issues/ @draqen/f09-owners
+/src/features/navigation/ @draqen/f09-owners   # F09
+/e2e/tests/navigation/ @draqen/f09-owners
+/src/features/notifications/ @draqen/f17-owners   # F17
+/e2e/tests/notifications/ @draqen/f17-owners
+/src/features/oauth-consent/ @draqen/f19-owners   # F19
+/e2e/tests/oauth-consent/ @draqen/f19-owners
+/src/features/org-sharing/ @draqen/f02-owners   # F02
+/e2e/tests/org-sharing/ @draqen/f02-owners
+/src/features/preferences/ @draqen/f26-owners   # F26
+/e2e/tests/preferences/ @draqen/f26-owners
+/src/features/projects/ @draqen/f10-owners   # F10
+/e2e/tests/projects/ @draqen/f10-owners
+/src/features/releases/ @draqen/f11-owners   # F11
+/e2e/tests/releases/ @draqen/f11-owners
+/src/features/retention/ @draqen/f22-owners   # F22
+/e2e/tests/retention/ @draqen/f22-owners
+/src/features/rich-text/ @draqen/f05-owners   # F05
+/e2e/tests/rich-text/ @draqen/f05-owners
+/src/features/roadmap/ @draqen/f10-owners   # F10
+/e2e/tests/roadmap/ @draqen/f10-owners
+/src/features/search/ @draqen/f07-owners   # F07
+/e2e/tests/search/ @draqen/f07-owners
+/src/features/security-levels/ @draqen/f22-owners   # F22
+/e2e/tests/security-levels/ @draqen/f22-owners
+/src/features/settings-kit/ @draqen/f03-owners   # F03
+/e2e/tests/settings-kit/ @draqen/f03-owners
+/src/features/sla/ @draqen/f15-owners   # F15
+/e2e/tests/sla/ @draqen/f15-owners
+/src/features/sla-admin/ @draqen/f15-owners   # F15
+/e2e/tests/sla-admin/ @draqen/f15-owners
+/src/features/support-admin/ @draqen/f16-owners   # F16
+/e2e/tests/support-admin/ @draqen/f16-owners
+/src/features/support-desk/ @draqen/f16-owners   # F16
+/e2e/tests/support-desk/ @draqen/f16-owners
+/src/features/support-public/ @draqen/f16-owners   # F16
+/e2e/tests/support-public/ @draqen/f16-owners
+/src/features/translation/ @draqen/f24-owners   # F24
+/e2e/tests/translation/ @draqen/f24-owners
+/src/features/triage/ @draqen/f09-owners   # F09
+/e2e/tests/triage/ @draqen/f09-owners
+/src/features/views/ @draqen/f07-owners   # F07
+/e2e/tests/views/ @draqen/f07-owners
+/src/features/worklog/ @draqen/f05-owners   # F05
+/e2e/tests/worklog/ @draqen/f05-owners
