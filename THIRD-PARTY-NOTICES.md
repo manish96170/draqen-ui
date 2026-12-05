@@ -587,7 +587,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | object.fromentries | 2.0.8 | MIT|
 | object.values | 1.2.1 | MIT|
 | on-finished | 2.4.2 | MIT|
-| only | 0.0.2 | MIT (read from the package readme; no licence field and no licence file in the package)|
+| only | 0.0.2 | UNVERIFIED (no licence field and no licence file in the package; the package readme carries MIT text, Copyright 2012 TJ Holowaychuk) |
 | open | 10.2.0 | MIT|
 | optionator | 0.9.4 | MIT|
 | outvariant | 1.4.3 | MIT|
