@@ -82,7 +82,7 @@ describe('hooks', () => {
   });
 
   it('useT identity is stable until the locale changes', async () => {
-    const i18n = createI18n({ locale: 'en', loaders });
+    const i18n = createI18n({ locale: 'en', loaders, dev: false });
     await i18n.load(['common']);
     /** @type {unknown[]} */
     const seen = [];
@@ -103,7 +103,7 @@ describe('hooks', () => {
   });
 
   it('unsubscribes on unmount', async () => {
-    const i18n = createI18n({ locale: 'en', loaders });
+    const i18n = createI18n({ locale: 'en', loaders, dev: false });
     mount(
       <I18nProvider i18n={i18n}>
         <Probe />
@@ -116,7 +116,7 @@ describe('hooks', () => {
   });
 
   it('useNamespaces loads on mount', async () => {
-    const i18n = createI18n({ locale: 'en', loaders });
+    const i18n = createI18n({ locale: 'en', loaders, dev: false });
     function Page() {
       useNamespaces(['common']);
       return <span id="m">{useT()('common.hello.title.label', { name: 'Z' })}</span>;
@@ -140,7 +140,7 @@ describe('hooks', () => {
 
 describe('rich text and injection', () => {
   const setup = async () => {
-    const i18n = createI18n({ locale: 'en', loaders });
+    const i18n = createI18n({ locale: 'en', loaders, dev: false });
     await i18n.load(['common']);
     return i18n;
   };
