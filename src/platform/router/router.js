@@ -5,12 +5,12 @@
 import { createChunkLoader } from './chunks.js';
 import { authErrorOf, evaluateGuard } from './guards.js';
 import { compileRoutes, matchPath, parseTo } from './match.js';
-import { START, titleOf, warmChunks } from './state.js';
+import { locationOf, recordVia, sameLocation, START, titleOf, warmChunks } from './state.js';
 
 /** @typedef {import('../features/defineFeature.js').RouteDef} RouteDef */
 /** @typedef {import('./history.js').History} History */
 /** @typedef {import('./guards.js').GuardContext} GuardContext */
-/** @typedef {{ path: string, search: string, routeId: string | null, params: Record<string, string>,
+/** @typedef {{ path: string, search: string, hash: string, routeId: string | null, params: Record<string, string>,
  *   status: 'idle' | import('./guards.js').Status, Page: Function | null, pending: boolean,
  *   title: string }} RouterState */
 /** @typedef {{ path: string, fullPath: string, replace: boolean, routeId: string | null, title: string }} NavigateDetail */
@@ -51,6 +51,15 @@ export class Router {
   };
   /** @param {string} to */
   href = (to) => this.#base + to;
+
+  /** `base-path` changed after boot: new links and events use it at once and the address bar is rewritten. @param {string} [basePath] */
+  setBasePath(basePath = '') {
+    const next = basePath.replace(/\/+$/, '');
+    if (next === this.#base) return;
+    this.#base = next;
+    this.#o.history.setBase?.(next);
+    if (this.#state.status !== 'idle') this.#o.history.replace(locationOf(this.#state));
+  }
   back = () => this.#o.history.back();
   forward = () => this.#o.history.forward();
   /** @param {-1 | 1} delta */
@@ -69,17 +78,19 @@ export class Router {
   setHost = (to) => this.#go(to, 'host');
 
   /** The session or permissions changed: run the guards again for the current location. */
-  revalidate = () => {
-    const { status, path, search } = this.#state;
-    return status === 'idle' ? Promise.resolve(false) : this.#go(path + search, 'init');
-  };
+  revalidate = () => this.#again();
 
   /** Registry changed (dev features arrive late): re-resolve the current location. @param {readonly RouteDef[]} routes */
   setRoutes(routes) {
     this.#compiled = compileRoutes(routes);
     this.#warmed.clear();
-    const { status, path, search } = this.#state;
-    return status === 'idle' ? Promise.resolve(false) : this.#go(path + search, 'init');
+    return this.#again();
+  }
+
+  #again() {
+    return this.#state.status === 'idle'
+      ? Promise.resolve(false)
+      : this.#go(locationOf(this.#state), 'init');
   }
 
   dispose = () => {
@@ -92,13 +103,14 @@ export class Router {
 
   /** Warms a route (chunk, then data) without navigating: hover, focus, touchstart. Never throws. @param {string} to */
   async prefetch(to) {
+    if (this.#disposed) return;
     const parsed = parseTo(to);
     const hit = parsed && matchPath(this.#compiled, parsed.path);
     if (!hit || this.#decide(hit.route).status !== 'ok') return;
     const key = parsed.path + parsed.search;
     try {
       await this.#load(hit.route);
-      if (this.#warmed.has(key)) return;
+      if (this.#disposed || this.#warmed.has(key)) return;
       this.#warmed.add(key);
       await hit.route.prefetch?.data?.(hit.params, { search: parsed.search });
     } catch {
@@ -126,13 +138,18 @@ export class Router {
       );
       return false;
     }
-    const { path, search } = this.#state;
-    if (via === 'host' && parsed.path === path && parsed.search === search) return false;
+    if (via === 'host' && sameLocation(parsed, this.#state)) return false;
     const mine = ++this.#ticket;
     const hit = matchPath(this.#compiled, parsed.path);
     const decision = this.#decide(hit?.route);
     const page = await this.#page(hit?.route, decision.status, mine);
-    if (!page || mine !== this.#ticket || this.#disposed) return false;
+    if (mine !== this.#ticket || this.#disposed) return false;
+    if (!page) {
+      // A popped location that cannot be shown: put the previous URL back so the bar matches the page.
+      if (via === 'pop' && this.#state.status !== 'idle')
+        this.#o.history.replace(locationOf(this.#state));
+      return false;
+    }
     this.#commit({ ...parsed, hit, status: decision.status, Page: page.Page, via });
     return true;
   }
@@ -158,24 +175,17 @@ export class Router {
     }
   }
 
-  /** @param {{ path: string, search: string, hit: { route: RouteDef, params: Record<string, string> } | null,
+  /** @param {{ path: string, search: string, hash: string, hit: { route: RouteDef, params: Record<string, string> } | null,
    *   status: RouterState['status'], Page: Function | null, via: Via }} c */
-  #commit({ path, search, hit, status, Page, via }) {
-    const loc = path + search;
-    this.#record(via, loc);
+  #commit({ path, search, hash, hit, status, Page, via }) {
+    const loc = path + search + hash;
+    recordVia(this.#o.history, via, loc);
     const params = hit?.params ?? {};
     const title = titleOf(hit?.route, params, this.#o.t);
     const routeId = hit?.route.id ?? null;
-    this.#publish({ path, search, routeId, params, status, Page, pending: false, title });
+    this.#publish({ path, search, hash, routeId, params, status, Page, pending: false, title });
     this.#announce({ via, loc, routeId, title, status });
     if (Page) warmChunks(hit?.route);
-  }
-
-  /** `pop` came from the history itself; push and host add an entry, the rest replace the current one. @param {Via} via @param {string} loc */
-  #record(via, loc) {
-    const { history } = this.#o;
-    if (via === 'push' || via === 'host') history.push(loc);
-    else if (via !== 'pop') history.replace(loc);
   }
 
   /** The host bridge: auth errors for session and membership, one event per internal transition. @param {{ via: Via, loc: string, routeId: string | null, title: string, status: RouterState['status'] }} c */

@@ -46,7 +46,7 @@ export const usePrefetch = () => useRouter().prefetch;
 /** @returns {[URLSearchParams, (next: URLSearchParams | Record<string, string>, opts?: { replace?: boolean }) => void]} */
 export function useSearchParams() {
   const router = useRouter();
-  const { search, path } = useRoute();
+  const { search, path, hash } = useRoute();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const set = useCallback(
     (
@@ -54,22 +54,23 @@ export function useSearchParams() {
       /** @type {{ replace?: boolean } | undefined} */ opts,
     ) => {
       const q = new URLSearchParams(next).toString();
-      void router.navigate(path + (q ? `?${q}` : ''), opts);
+      void router.navigate(path + (q ? `?${q}` : '') + hash, opts);
     },
-    [router, path],
+    [router, path, hash],
   );
   return [params, set];
 }
 
-/** A click the browser should handle itself: modified, not the main button, or aimed at another browsing context. @param {import('react').MouseEvent<HTMLAnchorElement>} e @param {string | undefined} target */
-const isBrowserClick = (e, target) =>
+/** A click the browser should handle itself: modified, not the main button, aimed at another browsing context, or a download. @param {import('react').MouseEvent<HTMLAnchorElement>} e @param {string | undefined} target @param {unknown} download */
+const isBrowserClick = (e, target, download) =>
   e.defaultPrevented ||
   e.button !== 0 ||
   e.metaKey ||
   e.ctrlKey ||
   e.shiftKey ||
   e.altKey ||
-  (!!target && target !== '_self');
+  (!!target && target !== '_self') ||
+  (download !== undefined && download !== false && download !== null);
 
 /** Hover intent (150 ms), focus and touchstart warm the target route. @param {string} to @param {boolean} enabled */
 function useIntent(to, enabled) {
@@ -90,7 +91,7 @@ function useIntent(to, enabled) {
 
 /**
  * Anchor that navigates internally. Prefetches after a 150 ms hover intent, on focus and on touchstart.
- * Modified clicks, other buttons and `target` fall through to the browser.
+ * Modified clicks, other buttons, `target` and `download` fall through to the browser.
  * @param {{ to: string, replace?: boolean, prefetch?: boolean } & Omit<import('react').ComponentProps<'a'>, 'href'>} props
  */
 export function Link({ to, replace, prefetch = true, ...rest }) {
@@ -106,7 +107,7 @@ export function Link({ to, replace, prefetch = true, ...rest }) {
     href: router.href(to),
     onClick(/** @type {import('react').MouseEvent<HTMLAnchorElement>} */ e) {
       rest.onClick?.(e);
-      if (isBrowserClick(e, rest.target)) return;
+      if (isBrowserClick(e, rest.target, rest.download)) return;
       e.preventDefault();
       void router.navigate(to, { replace });
     },
