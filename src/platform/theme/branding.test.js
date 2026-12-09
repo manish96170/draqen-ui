@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearBranding, setBranding, validateBranding } from './branding.js';
+import { clearBranding, setBranding, suppressBranding, validateBranding } from './branding.js';
 import { contrastRatio } from './color.js';
 
 const root = () => document.createElement('div');
@@ -67,6 +67,26 @@ describe('validateBranding', () => {
     expect(validateBranding({ 'text-on-accent': '#FFFFFF' }).ok).toBe(false);
   });
 
+  it('rejects a hover colour without an accent, and an explicit hover that fails AA', () => {
+    expect(validateBranding({ 'accent-solid-hover': '#0A5A54' }).ok).toBe(false);
+    expect(
+      validateBranding({ 'accent-solid': '#0F766E', 'accent-solid-hover': '#777777' }).ok,
+    ).toBe(false);
+    expect(
+      validateBranding({ 'accent-solid': '#0F766E', 'accent-solid-hover': '#0A5A54' }).ok,
+    ).toBe(true);
+  });
+
+  it('derives a hover colour that holds AA for light accents with dark text', () => {
+    const r = validateBranding({ 'accent-solid': '#FDE68A' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(
+      contrastRatio(r.values['text-on-accent'], r.values['accent-solid-hover']),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(r.values['accent-solid-hover']).not.toBe(r.values['accent-solid']);
+  });
+
   it('rejects non-objects', () => {
     expect(validateBranding(/** @type {any} */ (null)).ok).toBe(false);
   });
@@ -99,5 +119,29 @@ describe('setBranding / clearBranding', () => {
     setBranding(el, { 'accent-solid': '#0F766E', 'accent-solid-hover': '#0A5A54' });
     setBranding(el, { 'accent-solid': '#7C3AED' });
     expect(el.style.getPropertyValue('--dq-accent-solid-hover')).not.toBe('#0a5a54');
+  });
+});
+
+describe('suppressBranding (high contrast, forced colours)', () => {
+  it('withholds the brand while suppressed and restores it afterwards', () => {
+    const el = root();
+    setBranding(el, { 'accent-solid': '#0F766E' });
+    suppressBranding(el, true);
+    expect(el.getAttribute('style') ?? '').not.toContain('--dq-');
+    suppressBranding(el, false);
+    expect(el.style.getPropertyValue('--dq-accent-solid')).toBe('#0f766e');
+  });
+
+  it('does not apply a brand set while suppressed until suppression ends', () => {
+    const el = root();
+    suppressBranding(el, true);
+    expect(setBranding(el, { 'accent-solid': '#0F766E' }).ok).toBe(true);
+    expect(el.getAttribute('style') ?? '').not.toContain('--dq-');
+    suppressBranding(el, false);
+    expect(el.style.getPropertyValue('--dq-accent-solid')).toBe('#0f766e');
+    clearBranding(el);
+    suppressBranding(el, true);
+    suppressBranding(el, false);
+    expect(el.getAttribute('style') ?? '').not.toContain('--dq-');
   });
 });

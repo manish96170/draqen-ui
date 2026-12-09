@@ -1,6 +1,8 @@
 // Theme selection (F26-U05). The `theme` attribute of <draqen-app> maps to `data-theme` on the app root
 // (.dq-root); tokens.css does the rest. No React here: the binding is plain DOM + matchMedia.
 
+import { suppressBranding } from './branding.js';
+
 export const THEME_SETTINGS = ['system', 'light', 'dark', 'high-contrast'];
 const QUERIES = {
   dark: '(prefers-color-scheme: dark)',
@@ -27,6 +29,18 @@ export function resolveTheme(setting, env = {}) {
   return env.dark ? 'dark' : 'light';
 }
 
+/** Safari before 14 only has the deprecated addListener/removeListener. @param {MediaQueryList | undefined} mq @param {() => void} fn */
+function listen(mq, fn) {
+  if (typeof mq?.addEventListener === 'function') mq.addEventListener('change', fn);
+  else mq?.addListener?.(fn);
+}
+
+/** @param {MediaQueryList | undefined} mq @param {() => void} fn */
+function unlisten(mq, fn) {
+  if (typeof mq?.removeEventListener === 'function') mq.removeEventListener('change', fn);
+  else mq?.removeListener?.(fn);
+}
+
 /**
  * Keep `data-theme` on `root` in sync with a setting and, for `system`, with the OS preferences.
  * @param {HTMLElement} root @param {string | null} setting @param {typeof globalThis} [env]
@@ -39,9 +53,11 @@ export function bindTheme(root, setting, env = globalThis) {
   );
   const apply = () => {
     const state = Object.fromEntries(lists.map(([k, mq]) => [k, Boolean(mq?.matches)]));
-    root.setAttribute('data-theme', resolveTheme(current, state));
+    const resolved = resolveTheme(current, state);
+    root.setAttribute('data-theme', resolved);
+    suppressBranding(root, resolved === 'high-contrast' || state.forced);
   };
-  for (const [, mq] of lists) mq?.addEventListener?.('change', apply);
+  for (const [, mq] of lists) listen(mq, apply);
   apply();
   return {
     set(next) {
@@ -49,7 +65,7 @@ export function bindTheme(root, setting, env = globalThis) {
       apply();
     },
     dispose() {
-      for (const [, mq] of lists) mq?.removeEventListener?.('change', apply);
+      for (const [, mq] of lists) unlisten(mq, apply);
     },
   };
 }

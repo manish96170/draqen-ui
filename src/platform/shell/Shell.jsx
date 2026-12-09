@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { Outlet } from '@/platform/router/react.jsx';
 
 // React Aria widgets are lazy: the shell chunk stays small and widgets load on first use.
 const ProbeDialog = lazy(() => import('./ProbeDialog.jsx'));
@@ -14,6 +15,7 @@ export function Shell({ mode, mount, debug }) {
       <header data-dq-slot="header" />
       <nav data-dq-slot="sidebar" aria-label="Sidebar" />
       <main data-dq-slot="main">
+        <Outlet />
         {debug ? (
           <Suspense fallback={null}>
             <ProbeDialog />

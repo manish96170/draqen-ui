@@ -281,3 +281,19 @@ describe('formatters follow the injected locale and zone', () => {
     expect(i18n.t('common.d.d.d', { d, n: 1234.5 })).toContain('12:30');
   });
 });
+
+describe('locale resolution', () => {
+  it('routes the constructor and setLocale through resolveLocale', async () => {
+    const i18n = createI18n({ locale: 'en_gb', loaders: loaderOf() });
+    expect(i18n.locale).toBe('en-GB');
+    expect(createI18n({ locale: 'zz-ZZ', loaders: loaderOf() }).locale).toBe('en');
+    expect(createI18n({ locale: 'not a tag!', loaders: loaderOf() }).locale).toBe('en');
+    await i18n.setLocale('FR_ca');
+    expect(i18n.locale).toBe('fr-CA');
+    await i18n.setLocale('es-419');
+    expect(i18n.locale).toBe('es-MX');
+    await i18n.setLocale('zz');
+    expect(i18n.locale).toBe('en');
+    expect(i18n.dir).toBe('ltr');
+  });
+});

@@ -110,12 +110,12 @@ export function evaluate(nodes, params, env) {
   return run(nodes, params ?? {}, env, null);
 }
 
-/** @param {Part[]} parts @returns {string} tags dropped, <br/> becomes a newline */
+/** @param {Part[]} parts @returns {string} tags dropped */
 export function toText(parts) {
   let out = '';
   for (const p of parts) {
     if (typeof p === 'string') out += p;
-    else out += p.tag === 'br' ? '\n' : toText(p.children);
+    else out += toText(p.children);
   }
   return out;
 }

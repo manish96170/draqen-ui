@@ -20,6 +20,21 @@ function darken(hex, amount) {
   return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
+/** @param {string} hex @param {number} amount 0..1 mixed towards white */
+function lighten(hex, amount) {
+  const rgb = /** @type {number[]} */ (parseHex(hex)).map((v) =>
+    Math.round(v + (255 - v) * amount),
+  );
+  return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+/** Hover goes darker; when that loses contrast with the text colour (dark text on a light accent) it goes lighter.
+ * @param {string} accent @param {string} text @returns {string} */
+function deriveHover(accent, text) {
+  const ok = (/** @type {string} */ c) => !text || contrastRatio(text, c) >= MIN_TEXT;
+  return [darken(accent, 0.12), lighten(accent, 0.12)].find(ok) ?? darken(accent, 0.12);
+}
+
 /** @param {string} bg @returns {string | null} white or near-black, whichever holds AA on bg */
 const readableOn = (bg) => [LIGHT, DARK].find((c) => contrastRatio(c, bg) >= MIN_TEXT) ?? null;
 
@@ -43,7 +58,7 @@ function parseInput(input) {
 /** @param {Record<string, string>} v fills in text-on-accent and hover; returns contrast errors */
 function completeAndCheck(v) {
   v['text-on-accent'] ??= readableOn(v['accent-solid']) ?? '';
-  v['accent-solid-hover'] ??= darken(v['accent-solid'], 0.12);
+  v['accent-solid-hover'] ??= deriveHover(v['accent-solid'], v['text-on-accent']);
   return ['accent-solid', 'accent-solid-hover']
     .filter((bg) => !v['text-on-accent'] || contrastRatio(v['text-on-accent'], v[bg]) < MIN_TEXT)
     .map((bg) => `text-on-accent on ${bg} is below ${MIN_TEXT}:1`);
@@ -57,8 +72,8 @@ export function validateBranding(input) {
   if (input === null || typeof input !== 'object')
     return { ok: false, errors: ['branding must be an object'] };
   const { values, errors } = parseInput(input);
-  if (!errors.length && values['text-on-accent'] && !values['accent-solid'])
-    errors.push('text-on-accent needs accent-solid');
+  if (!errors.length && !values['accent-solid'] && Object.keys(values).length)
+    errors.push(`${Object.keys(values)[0]} needs accent-solid`);
   if (!errors.length && values['accent-solid']) errors.push(...completeAndCheck(values));
   return errors.length ? { ok: false, errors } : { ok: true, values };
 }
@@ -71,13 +86,43 @@ export function validateBranding(input) {
 export function setBranding(root, input) {
   const result = validateBranding(input);
   if (!result.ok) return result;
-  clearBranding(root);
-  for (const [name, value] of Object.entries(result.values))
-    root.style.setProperty(`--dq-${name}`, value, 'important');
+  const state = stateOf(root);
+  state.values = result.values;
+  paint(root, state);
   return result;
 }
 
 /** @param {HTMLElement} root */
 export function clearBranding(root) {
+  const state = stateOf(root);
+  state.values = null;
+  paint(root, state);
+}
+
+/**
+ * High contrast and forced colours must not be brand-tinted: while suppressed the brand is withheld,
+ * and it comes back (when one is set) as soon as suppression ends.
+ * @param {HTMLElement} root @param {boolean} suppressed
+ */
+export function suppressBranding(root, suppressed) {
+  const state = stateOf(root);
+  if (state.suppressed === suppressed) return;
+  state.suppressed = suppressed;
+  paint(root, state);
+}
+
+/** @typedef {{ values: Record<string, string> | null, suppressed: boolean }} BrandState */
+const states = new WeakMap();
+/** @param {HTMLElement} root @returns {BrandState} */
+const stateOf = (root) => {
+  if (!states.has(root)) states.set(root, { values: null, suppressed: false });
+  return states.get(root);
+};
+
+/** @param {HTMLElement} root @param {BrandState} state */
+function paint(root, state) {
   for (const name of BRAND_TOKENS) root.style.removeProperty(`--dq-${name}`);
+  if (!state.values || state.suppressed) return;
+  for (const [name, value] of Object.entries(state.values))
+    root.style.setProperty(`--dq-${name}`, value, 'important');
 }

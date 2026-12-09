@@ -5,7 +5,9 @@ const NAME_RE = /^(?:[A-Za-z_][A-Za-z0-9_]*|\d+)$/;
 const TERM_RE = /^term\.([a-z][a-z0-9_]*)\.(one|other)(\|lower)?(?:@([a-z]+))?$/;
 const CATEGORIES = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 const SELECT_KEY_RE = /^[A-Za-z0-9_-]{1,40}$/;
-const TAGS = new Set(['b', 'i', 'em', 'strong', 'br', 'a']);
+/** Rich-text tags, aligned to i18n-keys.md section 4 (`link` renders an anchor whose href comes from code). */
+export const ALLOWED_TAGS = Object.freeze(['b', 'i', 'code', 'link', 'kbd']);
+const TAGS = new Set(ALLOWED_TAGS);
 
 /** @typedef {import('./icu-parse.js').IcuNode} IcuNode */
 /** @typedef {import('./icu-parse.js').IcuBranch} IcuBranch */
@@ -116,7 +118,6 @@ export function openTag(p, ctx) {
   if (selfClosing) p.i += 1;
   else if (p.src[p.i] !== '>') p.fail('tag_attributes', 'tags cannot have attributes');
   p.expect('>');
-  if (name === 'br') return { t: 'tag', name, children: [] };
   if (selfClosing) p.fail('bad_tag', `<${name}/> cannot self-close`);
   const children = p.nodesUntil({ tag: name, plural: ctx.plural, depth: ctx.depth + 1 });
   return { t: 'tag', name, children };

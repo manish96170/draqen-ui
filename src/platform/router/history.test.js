@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createBrowserHistory, createMemoryHistory, stripBase } from './history.js';
+
+describe('memory history', () => {
+  it('pushes, replaces, goes back and forward, and notifies on back and forward only', () => {
+    const h = createMemoryHistory('/');
+    const seen = vi.fn();
+    h.listen(seen);
+    h.push('/a');
+    h.push('/b?x=1');
+    h.replace('/c');
+    expect(h.get()).toBe('/c');
+    h.back();
+    expect(seen).toHaveBeenLastCalledWith('/a');
+    expect(h.canGo(1)).toBe(true);
+    h.forward();
+    expect(seen).toHaveBeenLastCalledWith('/c');
+    h.forward();
+    expect(seen).toHaveBeenCalledTimes(2);
+    expect(h.canGo(1)).toBe(false);
+  });
+
+  it('push after back drops the forward entries and the stack is capped at 100', () => {
+    const h = createMemoryHistory('/');
+    h.push('/a');
+    h.back();
+    h.push('/b');
+    expect(h.canGo(1)).toBe(false);
+    for (let i = 0; i < 150; i++) h.push(`/p${i}`);
+    let steps = 0;
+    while (h.canGo(-1)) {
+      h.back();
+      steps += 1;
+    }
+    expect(steps).toBe(99);
+  });
+
+  it('unsubscribes', () => {
+    const h = createMemoryHistory('/');
+    const fn = vi.fn();
+    h.listen(fn)();
+    h.push('/a');
+    h.back();
+    expect(fn).not.toHaveBeenCalled();
+  });
+});
+
+describe('browser history', () => {
+  it('prefixes the base path and strips it from the location', () => {
+    const win = /** @type {any} */ ({
+      location: { pathname: '/app/team/x', search: '?q=1' },
+      history: { pushState: vi.fn(), replaceState: vi.fn(), back: vi.fn(), forward: vi.fn() },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    const h = createBrowserHistory('/app/', win);
+    expect(h.get()).toBe('/team/x?q=1');
+    h.push('/y');
+    h.replace('/z');
+    expect(win.history.pushState).toHaveBeenCalledWith(null, '', '/app/y');
+    expect(win.history.replaceState).toHaveBeenCalledWith(null, '', '/app/z');
+    const fn = vi.fn();
+    const off = h.listen(fn);
+    h.listen(() => {});
+    const onPop = win.addEventListener.mock.calls[0][1];
+    expect(win.addEventListener).toHaveBeenCalledTimes(1);
+    onPop();
+    expect(fn).toHaveBeenCalledWith('/team/x?q=1');
+    off();
+    expect(win.removeEventListener).not.toHaveBeenCalled();
+  });
+
+  it('stripBase', () => {
+    expect(stripBase('/app', '/app')).toBe('/');
+    expect(stripBase('/app/x', '/app')).toBe('/x');
+    expect(stripBase('/application', '/app')).toBeNull();
+    expect(stripBase('/x', '')).toBe('/x');
+    expect(stripBase('', '')).toBe('/');
+  });
+});

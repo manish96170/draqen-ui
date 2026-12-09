@@ -13,7 +13,7 @@ const DATA = /** @type {Record<string, Record<string, Record<string, string>>>} 
     common: {
       'common.hello.title.label': 'Hello {name}',
       'common.items.count.label': '{count, plural, one {# item} other {# items}}',
-      'common.rich.body.label': 'Read <b>this</b> and <i>that</i><br/>or <a>the docs</a>',
+      'common.rich.body.label': 'Read <b>this</b> and <i>that</i> or <link>the docs</link>',
     },
   },
   fr: { common: { 'common.hello.title.label': 'Bonjour {name}' } },
@@ -149,7 +149,7 @@ describe('rich text and injection', () => {
     const i18n = await setup();
     function R() {
       const t = useT();
-      return t.rich('common.rich.body.label', {}, { a: { href: 'https://example.com/docs' } });
+      return t.rich('common.rich.body.label', {}, { link: { href: 'https://example.com/docs' } });
     }
     const html = renderToStaticMarkup(
       <I18nProvider i18n={i18n}>
@@ -157,7 +157,7 @@ describe('rich text and injection', () => {
       </I18nProvider>,
     );
     expect(html).toBe(
-      'Read <b>this</b> and <i>that</i><br/>or <a href="https://example.com/docs" rel="noopener noreferrer">the docs</a>',
+      'Read <b>this</b> and <i>that</i> or <a href="https://example.com/docs" rel="noopener noreferrer">the docs</a>',
     );
   });
 
@@ -177,7 +177,9 @@ describe('rich text and injection', () => {
   ])('drops the anchor (keeps the text) for href %j', async (href) => {
     const i18n = await setup();
     const html = renderToStaticMarkup(
-      renderParts(i18n.parts('common.rich.body.label'), { a: { href: /** @type {any} */ (href) } }),
+      renderParts(i18n.parts('common.rich.body.label'), {
+        link: { href: /** @type {any} */ (href) },
+      }),
     );
     expect(html).not.toContain('<a');
     expect(html).toContain('the docs');

@@ -48,8 +48,7 @@ describe('formatting table', () => {
       { g: 'f', n: 2 },
       '2 her files',
     ],
-    ['a<br/>b', {}, 'a\nb'],
-    ['<b>bold</b> and <i><em>x</em></i>', {}, 'bold and x'],
+    ['<b>bold</b> and <i><code>x</code></i> <kbd>k</kbd> <link>l</link>', {}, 'bold and x k l'],
     ['{count, plural, one {<b>#</b> item} other {<b>#</b> items}}', { count: 5 }, '5 items'],
     ['Create {term.issue.one|lower}', {}, 'Create issue'],
   ])('%s', (msg, params, out) => {
@@ -113,12 +112,16 @@ describe('rejected syntax', () => {
     ['{n, plural, few2 {a} other {c}}', 'bad_selector'],
     ['{n, plural, offset:x other {c}}', 'bad_offset'],
     ['<script>alert(1)</script>', 'bad_tag'],
-    ['<a href="https://x">y</a>', 'tag_attributes'],
+    ['<link href="https://x">y</link>', 'tag_attributes'],
     ['<b>open', 'unterminated_tag'],
     ['<b>x</i>', 'mismatched_tag'],
     ['x</b>', 'mismatched_tag'],
     ['<b/>', 'bad_tag'],
     ['<img src=x>', 'bad_tag'],
+    ['<em>x</em>', 'bad_tag'],
+    ['<strong>x</strong>', 'bad_tag'],
+    ['a<br/>b', 'bad_tag'],
+    ['<a>x</a>', 'bad_tag'],
   ])('%s -> %s', (msg, code) => {
     expect(codeOf(msg)).toBe(code);
   });
@@ -194,5 +197,12 @@ describe('inspect', () => {
     expect([...f.terms]).toEqual(['issue.one|lower']);
     expect(f.plurals[0].selectors).toEqual(['one', 'other']);
     expect(f.nesting).toBe(2);
+  });
+});
+
+describe('rich text tags', () => {
+  it('match the allowlist of i18n-keys.md section 4', async () => {
+    const { ALLOWED_TAGS } = await import('./index.js');
+    expect([...ALLOWED_TAGS].sort()).toEqual(['b', 'code', 'i', 'kbd', 'link']);
   });
 });

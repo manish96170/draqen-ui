@@ -2,7 +2,10 @@
 
 /**
  * @typedef {{ id: string, path: string, chunk: () => Promise<unknown>, layout?: string,
- *   guard?: { atom?: string, entitlement?: string, memberTypes?: string[] } }} RouteDef
+ *   guard?: { atom?: string, entitlement?: string, memberTypes?: string[] },
+ *   title?: (params: Record<string, string>, t: (key: string) => string) => string,
+ *   prefetch?: { data?: (params: Record<string, string>, ctx: { search: string }) => unknown,
+ *     chunks?: (() => unknown)[] } }} RouteDef
  * @typedef {{ id: string, labelKey: string, route: string, order: number, group: string, atom?: string }} NavItem
  * @typedef {{ id: string, labelKey: string, run: () => unknown, atom?: string }} CommandDef
  * @typedef {{ id: string, chord: string, scope?: string }} ShortcutDef

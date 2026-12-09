@@ -1,10 +1,10 @@
-// Rich text without HTML: messages carry only allowlisted tags (b, i, em, strong, br, a) and are turned
+// Rich text without HTML: messages carry only allowlisted tags (b, i, code, link, kbd) and are turned
 // into React elements. There is no dangerouslySetInnerHTML anywhere; unknown tags cannot reach this code
 // because the parser rejects them. Links take their href from code, never from the message.
 import { Fragment, createElement } from 'react';
 
 /** @typedef {import('./icu-format.js').Part} Part */
-/** @typedef {{ a?: { href?: string } }} TagProps */
+/** @typedef {{ link?: { href?: string } }} TagProps */
 
 /** @param {unknown} href @returns {string | null} the href when it is https, mailto or a plain relative URL */
 export function safeHref(href) {
@@ -21,9 +21,8 @@ function nodes(parts, props) {
   return parts.map((p, i) => {
     if (typeof p === 'string') return p;
     const kids = nodes(p.children, props);
-    if (p.tag === 'br') return createElement('br', { key: i });
-    if (p.tag !== 'a') return createElement(p.tag, { key: i }, ...kids);
-    const href = safeHref(props?.a?.href);
+    if (p.tag !== 'link') return createElement(p.tag, { key: i }, ...kids);
+    const href = safeHref(props?.link?.href);
     if (!href) return createElement(Fragment, { key: i }, ...kids);
     return createElement('a', { key: i, href, rel: 'noopener noreferrer' }, ...kids);
   });

@@ -92,7 +92,7 @@ function emitNode(n, kind) {
 
 /** @param {import('./icu-parse.js').IcuNode} n @param {'en-XA'|'en-XL'|'ar-XB'} kind @returns {string} */
 function emitTag(n, kind) {
-  return n.name === 'br' ? '<br/>' : `<${n.name}>${emit(n.children ?? [], kind)}</${n.name}>`;
+  return `<${n.name}>${emit(n.children ?? [], kind)}</${n.name}>`;
 }
 
 /** @param {import('./icu-parse.js').IcuNode} n @param {'en-XA'|'en-XL'|'ar-XB'} kind @returns {string} */
