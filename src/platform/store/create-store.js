@@ -28,9 +28,16 @@ export function createStore({ http = createHttp(), preloadedState } = {}) {
         }).concat(api.middleware)
     ),
   });
+  let disposed = false;
   return {
     ...store,
     http,
+    /** Drops this store's RTK Query cache and timers; the shared `api` object keeps no per-store state. */
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      store.dispatch(api.util.resetApiState());
+    },
     /** @param {string} key @param {Function} reducer */
     injectReducer(key, reducer) {
       if (key in reducers) throw new Error(`state key "${key}" is already mounted`);

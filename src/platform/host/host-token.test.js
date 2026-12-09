@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { DraqenError } from '../api/errors.js';
 import { createTokenProvider } from './host-token.js';
 
 describe('createTokenProvider', () => {
@@ -31,5 +32,55 @@ describe('createTokenProvider', () => {
     await tp.getToken({ forceRefresh: true });
     expect(provider).toHaveBeenLastCalledWith({ forceRefresh: true });
     expect(provider).toHaveBeenCalledTimes(2);
+  });
+
+  /** @returns {{ promise: Promise<any>, resolve: (v: any) => void, reject: (e: any) => void }} */
+  const deferred = () => {
+    /** @type {any} */
+    const d = {};
+    d.promise = new Promise((res, rej) => ((d.resolve = res), (d.reject = rej)));
+    return d;
+  };
+
+  it('a forced refresh during a plain load does not return the stale token', async () => {
+    const calls = /** @type {{ forceRefresh: boolean, d: ReturnType<typeof deferred> }[]} */ ([]);
+    const provider = vi.fn(({ forceRefresh }) => {
+      const d = deferred();
+      calls.push({ forceRefresh, d });
+      return d.promise;
+    });
+    const tp = createTokenProvider(provider);
+    const plain = tp.getToken();
+    const forced = tp.getToken({ forceRefresh: true });
+    expect(provider).toHaveBeenCalledTimes(2);
+    expect(calls.map((c) => c.forceRefresh)).toEqual([false, true]);
+    calls[1].d.resolve('new');
+    expect(await forced).toBe('new');
+    // the older load finishes last and must not overwrite the newer token in the cache
+    calls[0].d.resolve('stale');
+    expect(await plain).toBe('stale');
+    expect(await tp.getToken()).toBe('new');
+  });
+
+  it('concurrent forced refreshes (several 401s) share one provider call', async () => {
+    const provider = vi.fn(async () => 'fresh');
+    const tp = createTokenProvider(provider);
+    const out = await Promise.all([
+      tp.getToken({ forceRefresh: true }),
+      tp.getToken({ forceRefresh: true }),
+      tp.getToken({ forceRefresh: true }),
+    ]);
+    expect(out).toEqual(['fresh', 'fresh', 'fresh']);
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
+  it('wraps a provider failure as DraqenError unauthenticated and recovers on the next call', async () => {
+    const boom = new Error('host down');
+    const provider = vi.fn().mockRejectedValueOnce(boom).mockResolvedValueOnce('ok');
+    const tp = createTokenProvider(provider);
+    const err = await tp.getToken().catch((e) => e);
+    expect(err).toBeInstanceOf(DraqenError);
+    expect(err).toMatchObject({ code: 'unauthenticated', status: 401, cause: boom });
+    expect(await tp.getToken()).toBe('ok');
   });
 });

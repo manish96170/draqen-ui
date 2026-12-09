@@ -45,10 +45,12 @@ export default defineConfig(({ mode, command }) => {
             rollupOptions: {
               output: {
                 plugins: [stripWhitespace()],
-                // The lazy chunk is React Aria Components plus the first widget that imports it; a
-                // widget name in the file name would go stale, so it ships under a neutral name.
+                // Lazy chunks that carry React Aria code (the shared dialog/list parts and the widgets on top
+                // of them) get an `rac-` prefix, so the size budget can name them without guessing.
                 chunkFileNames: (chunk) =>
-                  `chunks/${chunk.name === 'ProbeDialog' ? 'rac-core' : '[name]'}-[hash].js`,
+                  chunk.moduleIds.some((id) => id.includes('/node_modules/react-aria-components/'))
+                    ? 'chunks/rac-[name]-[hash].js'
+                    : 'chunks/[name]-[hash].js',
                 manualChunks(id) {
                   if (
                     /node_modules\/(react|react-dom|scheduler|@reduxjs|immer|reselect|redux|react-redux)\//.test(

@@ -1,9 +1,8 @@
 // HTTP layer (F26-U03). The transport is injected: the default one wraps `fetch`, tests pass a mock.
 // Adds the bearer token and `X-Request-Id`, refreshes the token once on 401, retries GET on network
 // errors and 5xx, and maps problem+json to DraqenError. Features reach the API only through this module.
-import { fromProblem, networkError } from './errors.js';
+import { DraqenError, fromProblem, isDraqenError, networkError } from './errors.js';
 
-/** @typedef {import('./errors.js').DraqenError} DraqenError */
 /** @typedef {{ url: string, method: string, headers: Record<string, string>, body?: string,
  *   signal?: AbortSignal }} TransportRequest */
 /** @typedef {{ status: number, headers: Record<string, string>, body: unknown }} TransportResponse
@@ -45,8 +44,36 @@ function buildUrl(base, path, query) {
   return `${base.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}${s ? `?${s}` : ''}`;
 }
 
-/** @param {number} ms */
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** @param {AbortSignal} signal */
+const abortReason = (signal) => signal.reason ?? new DOMException('aborted', 'AbortError');
+
+/** Settles with `promise`, or rejects as soon as `signal` aborts. @template T @param {Promise<T>} promise @param {AbortSignal | undefined} signal @returns {Promise<T>} */
+function raceAbort(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) {
+    promise.catch(() => {});
+    return Promise.reject(abortReason(signal));
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(abortReason(signal));
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
+}
+
+/** @param {number} ms @param {AbortSignal} [signal] */
+const sleep = (ms, signal) => raceAbort(new Promise((r) => setTimeout(r, ms)), signal);
+
+/** A failing token provider is an authentication failure. @param {unknown} e @returns {DraqenError} */
+const asAuthError = (e) =>
+  isDraqenError(e)
+    ? e
+    : new DraqenError({
+        code: 'unauthenticated',
+        status: 401,
+        message: 'could not obtain a token',
+        cause: e,
+      });
 
 /** @param {string} base @param {string} path @param {RequestOptions} opts @param {Record<string, string>} extra */
 function buildRequest(base, path, opts, extra) {
@@ -81,6 +108,40 @@ async function call(transport, req, requestId) {
 }
 
 /**
+ * The bearer token for one attempt. A failing provider is an authentication failure (reported once).
+ * @param {{ getToken?: (opts?: { forceRefresh?: boolean }) => Promise<string | null>,
+ *   onAuthError?: (e: DraqenError) => void }} auth @param {boolean} forceRefresh @param {AbortSignal} [signal]
+ */
+async function fetchToken({ getToken, onAuthError }, forceRefresh, signal) {
+  if (!getToken) return null;
+  try {
+    return await raceAbort(Promise.resolve(getToken({ forceRefresh })), signal);
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    const error = asAuthError(e);
+    onAuthError?.(error);
+    throw error;
+  }
+}
+
+/**
+ * One request with its retries; the sleep between tries ends when the signal aborts.
+ * @param {Transport} transport @param {TransportRequest} req
+ * @param {{ requestId: string, maxRetries: number, retryDelayMs: number }} o
+ * @returns {Promise<TransportResponse>}
+ */
+async function send(transport, req, { requestId, maxRetries, retryDelayMs }) {
+  for (let n = 0; ; n++) {
+    const { res, failure } = await call(transport, req, requestId);
+    if ((res && res.status < 500) || n >= maxRetries) {
+      if (failure) throw failure;
+      return /** @type {TransportResponse} */ (res);
+    }
+    await sleep(retryDelayMs * 2 ** n, req.signal);
+  }
+}
+
+/**
  * @param {{ transport?: Transport, baseUrl?: string,
  *   getToken?: (opts?: { forceRefresh?: boolean }) => Promise<string | null>,
  *   getWorkspace?: () => string | null | undefined,
@@ -102,7 +163,8 @@ export function createHttp(options = {}) {
   /** @param {string} path @param {RequestOptions} opts @param {boolean} forceRefresh */
   async function attempt(path, opts, forceRefresh) {
     const requestId = makeId();
-    const token = await getToken?.({ forceRefresh });
+    opts.signal?.throwIfAborted();
+    const token = await fetchToken({ getToken, onAuthError }, forceRefresh, opts.signal);
     const workspace = getWorkspace?.();
     const req = buildRequest(baseUrl, path, opts, {
       'x-request-id': requestId,
@@ -110,14 +172,8 @@ export function createHttp(options = {}) {
       ...(workspace && { 'x-workspace': workspace }),
     });
     const maxRetries = req.method === 'GET' ? retries : 0;
-    for (let n = 0; ; n++) {
-      const { res, failure } = await call(transport, req, requestId);
-      if ((res && res.status < 500) || n >= maxRetries) {
-        if (failure) throw failure;
-        return { res: /** @type {TransportResponse} */ (res), requestId };
-      }
-      await sleep(retryDelayMs * 2 ** n);
-    }
+    const res = await send(transport, req, { requestId, maxRetries, retryDelayMs });
+    return { res, requestId };
   }
 
   /**
