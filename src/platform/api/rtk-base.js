@@ -1,0 +1,40 @@
+// RTK Query base (F26 9.3). One `api` for non-synced endpoints; features add endpoints with
+// `api.injectEndpoints` in their own lazy `api.js`. The http client reaches the base query through the
+// store's thunk `extra` argument, so the module-level `api` is shared by every per-element store.
+import { createApi } from '@reduxjs/toolkit/query';
+import { isDraqenError } from './errors.js';
+
+/** @typedef {{ url: string, method?: string, body?: unknown, params?: Record<string, unknown>,
+ *   headers?: Record<string, string> }} QueryArgs */
+
+/** @type {import('@reduxjs/toolkit/query').BaseQueryFn<string | QueryArgs, unknown,
+ *   { code: string, status: number, message: string, requestId: string | null,
+ *   fields: Record<string, string> | null }>} */
+export const draqenBaseQuery = async (args, { extra, signal }) => {
+  const http = /** @type {{ http: import('./http.js').Http }} */ (extra).http;
+  const a = typeof args === 'string' ? { url: args } : args;
+  try {
+    const data = await http.request(a.url, {
+      method: a.method,
+      body: a.body,
+      query: a.params,
+      headers: a.headers,
+      signal,
+    });
+    return { data: data ?? null };
+  } catch (e) {
+    if (isDraqenError(e)) {
+      const { code, status, message, requestId, fields } = e;
+      return { error: { code, status, message, requestId, fields } };
+    }
+    throw e;
+  }
+};
+
+export const api = createApi({
+  reducerPath: 'api',
+  baseQuery: draqenBaseQuery,
+  keepUnusedDataFor: 60,
+  tagTypes: ['Job', 'Config', 'Admin'],
+  endpoints: () => ({}),
+});

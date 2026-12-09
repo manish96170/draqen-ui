@@ -10,7 +10,7 @@ import { applyTextScale, getTextScale } from '@/platform/theme/text-scale.js';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
 import tokensCss from '@/platform/theme/tokens.css?dq';
-import { createAppRouter, emit, startI18n } from './boot-services.js';
+import { createAppRouter, createAppStore, emit, startI18n } from './boot-services.js';
 
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
@@ -89,6 +89,7 @@ function createView(ctx, d) {
   d.add(() => root.unmount());
   const router = createAppRouter(rootEl, ctx.props);
   d.add(router.dispose);
+  const store = createAppStore(rootEl);
   /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
   let i18n = null;
   let current = ctx.props;
@@ -100,15 +101,22 @@ function createView(ctx, d) {
     if (d.done || !i18n) return;
     root.render(
       <StrictMode>
-        <Providers layerRoot={layerEl} i18n={i18n} router={router}>
+        <Providers layerRoot={layerEl} i18n={i18n} router={router} store={store}>
           <Shell mode={p.mode} mount={mount} debug={p.debug} />
         </Providers>
       </StrictMode>,
     );
   };
+  /** Without i18n there is no shell: show a plain message instead of a blank element. */
+  const fail = () =>
+    void (
+      d.done ||
+      root.render(<p role="alert">Draqen could not start. Reload the page to try again.</p>)
+    );
   return {
     router,
     render,
+    fail,
     ready(/** @type {import('@/platform/i18n/runtime.js').I18n} */ runtime) {
       i18n = runtime;
       render(current);
@@ -119,13 +127,15 @@ function createView(ctx, d) {
 /** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns {BootHandle} */
 function start(ctx, d) {
   const { rootEl } = ctx;
-  const { router, render, ready } = createView(ctx, d);
+  const { router, render, ready, fail } = createView(ctx, d);
   render(ctx.props);
   // The first render waits for the i18n chunk and the boot namespaces (i18n-keys.md section 9).
   startI18n(rootEl, d.add, () => d.done).then(
     (runtime) => void (runtime && ready(runtime)),
-    (error) =>
-      emit(rootEl, 'draqen:error', { code: 'i18n_failed', fatal: false, message: String(error) }),
+    (error) => {
+      emit(rootEl, 'draqen:error', { code: 'i18n_failed', fatal: true, message: String(error) });
+      fail();
+    },
   );
   return {
     update: (p) => void (!d.done && render(p)),

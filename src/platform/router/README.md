@@ -23,6 +23,10 @@ Own table-driven router, about 4 KB gzip for the core (no react-router, D-F26-3)
 - `Link` prefetches after a 150 ms hover intent, on focus and on touchstart. Prefetch runs the route chunk and `prefetch.data`, skips routes the guard rejects, and never throws. A loaded route's `prefetch.chunks` are fetched when idle.
 - Guard hints (`can`, `entitled`, `allowedRoutes`, session, membership) come from `guardContext()`; without it everything is allowed until the engine and `me` exist.
 
+## Guards are not wired yet
+
+`guardContext()` is not provided by the app until the auth gate lands, so every guard check passes and no route answers `unauthenticated`, `no_workspace` or `forbidden` in the running app. The guard logic and its order are implemented and unit-tested; do not rely on route guards for access control until the auth gate wires the session into `guardContext()`.
+
 ## Not done yet
 
 View Transitions and the cross-fade, scroll restoration per route, deep-link resolution (`fetchEntity`, `moved_to`), the NotFound and NoAccess screens (the outlet exposes `slots`), and the `ui.route` store slice. `mode` is read when the element boots; changing it later does not swap the history.

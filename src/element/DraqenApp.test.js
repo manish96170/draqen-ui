@@ -253,6 +253,13 @@ describe('route attribute, property and draqen:navigate (RULE-2, RULE-9)', () =>
     expect(seen).not.toHaveBeenCalled();
   });
 
+  it('setting route to null removes the attribute instead of writing "null"', () => {
+    const el = make({ embedded: '', route: '/_example' });
+    // @ts-expect-error null clears the attribute
+    el.route = null;
+    expect(el.hasAttribute('route')).toBe(false);
+  });
+
   it('navigate() emits exactly one draqen:navigate with base-path in fullPath', async () => {
     const seen = vi.fn();
     const el = make({ embedded: '', route: '/_example', 'base-path': '/work/' });
