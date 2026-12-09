@@ -7,6 +7,8 @@ import { createHttp } from '@/platform/api/http.js';
 import { injectReducer } from '@/platform/features/inject.js';
 import { createStore } from '@/platform/store/create-store.js';
 
+export { features };
+
 /** @param {HTMLElement} el @param {string} name @param {unknown} detail */
 export const emit = (el, name, detail) =>
   el.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
@@ -38,8 +40,9 @@ export function createAppStore(rootEl) {
  * Embedded and fullscreen keep an in-memory history (the host owns the address bar); standalone uses the
  * browser history under `base-path`. Events go out from the app root and cross the shadow boundary.
  * @param {HTMLElement} rootEl @param {{ mode: string, route?: string | null, basePath?: string | null }} props
+ * @param {(all: typeof features) => void} [onFeatures] called when dev features have been added
  */
-export function createAppRouter(rootEl, props) {
+export function createAppRouter(rootEl, props, onFeatures) {
   const basePath = props.basePath ?? '';
   const history =
     props.mode === 'standalone' ? createBrowserHistory(basePath) : createMemoryHistory('/');
@@ -60,9 +63,11 @@ export function createAppRouter(rootEl, props) {
   void router.start(props.route ?? undefined);
   // Dev-only features (the example feature) arrive after the first render and re-resolve the location.
   if (devFeatureLoaders.length) {
-    void Promise.all(devFeatureLoaders.map((load) => load())).then((mods) =>
-      router.setRoutes([...features, ...mods.map((m) => m.default)].flatMap((f) => f.routes)),
-    );
+    void Promise.all(devFeatureLoaders.map((load) => load())).then((mods) => {
+      const all = [...features, ...mods.map((m) => m.default)];
+      router.setRoutes(all.flatMap((f) => f.routes));
+      onFeatures?.(all);
+    });
   }
   return router;
 }

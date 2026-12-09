@@ -1,0 +1,164 @@
+/* Command menu and chord hint. Colours, sizes and motion come from --dq-* tokens. Every rule declares
+   its complete property set because a host reset (`all: unset`, `input { ... }`) wipes anything left unset
+   in light-DOM mode. No position/top/left: React Aria places the overlay with inline styles. */
+.dq-command-overlay {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 0;
+  padding: var(--dq-space-12) var(--dq-space-6) var(--dq-space-6);
+  background: var(--dq-bg-scrim);
+  z-index: var(--dq-z-command);
+}
+
+.dq-command-modal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-command {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-xl);
+  box-shadow: var(--dq-shadow-4);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  outline: none;
+}
+
+.dq-command-search {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--dq-border-width) solid var(--dq-border-subtle);
+}
+
+.dq-command-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--dq-control-h-lg);
+  margin: 0;
+  padding: var(--dq-space-3) var(--dq-pad-x);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-md);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+}
+
+.dq-command-input::placeholder {
+  color: var(--dq-text-tertiary);
+  opacity: 1;
+}
+
+.dq-command-input[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
+.dq-command-list {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--dq-space-2);
+  overflow: auto;
+  outline: none;
+}
+
+.dq-command-section {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-command-header {
+  display: block;
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-space-3);
+  color: var(--dq-text-tertiary);
+  font-size: var(--dq-text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dq-command-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dq-space-4);
+  box-sizing: border-box;
+  min-height: var(--dq-row-h);
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-space-3);
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-size: var(--dq-text-body);
+  line-height: 1.4;
+  cursor: pointer;
+  outline: none;
+}
+
+.dq-command-item[data-focused],
+.dq-command-item[data-hovered] {
+  background: var(--dq-bg-hover);
+}
+
+.dq-command-item[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
+.dq-command-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-command-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-command-subtitle {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-sm);
+}
+
+.dq-command-empty {
+  display: block;
+  margin: 0;
+  padding: var(--dq-space-6) var(--dq-space-4);
+  color: var(--dq-text-secondary);
+  text-align: center;
+}

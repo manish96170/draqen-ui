@@ -131,3 +131,53 @@ describe('default fetch transport', () => {
     expect((await t(req)).body).toBeNull();
   });
 });
+
+describe('http abort and token failures', () => {
+  it('aborting during the retry sleep rejects at once', async () => {
+    const { http, transport } = make([{ status: 503, headers: {}, body: null }, ok()], {
+      retryDelayMs: 60_000,
+    });
+    const ctrl = new AbortController();
+    const pending = http.get('/x', { signal: ctrl.signal });
+    await vi.waitFor(() => expect(transport).toHaveBeenCalledTimes(1));
+    ctrl.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborting while the token is being fetched rejects without a request', async () => {
+    const getToken = vi.fn(() => new Promise(() => {}));
+    const { http, transport } = make([ok()], { getToken });
+    const ctrl = new AbortController();
+    const pending = http.get('/x', { signal: ctrl.signal });
+    await vi.waitFor(() => expect(getToken).toHaveBeenCalled());
+    ctrl.abort(new Error('stop'));
+    await expect(pending).rejects.toThrow('stop');
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('rejects at once for a signal that is already aborted', async () => {
+    const { http, transport } = make([ok()]);
+    await expect(http.get('/x', { signal: AbortSignal.abort() })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
+    expect(transport).not.toHaveBeenCalled();
+  });
+
+  it('wraps a failing token provider as unauthenticated and reports it', async () => {
+    const onAuthError = vi.fn();
+    const cause = new Error('no host');
+    const { http, transport } = make([ok()], {
+      getToken: async () => {
+        throw cause;
+      },
+      onAuthError,
+    });
+    const err = await http.get('/x').catch((e) => e);
+    expect(err).toBeInstanceOf(DraqenError);
+    expect(err).toMatchObject({ code: 'unauthenticated', status: 401, cause });
+    expect(onAuthError).toHaveBeenCalledTimes(1);
+    expect(onAuthError).toHaveBeenCalledWith(err);
+    expect(transport).not.toHaveBeenCalled();
+  });
+});

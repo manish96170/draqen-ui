@@ -379,3 +379,56 @@
   font-weight: 600;
   line-height: 1.3;
 }
+
+.dq-kbd {
+  display: inline-block;
+  flex: none;
+  margin: 0;
+  padding: var(--dq-space-1) var(--dq-space-2);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-sm);
+  background: var(--dq-bg-sunken);
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dq-chord-hint {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--dq-space-3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-lg);
+  box-shadow: var(--dq-shadow-3);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  font-size: var(--dq-text-sm);
+  z-index: var(--dq-z-toast);
+}
+
+.dq-chord-hint[hidden] {
+  display: none;
+}
+
+.dq-chord-typed {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-chord-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

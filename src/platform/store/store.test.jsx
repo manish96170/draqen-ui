@@ -126,3 +126,33 @@ describe('RTK Query through the injected http client', () => {
     expect(bad.error).toMatchObject({ code: 'forbidden', status: 403, requestId: 'r9' });
   });
 });
+
+describe('store teardown and cache isolation', () => {
+  const probe = api.injectEndpoints({
+    endpoints: (build) => ({
+      probeValue: build.query({ query: (/** @type {string} */ id) => `/probe/${id}` }),
+    }),
+  });
+
+  it('keeps RTK Query caches of two stores apart and dispose() clears only its own', async () => {
+    const a = /** @type {any} */ (
+      createStore({
+        http: mockHttp([{ status: 200, headers: {}, body: { v: 'a' } }]).http,
+      })
+    );
+    const b = /** @type {any} */ (
+      createStore({
+        http: mockHttp([{ status: 200, headers: {}, body: { v: 'b' } }]).http,
+      })
+    );
+    await a.dispatch(probe.endpoints.probeValue.initiate('1'));
+    expect(probe.endpoints.probeValue.select('1')(a.getState()).data).toEqual({ v: 'a' });
+    expect(probe.endpoints.probeValue.select('1')(b.getState()).data).toBeUndefined();
+    await b.dispatch(probe.endpoints.probeValue.initiate('1'));
+    expect(probe.endpoints.probeValue.select('1')(b.getState()).data).toEqual({ v: 'b' });
+    a.dispose();
+    a.dispose();
+    expect(probe.endpoints.probeValue.select('1')(a.getState()).data).toBeUndefined();
+    expect(probe.endpoints.probeValue.select('1')(b.getState()).data).toEqual({ v: 'b' });
+  });
+});

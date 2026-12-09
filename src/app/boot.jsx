@@ -12,7 +12,8 @@ import errorsCss from '@/platform/errors/errors.css?dq';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
 import tokensCss from '@/platform/theme/tokens.css?dq';
-import { createAppRouter, createAppStore, emit, startI18n } from './boot-services.js';
+import { createAppServices } from './boot-input.js';
+import { emit, startI18n } from './boot-services.js';
 
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
@@ -52,7 +53,7 @@ function createDisposers() {
   };
 }
 
-/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns the theme binding */
+/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns the theme binding and the stylesheet installer */
 function installChrome({ rootEl, styleTarget, mount, props, nonce = '' }, d) {
   if (mount === 'shadow') enableRacShadowDOM();
   const style = (/** @type {string} */ id, /** @type {any} */ variants) =>
@@ -64,7 +65,7 @@ function installChrome({ rootEl, styleTarget, mount, props, nonce = '' }, d) {
   const theme = bindTheme(rootEl, props.theme);
   d.add(theme.dispose);
   applyTextScale(rootEl, getTextScale());
-  return theme;
+  return { theme, style };
 }
 
 /** @param {BootContext} ctx @returns {BootHandle} */
@@ -83,16 +84,43 @@ export function boot(ctx) {
   }
 }
 
+/** @param {{ p: AppProps, ctx: BootContext, services: ReturnType<typeof createAppServices>,
+ *   i18n: import('@/platform/i18n/runtime.js').I18n,
+ *   installStyle: import('@/platform/shell/styles-context.js').StyleInstaller }} props */
+function Tree({ p, ctx, services, i18n, installStyle }) {
+  const { router, store, keymap, commands, namespaces } = services;
+  return (
+    <Providers
+      layerRoot={ctx.layerEl}
+      i18n={i18n}
+      router={router}
+      store={store}
+      keymap={keymap}
+      rootEl={ctx.rootEl}
+      installStyle={installStyle}
+    >
+      <RootBoundary onError={(detail) => emit(ctx.rootEl, 'draqen:error', detail)}>
+        <Shell
+          mode={p.mode}
+          mount={ctx.mount}
+          debug={p.debug}
+          commands={commands}
+          namespaces={namespaces}
+        />
+      </RootBoundary>
+    </Providers>
+  );
+}
+
 /** Renders the providers once i18n exists; later calls re-render with new props. */
 /** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
 function createView(ctx, d) {
-  const { rootEl, appEl, layerEl, mount } = ctx;
-  const theme = installChrome(ctx, d);
+  const { rootEl, appEl } = ctx;
+  const { theme, style } = installChrome(ctx, d);
   const root = createRoot(appEl);
   d.add(() => root.unmount());
-  const router = createAppRouter(rootEl, ctx.props);
-  d.add(router.dispose);
-  const store = createAppStore(rootEl);
+  const services = createAppServices(rootEl, ctx.props, d.add);
+  const { router } = services;
   /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
   let i18n = null;
   let current = ctx.props;
@@ -104,11 +132,7 @@ function createView(ctx, d) {
     if (d.done || !i18n) return;
     root.render(
       <StrictMode>
-        <Providers layerRoot={layerEl} i18n={i18n} router={router} store={store}>
-          <RootBoundary onError={(detail) => emit(rootEl, 'draqen:error', detail)}>
-            <Shell mode={p.mode} mount={mount} debug={p.debug} />
-          </RootBoundary>
-        </Providers>
+        <Tree p={p} ctx={ctx} services={services} i18n={i18n} installStyle={style} />
       </StrictMode>,
     );
   };

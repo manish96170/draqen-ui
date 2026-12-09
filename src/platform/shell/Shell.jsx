@@ -1,4 +1,6 @@
 import { lazy, Suspense, useId } from 'react';
+import { ChordHint } from '@/platform/keymap/ChordHint.jsx';
+import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
 import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useT } from '@/platform/i18n/react.js';
 import { Sidebar } from './Sidebar/Sidebar.jsx';
@@ -34,9 +36,10 @@ function ShellFooter({ children }) {
  * App frame: top bar, sidebar fed by the registry nav items, main outlet and footer slot.
  * `debug` renders a probe dialog used by the e2e suite (overlay and focus-trap check).
  * @param {{ mode: string, mount: string, debug: boolean, slots?: ShellSlots,
- *   nav?: import('./nav.js').ShellNav }} props
+ *   nav?: import('./nav.js').ShellNav, commands?: import('@/platform/command/registry.js').CommandRegistry,
+ *   namespaces?: () => string[] }} props
  */
-export function Shell({ mode, mount, debug, slots = {}, nav }) {
+export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespaces }) {
   const own = useShellNav();
   const navId = `${useId()}-nav`;
   const drawer = useNavDrawer();
@@ -67,6 +70,12 @@ export function Shell({ mode, mount, debug, slots = {}, nav }) {
         ) : null}
       </main>
       <ShellFooter>{slots.footer}</ShellFooter>
+      {commands ? (
+        <>
+          <ChordHint />
+          <CommandMenuHost registry={commands} namespaces={namespaces} />
+        </>
+      ) : null}
     </div>
   );
 }
