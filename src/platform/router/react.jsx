@@ -13,6 +13,9 @@ import {
 /** @typedef {ReturnType<typeof import('./router.js').createRouter>} Router */
 const Ctx = createContext(/** @type {Router | null} */ (null));
 const INTENT_MS = 150;
+/** Default `Outlet` slots (the auth gate fills `forbidden` and friends); an `Outlet`'s own `slots` win. */
+const SlotsCtx = createContext(/** @type {Record<string, import('react').ReactNode>} */ ({}));
+export const OutletSlotsProvider = SlotsCtx.Provider;
 
 /** @param {{ router: Router, children?: import('react').ReactNode }} props */
 export const RouterProvider = ({ router, children }) =>
@@ -120,8 +123,9 @@ export function Link({ to, replace, prefetch = true, ...rest }) {
  * after 300 ms of loading for a progress indicator.
  * @param {{ slots?: Partial<Record<'notfound' | 'forbidden' | 'unauthenticated' | 'no_workspace', import('react').ReactNode>>, children?: import('react').ReactNode }} props
  */
-export function Outlet({ slots = {}, children }) {
+export function Outlet({ slots: own = {}, children }) {
   const { Page, status, pending, routeId, params } = useRoute();
+  const slots = { ...useContext(SlotsCtx), ...own };
   const body =
     status === 'ok' && Page
       ? createElement(/** @type {any} */ (Page), { key: routeId, params })

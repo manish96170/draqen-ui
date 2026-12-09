@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 test('standalone page mounts <draqen-app> in the light DOM (no shadow root)', async ({ page }) => {
   await page.goto('/');

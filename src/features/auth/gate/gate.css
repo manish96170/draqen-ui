@@ -1,0 +1,12 @@
+/* Auth gate frame and sign-out bar (F01-U20). Tokens only; no positioning (check-css). */
+.dq-auth-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.dq-auth-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}

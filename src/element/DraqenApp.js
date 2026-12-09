@@ -7,7 +7,7 @@ export const TAG_NAME = 'draqen-app';
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
  *   route: string | null, basePath: string | null }} AppProps
- * @typedef {{ update(props: AppProps): void, setRoute(route: string | null): void,
+ * @typedef {{ update(props: AppProps): void, refreshAuth(): void, setRoute(route: string | null): void,
  *   navigate(to: string, opts?: { replace?: boolean }): Promise<boolean>, readonly route: string,
  *   unmount(): void }} AppHandle
  * @typedef {{ mount: 'shadow'|'light', rootEl: HTMLElement, handle: AppHandle | null, stopped: boolean }} Session
@@ -32,6 +32,17 @@ export class DraqenApp extends HTMLElement {
 
   /** @type {Session | null} */ #session = null;
   #generation = 0;
+  /** @type {import('../platform/host/host-token.js').TokenProvider | null} */ #tokenProvider =
+    null;
+
+  /** Host token provider (F26 9.2.8): `({ forceRefresh }) => Promise<string | { token, expiresAt }>`. Set before or after connect. */
+  get tokenProvider() {
+    return this.#tokenProvider;
+  }
+  set tokenProvider(fn) {
+    this.#tokenProvider = typeof fn === 'function' ? fn : null;
+    this.#session?.handle?.refreshAuth?.();
+  }
 
   get embedded() {
     return this.hasAttribute('embedded');
@@ -131,6 +142,7 @@ export class DraqenApp extends HTMLElement {
           styleTarget,
           mount,
           props: this.#props(),
+          getTokenProvider: () => this.#tokenProvider,
           nonce: this.#nonce(),
         });
       })

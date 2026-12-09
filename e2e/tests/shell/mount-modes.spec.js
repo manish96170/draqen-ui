@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 /** Deep active element, descending through open shadow roots. */
 const deepActive = () => {

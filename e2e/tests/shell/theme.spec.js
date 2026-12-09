@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 const rgb = (/** @type {string} */ hex) => {
   const n = parseInt(hex.slice(1), 16);

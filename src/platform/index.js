@@ -20,6 +20,7 @@ export {
 export {
   Link,
   Outlet,
+  OutletSlotsProvider,
   RouterProvider,
   useNavigate,
   useParams,
@@ -36,6 +37,7 @@ export {
   sessionBlocked,
   sessionReady,
 } from './store/index.js';
+export { useInstallStyles } from './shell/styles-context.js';
 export { StoreProvider, useDispatch, useEntity, useSelector } from './store/react.js';
 export { createHttp, createFetchTransport } from './api/http.js';
 export { DraqenError, isDraqenError } from './api/errors.js';
