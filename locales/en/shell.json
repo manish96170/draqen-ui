@@ -1,0 +1,13 @@
+{
+  "shell.footer.aria": "Page footer",
+  "shell.sidebar.group.admin": "Administration",
+  "shell.sidebar.group.personal": "Personal",
+  "shell.sidebar.group.teams": "Teams",
+  "shell.sidebar.group.workspace": "Workspace",
+  "shell.sidebar.nav.aria": "Main navigation",
+  "shell.sidebar.settings.label": "Settings",
+  "shell.topbar.menu_close.label": "Close navigation",
+  "shell.topbar.menu_open.label": "Open navigation",
+  "shell.topbar.skip.label": "Skip to main content",
+  "shell.topbar.title.default": "Draqen"
+}
