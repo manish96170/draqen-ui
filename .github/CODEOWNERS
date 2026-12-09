@@ -1,8 +1,14 @@
+# Default owner: anything not listed below, including feature folders that have no lane line yet.
+*                           @manish96170
+
 # One owner for every path today. The split exists so lanes can take over their path
 # later by changing the handle on that line only.
 
 # Platform lane (future owner: platform lead): shell, store, sync engine, router, api client
 /src/platform/**            @manish96170
+/src/platform/features/**   @manish96170
+/scripts/gen-feature-registry.mjs @manish96170
+# src/features/index.generated.js is generated and git-ignored: it is not in the repo, so it has no owner.
 
 # Design-system lane (future owner: design-system lead): tokens are shared by every feature
 /src/ui-kit/tokens/**       @manish96170
@@ -17,5 +23,14 @@
 /package.json               @manish96170
 /package-lock.json          @manish96170
 
-# Feature lanes (future owner: one team per feature folder; add a line per feature)
-/src/features/*/**          @manish96170
+# Feature lanes. A PR that touches only src/features/<own>/** and locales/*/<own>.json needs no
+# base-owner review: the lane owner approves it. Anything outside those paths goes to the base owner above.
+# Wildcards are for base-owned paths only. Add one ready-to-copy block per lane (replace <feature>, <ns> and
+# the handle), and keep it together so lane takeover only changes the handle:
+#
+#   /src/features/<feature>/**   @lane-handle
+#   /locales/*/<ns>.json         @lane-handle
+#   /e2e/tests/<feature>/**      @lane-handle
+#
+# Lane lines go AFTER the base-owned lines (the last matching line wins). A feature folder with no lane
+# line falls back to the default owner on the first line.

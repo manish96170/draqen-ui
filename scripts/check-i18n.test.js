@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import { checkLocales } from './check-i18n.mjs';
 
 /** @type {string} */
@@ -94,18 +95,27 @@ describe('checkLocales', () => {
     expect(checkLocales(root).errors.join()).toMatch(/locales\/en is missing/);
   });
 
-  it('checks namespace owners when _meta/namespaces.json exists', () => {
-    write('src/features/inbox/README.md', 'x');
-    write('locales/_meta/namespaces.json', {
-      list: { owner: 'platform' },
-      inbox: { owner: 'inbox' },
-      bad: { owner: 'nope' },
-    });
+  it('derives ownership: a feature-declared namespace needs its en file, others are platform', () => {
     write('locales/en/list.json', en);
     write('locales/en/kb.json', { 'kb.a.b.c': 'x' });
-    const text = checkLocales(root).errors.join('\n');
-    expect(text).toMatch(/owner of "bad"/);
-    expect(text).toMatch(/kb.json: namespace not in _meta/);
-    expect(text).not.toMatch(/owner of "inbox"/);
+    const owners = new Map([
+      ['kb', 'kb'],
+      ['inbox', 'inbox'],
+    ]);
+    const text = checkLocales(root, owners).errors.join('\n');
+    expect(text).toMatch(
+      /namespace "inbox" declared by feature "inbox" has no locales\/en\/inbox.json/,
+    );
+    expect(text).not.toMatch(/"kb" declared/);
+    expect(text).not.toMatch(/"list"/);
+  });
+});
+
+describe('the CLI on the real repo', () => {
+  it('exits 0 and derives owners from the feature manifests', () => {
+    const cwd = process.cwd();
+    const r = spawnSync(process.execPath, ['scripts/check-i18n.mjs'], { cwd, encoding: 'utf8' });
+    expect(r.stdout).toContain('check-i18n: ok');
+    expect(r.status).toBe(0);
   });
 });
