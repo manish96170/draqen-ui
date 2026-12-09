@@ -207,6 +207,7 @@ describe('theme, density and CSP nonce', () => {
     await booted(el);
     const styles = [...el.querySelectorAll('style[data-dq-styles]')];
     expect(styles.map((x) => x.getAttribute('data-dq-styles')).sort()).toEqual([
+      'errors',
       'host',
       'shell',
       'tokens',
