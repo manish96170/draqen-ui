@@ -1,6 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Smoke on PR (Chromium), full on merge queue; WebKit/Firefox nightly (ci-cd.md stage 8).
+// Chromium is the default (local runs and the required CI job). Firefox and WebKit run in the
+// non-required `e2e-browsers` job: E2E_BROWSERS=firefox,webkit (ci-cd.md stage 8).
+const catalog = {
+  chromium: devices['Desktop Chrome'],
+  firefox: devices['Desktop Firefox'],
+  webkit: devices['Desktop Safari'],
+};
+const names = (process.env.E2E_BROWSERS ?? 'chromium').split(',').map((s) => s.trim());
+
 export default defineConfig({
   testDir: 'e2e/tests',
   fullyParallel: true,
@@ -10,5 +18,8 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : { command: 'npx vite --port 5173', url: 'http://localhost:5173', reuseExistingServer: true },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: names.map((name) => ({
+    name,
+    use: { ...catalog[/** @type {keyof typeof catalog} */ (name)] },
+  })),
 });

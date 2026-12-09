@@ -1,1 +1,27 @@
-[{ "name": "entry only (F26 9.15)", "path": "dist/draqen-ui.js", "gzip": true, "limit": "6 kB" }]
+[
+  { "name": "entry only (F26 9.15)", "path": "dist/draqen-ui.js", "gzip": true, "limit": "6 kB" },
+  {
+    "name": "first load: entry + core + boot (hard budget 180 KB, F26 9.15)",
+    "path": ["dist/draqen-ui.js", "dist/chunks/core-*.js", "dist/chunks/boot-*.js"],
+    "gzip": true,
+    "limit": "180 kB"
+  },
+  {
+    "name": "core chunk (React 19)",
+    "path": "dist/chunks/core-*.js",
+    "gzip": true,
+    "limit": "75 kB"
+  },
+  {
+    "name": "boot chunk (shell, providers, CSS)",
+    "path": "dist/chunks/boot-*.js",
+    "gzip": true,
+    "limit": "8 kB"
+  },
+  {
+    "name": "lazy RAC widget chunk (ProbeDialog)",
+    "path": "dist/chunks/ProbeDialog-*.js",
+    "gzip": true,
+    "limit": "35 kB"
+  }
+]

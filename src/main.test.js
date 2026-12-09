@@ -6,11 +6,11 @@ describe('<draqen-app> registration', () => {
     expect(customElements.get(TAG_NAME)).toBe(DraqenApp);
   });
 
-  it('gives each instance an open shadow root', () => {
+  it('does not touch the DOM or load React until connected', () => {
     const el = document.createElement(TAG_NAME);
     expect(el).toBeInstanceOf(DraqenApp);
-    expect(el.shadowRoot).not.toBeNull();
-    expect(el.shadowRoot?.mode).toBe('open');
+    expect(el.shadowRoot).toBeNull();
+    expect(el.childNodes).toHaveLength(0);
   });
 
   it('is idempotent when the entry module is evaluated again', async () => {

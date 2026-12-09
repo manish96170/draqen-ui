@@ -1,0 +1,156 @@
+/* Shell skeleton and a minimal token set. Every rule declares its complete property set because a
+   host reset such as `button { all: unset }` wipes anything left unset in light-DOM mode.
+   No position/top/left here, no container-type on the layer root, no @property, no :host-context. */
+.dq-root {
+  --dq-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dq-color-text: #1b1f24;
+  --dq-color-bg: #ffffff;
+  --dq-color-surface: #f4f5f7;
+  --dq-color-border: #d0d5dd;
+  --dq-color-accent: #3b5bdb;
+  --dq-color-on-accent: #ffffff;
+  --dq-radius: 6px;
+  --dq-z-dialog: 400;
+  box-sizing: border-box;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  isolation: isolate;
+  font-family: var(--dq-font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
+  color: var(--dq-color-text);
+  background: var(--dq-color-bg);
+}
+
+.dq-root *,
+.dq-root *::before,
+.dq-root *::after {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.dq-app-mount {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-app {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'header header'
+    'sidebar main'
+    'footer footer';
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-app > [data-dq-slot] {
+  display: block;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dq-app > [data-dq-slot='header'] {
+  grid-area: header;
+  border-bottom: 1px solid var(--dq-color-border);
+}
+
+.dq-app > [data-dq-slot='sidebar'] {
+  grid-area: sidebar;
+  border-inline-end: 1px solid var(--dq-color-border);
+  background: var(--dq-color-surface);
+}
+
+.dq-app > [data-dq-slot='main'] {
+  grid-area: main;
+  padding: 16px;
+  overflow: auto;
+}
+
+.dq-app > [data-dq-slot='footer'] {
+  grid-area: footer;
+  border-top: 1px solid var(--dq-color-border);
+}
+
+.dq-layer-root {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--dq-color-accent);
+  border-radius: var(--dq-radius);
+  background: var(--dq-color-accent);
+  color: var(--dq-color-on-accent);
+  font-family: var(--dq-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-btn[data-focus-visible] {
+  outline: 2px solid var(--dq-color-text);
+  outline-offset: 2px;
+}
+
+.dq-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px;
+  background: rgb(0 0 0 / 40%);
+  z-index: var(--dq-z-dialog);
+}
+
+.dq-dialog {
+  display: block;
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--dq-color-border);
+  border-radius: var(--dq-radius);
+  background: var(--dq-color-bg);
+  color: var(--dq-color-text);
+  outline: none;
+}
+
+.dq-heading {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Hostile host page (e2e fixture)</title>
+    <style id="host-hostile-css">
+      /* What a careless host page does to every element on it. */
+      * {
+        font-family: Courier !important;
+      }
+      button {
+        all: unset;
+      }
+      .dq-btn {
+        color: red !important;
+      }
+      body {
+        margin: 24px;
+        font-size: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="host-p">Host paragraph</p>
+    <button id="host-btn" class="dq-btn" type="button">Host button (class collision)</button>
+    <input id="host-before" aria-label="host before" />
+    <div id="slot" style="height: 400px"></div>
+    <input id="host-after" aria-label="host after" />
+    <script type="module" src="/src/main.js"></script>
+    <script type="module">
+      // ?mount=shadow (default): embedded -> shadow root. ?mount=light: embedded host, light-DOM mount.
+      const light = new URLSearchParams(location.search).get('mount') === 'light';
+      const app = document.createElement('draqen-app');
+      app.setAttribute('embedded', '');
+      app.setAttribute('debug', '');
+      if (light) app.setAttribute('mount', 'light');
+      document.getElementById('slot').append(app);
+    </script>
+  </body>
+</html>
