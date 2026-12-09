@@ -104,7 +104,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .tool-versions, cache: npm }
       - run: npm ci
-      - run: npx --yes license-checker --production --onlyAllow "MIT;BSD-2-Clause;BSD-3-Clause;Apache-2.0;ISC;MPL-2.0;0BSD;CC0-1.0;Unlicense"
+      - run: npx --yes license-checker --production --excludePrivatePackages --onlyAllow "MIT;BSD-2-Clause;BSD-3-Clause;Apache-2.0;ISC;MPL-2.0;0BSD;CC0-1.0;Unlicense"
 
   publish-dev: # on main: S3/CloudFront assets via OIDC (placeholders)
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
