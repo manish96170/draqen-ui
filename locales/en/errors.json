@@ -1,0 +1,18 @@
+{
+  "errors.boundary.app_title": "Something went wrong",
+  "errors.boundary.chunk_body": "Part of the app could not be loaded. Reload the page to try again.",
+  "errors.boundary.copied": "Details copied.",
+  "errors.boundary.copy": "Copy details",
+  "errors.boundary.forbidden_body": "You do not have permission to see this.",
+  "errors.boundary.generic_body": "An unexpected error stopped this from showing. Try again, or reload the page.",
+  "errors.boundary.network_body": "You appear to be offline, or the server cannot be reached.",
+  "errors.boundary.not_found_body": "We could not find what you were looking for.",
+  "errors.boundary.panel_title": "This section could not be shown",
+  "errors.boundary.rate_limited_body": "Too many requests. Wait a moment and try again.",
+  "errors.boundary.reload": "Reload",
+  "errors.boundary.request_id": "Request ID: {requestId}",
+  "errors.boundary.retry": "Try again",
+  "errors.boundary.route_title": "This page could not be shown",
+  "errors.boundary.server_body": "Something went wrong on our side. Try again in a moment.",
+  "errors.boundary.unauthenticated_body": "Your session has expired. Sign in again."
+}

@@ -37,7 +37,7 @@ describe('boot().unmount', () => {
   it('unmounts React and disposes every style even when root.unmount throws', () => {
     const ctx = setup();
     const handle = boot(ctx);
-    expect(ctx.rootEl.querySelectorAll('style')).toHaveLength(3);
+    expect(ctx.rootEl.querySelectorAll('style')).toHaveLength(4);
     expect(ctx.rootEl.getAttribute('data-theme')).toBe('dark');
     root.unmount.mockImplementation(() => {
       throw new Error('boom');
