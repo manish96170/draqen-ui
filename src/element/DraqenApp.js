@@ -74,7 +74,8 @@ export class DraqenApp extends HTMLElement {
     return this.#session?.handle?.route ?? this.getAttribute('route') ?? '';
   }
   set route(v) {
-    this.setAttribute('route', v);
+    if (v == null) this.removeAttribute('route');
+    else this.setAttribute('route', v);
   }
 
   /** Internal navigation; emits `draqen:navigate`. @param {string} to @param {{ replace?: boolean }} [opts] */

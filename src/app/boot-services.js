@@ -3,6 +3,9 @@
 import { devFeatureLoaders, features } from '@/features/index.generated.js';
 import { createBrowserHistory, createMemoryHistory } from '@/platform/router/history.js';
 import { createRouter } from '@/platform/router/router.js';
+import { createHttp } from '@/platform/api/http.js';
+import { injectReducer } from '@/platform/features/inject.js';
+import { createStore } from '@/platform/store/create-store.js';
 
 /** @param {HTMLElement} el @param {string} name @param {unknown} detail */
 export const emit = (el, name, detail) =>
@@ -13,6 +16,23 @@ const requestedLocales = () => [
   document.documentElement.lang,
   ...(globalThis.navigator?.languages ?? []),
 ];
+
+/**
+ * One store per app element. The http transport is the default fetch one until a mock or the real API
+ * contract is wired; a 401 that survives the refresh goes to the host as `draqen:auth-error`.
+ * Reducers of the registered features are mounted under the keys they own.
+ * @param {HTMLElement} rootEl
+ */
+export function createAppStore(rootEl) {
+  const http = createHttp({
+    onAuthError: (e) => emit(rootEl, 'draqen:auth-error', { code: e.code }),
+  });
+  const store = createStore({ http });
+  for (const f of features)
+    for (const [key, reducer] of Object.entries(f.reducers))
+      injectReducer(store, key, reducer, f.id);
+  return store;
+}
 
 /**
  * Embedded and fullscreen keep an in-memory history (the host owns the address bar); standalone uses the

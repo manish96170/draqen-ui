@@ -12,16 +12,16 @@
     "limit": "180 kB"
   },
   {
-    "name": "core chunk (React 19)",
+    "name": "core chunk (React 19, Redux Toolkit, RTK Query)",
     "path": "dist/chunks/core-*.js",
     "gzip": true,
-    "limit": "75 kB"
+    "limit": "102 kB"
   },
   {
-    "name": "boot chunk (shell, providers, CSS, router, i18n bindings)",
+    "name": "boot chunk (shell, providers, CSS, router, store, http, i18n bindings)",
     "path": "dist/chunks/boot-*.js",
     "gzip": true,
-    "limit": "12 kB"
+    "limit": "15 kB"
   },
   {
     "name": "lazy React Aria chunk (rac-core)",

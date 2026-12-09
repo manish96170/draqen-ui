@@ -140,3 +140,22 @@ describe('boot() wiring', () => {
     history.replaceState(null, '', '/');
   });
 });
+
+describe('boot() when i18n fails to load', () => {
+  it('emits a fatal draqen:error and renders a plain fallback', async () => {
+    vi.resetModules();
+    vi.doMock('@/platform/i18n/runtime.js', () => ({
+      createI18n: () => ({ load: () => Promise.reject(new Error('no catalogue')), dispose() {} }),
+    }));
+    const { boot: bootFresh } = await import('./boot.jsx');
+    const ctx = setup();
+    const seen = vi.fn();
+    ctx.rootEl.addEventListener('draqen:error', (e) => seen(/** @type {CustomEvent} */ (e).detail));
+    bootFresh(ctx);
+    await vi.waitFor(() => expect(seen).toHaveBeenCalled());
+    expect(seen.mock.calls[0][0]).toMatchObject({ code: 'i18n_failed', fatal: true });
+    const last = root.render.mock.calls.at(-1)?.[0];
+    expect(last.props.role).toBe('alert');
+    vi.doUnmock('@/platform/i18n/runtime.js');
+  });
+});

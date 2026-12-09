@@ -27,3 +27,16 @@ export {
   useRoute,
   useSearchParams,
 } from './router/react.jsx';
+export {
+  api,
+  createStore,
+  entitiesBatch,
+  selectEntityById,
+  selectSession,
+  sessionBlocked,
+  sessionReady,
+} from './store/index.js';
+export { StoreProvider, useDispatch, useEntity, useSelector } from './store/react.js';
+export { createHttp, createFetchTransport } from './api/http.js';
+export { DraqenError, isDraqenError } from './api/errors.js';
+export { createTokenProvider } from './host/host-token.js';
