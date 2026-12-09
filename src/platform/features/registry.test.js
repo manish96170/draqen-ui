@@ -194,6 +194,7 @@ describe('the _example feature', () => {
     const reg = createRegistry([example]);
     expect(reg.routes.map((q) => q.path)).toEqual([
       '/_example',
+      '/_example/admin',
       '/_example/crash/now',
       '/_example/:itemId',
     ]);

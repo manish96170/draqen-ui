@@ -1,0 +1,63 @@
+// Mock identity provider (F01-U20): an in-memory stand-in for the real auth API until F01-U21 lands.
+// No storage and no network. The email picks the outcome so tests and demos can reach every screen:
+// `noaccess@...` has no workspace, `admin@...` holds the admin atom, anything else is a plain member.
+
+/** @typedef {{ user: { id: string, email: string, name: string },
+ *   workspace: { id: string, name: string } | null, memberType: string | null,
+ *   permissions: string[], entitlements: string[] }} Profile */
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const DEFAULT_EMAIL = 'member@example.test';
+
+/** @param {string} email @returns {Profile} */
+export function profileOf(email) {
+  const name = email.split('@')[0];
+  const user = { id: `usr_${name}`, email, name };
+  if (name === 'noaccess')
+    return { user, workspace: null, memberType: null, permissions: [], entitlements: [] };
+  return {
+    user,
+    workspace: { id: 'wsp_demo', name: 'Demo workspace' },
+    memberType: name === 'admin' ? 'admin' : 'member',
+    permissions: name === 'admin' ? ['workspace.admin'] : [],
+    entitlements: [],
+  };
+}
+
+/** @param {string} email */
+export const isEmail = (email) => EMAIL.test(email.trim());
+
+/** @returns {ReturnType<typeof create>} */
+export const createMockProvider = () => create();
+
+function create() {
+  /** @type {string | null} */
+  let email = null;
+  let issued = 0;
+  /** @type {string | null} */
+  let token = null;
+  return {
+    /** @param {string} value @returns {Promise<Profile | null>} null when the email is not valid */
+    async signIn(value) {
+      if (!isEmail(value)) return null;
+      email = value.trim().toLowerCase();
+      token = null;
+      return profileOf(email);
+    },
+    async signOut() {
+      email = null;
+      token = null;
+    },
+    /** Who is signed in. An opaque host token adopts the default member. @param {string} [hostToken] @returns {Promise<Profile | null>} */
+    async me(hostToken) {
+      if (hostToken) return profileOf(DEFAULT_EMAIL);
+      return email ? profileOf(email) : null;
+    },
+    /** Short-lived bearer token; a forced refresh issues a new one. @param {{ forceRefresh?: boolean }} [o] @returns {Promise<string | null>} */
+    async getToken({ forceRefresh = false } = {}) {
+      if (!email) return null;
+      if (forceRefresh || !token) token = `mock-token-${(issued += 1)}`;
+      return token;
+    },
+  };
+}

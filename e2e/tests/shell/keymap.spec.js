@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 // `_example` declares the shortcut `G X` for its command "Open example" (dev build only).
 test('a two-key chord runs the command, shows the hint after 300 ms and expires', async ({

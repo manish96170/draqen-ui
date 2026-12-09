@@ -7,7 +7,15 @@ import {
 } from '@/platform/command/sources.js';
 import { CORE_ACTIONS, actionsFromShortcuts } from '@/platform/keymap/core-shortcuts.js';
 import { createKeymap } from '@/platform/keymap/keymap.js';
-import { createAppRouter, createAppStore, emit, features } from './boot-services.js';
+import { createSessionService } from '@/features/auth/gate/session-service.js';
+import {
+  createAppRouter,
+  createAppStore,
+  emit,
+  features,
+  guardContextOf,
+  revalidateOnSession,
+} from './boot-services.js';
 
 /** @typedef {import('@/platform/features/defineFeature.js').Feature} Feature */
 
@@ -83,14 +91,25 @@ export function createAppInput({ features, navigate, can, onConflict }) {
 /**
  * Router, store, keymap and command registry of one app element, torn down through `add`.
  * @param {HTMLElement} rootEl @param {Parameters<typeof createAppRouter>[1]} props @param {(fn: () => void) => void} add
+ * @param {() => import('@/platform/host/host-token.js').TokenProvider | null | undefined} [getTokenProvider]
  */
-export function createAppServices(rootEl, props, add) {
+export function createAppServices(rootEl, props, add, getTokenProvider) {
   /** @type {ReturnType<typeof createAppInput> | null} */
   let input = null;
-  const router = createAppRouter(rootEl, props, (all) => input?.setFeatures(all));
+  const auth = createSessionService({ getHostProvider: getTokenProvider });
+  let guard = guardContextOf({ getState: () => ({ session: { status: 'booting' } }) });
+  const router = createAppRouter(
+    rootEl,
+    props,
+    (all) => input?.setFeatures(all),
+    () => guard(),
+  );
   add(router.dispose);
-  const store = createAppStore(rootEl);
+  const store = createAppStore(rootEl, auth);
   add(() => store.dispose());
+  guard = guardContextOf(store);
+  add(revalidateOnSession(store, router));
+  void auth.start();
   input = createAppInput({
     features,
     navigate: (to) => router.navigate(to),
@@ -101,6 +120,7 @@ export function createAppServices(rootEl, props, add) {
   add(() => input?.dispose());
   return {
     router,
+    auth,
     store,
     keymap: input.keymap,
     commands: input.commands,

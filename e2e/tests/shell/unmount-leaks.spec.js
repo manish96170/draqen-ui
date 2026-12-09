@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 // Remove <draqen-app> while a React Aria dialog is open: everything the dialog did to the host page
 // (inert / aria-hidden marks, overflow lock) and everything the element injected must be undone.

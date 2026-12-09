@@ -68,6 +68,12 @@ export class Router {
   /** The host moved the route: no event, and a no-op when it equals the current path (echo guard). @param {string} to */
   setHost = (to) => this.#go(to, 'host');
 
+  /** The session or permissions changed: run the guards again for the current location. */
+  revalidate = () => {
+    const { status, path, search } = this.#state;
+    return status === 'idle' ? Promise.resolve(false) : this.#go(path + search, 'init');
+  };
+
   /** Registry changed (dev features arrive late): re-resolve the current location. @param {readonly RouteDef[]} routes */
   setRoutes(routes) {
     this.#compiled = compileRoutes(routes);

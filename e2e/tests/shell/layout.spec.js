@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 // The dev server builds the `_example` feature in (dev: true): its nav item "Example" feeds the sidebar.
 

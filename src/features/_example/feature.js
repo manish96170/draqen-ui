@@ -7,6 +7,12 @@ export default defineFeature({
   dev: true,
   routes: [
     { id: 'example.home', path: '/_example', chunk: () => import('./ExamplePage.jsx') },
+    {
+      id: 'example.admin',
+      path: '/_example/admin',
+      guard: { atom: 'workspace.admin' },
+      chunk: () => import('./ExamplePage.jsx'),
+    },
     { id: 'example.crash', path: '/_example/crash/now', chunk: () => import('./CrashPage.jsx') },
     { id: 'example.item', path: '/_example/:itemId', chunk: () => import('./ExamplePage.jsx') },
   ],
