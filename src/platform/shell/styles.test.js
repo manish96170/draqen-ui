@@ -61,4 +61,30 @@ describe('installStyles', () => {
     expect(rootEl.querySelector('style')).toBeNull();
     rootEl.remove();
   });
+
+  it('sets the CSP nonce on the <style> element, in light mode and in the shadow fallback', () => {
+    const rootEl = document.createElement('div');
+    const env = /** @type {any} */ ({ CSSLayerBlockRule: class {} });
+    const dispose = installStyles({
+      target: rootEl,
+      id: 'a',
+      variants,
+      mount: 'light',
+      nonce: 'n0nce',
+      env,
+    });
+    expect(rootEl.querySelector('style')?.getAttribute('nonce')).toBe('n0nce');
+    dispose();
+    const root = document.createElement('div').attachShadow({ mode: 'open' });
+    const noSheets = /** @type {any} */ ({ CSSStyleSheet: class {} });
+    installStyles({
+      target: root,
+      id: 'a',
+      variants,
+      mount: 'shadow',
+      nonce: 'n0nce',
+      env: noSheets,
+    });
+    expect(root.querySelector('style')?.getAttribute('nonce')).toBe('n0nce');
+  });
 });

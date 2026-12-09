@@ -24,8 +24,8 @@
     "limit": "8 kB"
   },
   {
-    "name": "lazy RAC widget chunk (ProbeDialog)",
-    "path": "dist/chunks/ProbeDialog-*.js",
+    "name": "lazy React Aria chunk (rac-core)",
+    "path": "dist/chunks/rac-core-*.js",
     "gzip": true,
     "limit": "35 kB"
   },

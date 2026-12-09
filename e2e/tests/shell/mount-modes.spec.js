@@ -54,9 +54,50 @@ for (const mount of ['shadow', 'light']) {
       expect(s.font).toContain('system-ui');
       expect(s.color).toBe('rgb(255, 255, 255)');
       expect(s.display).toBe('inline-flex');
-      expect(s.padding).toBe('6px 12px');
+      expect(s.padding).toBe('6px 8px');
       expect(s.cursor).toBe('pointer');
-      expect(s.size).toBe('14px');
+      expect(s.size).toBe('13px');
+    });
+
+    test('inherited properties from the host are reset on the app root and reach the app', async ({
+      page,
+    }) => {
+      const read = (/** @type {Element} */ el) => {
+        const c = getComputedStyle(el);
+        return {
+          direction: c.direction,
+          textAlign: c.textAlign,
+          letterSpacing: c.letterSpacing,
+          wordSpacing: c.wordSpacing,
+          textTransform: c.textTransform,
+          whiteSpace: c.whiteSpace,
+          lineHeight: c.lineHeight,
+          fontSize: c.fontSize,
+          pointerEvents: c.pointerEvents,
+          visibility: c.visibility,
+        };
+      };
+      const expected = {
+        direction: 'ltr',
+        textAlign: 'start',
+        letterSpacing: 'normal',
+        wordSpacing: '0px',
+        textTransform: 'none',
+        whiteSpace: 'normal',
+        lineHeight: '19.5px',
+        fontSize: '13px',
+        pointerEvents: 'auto',
+        visibility: 'visible',
+      };
+      const root = await page.locator('.dq-root').evaluate(read);
+      expect(root).toEqual(expected);
+      const heading = await page.getByTestId('probe-open').evaluate(read);
+      expect(heading).toMatchObject({
+        direction: 'ltr',
+        letterSpacing: 'normal',
+        textTransform: 'none',
+        pointerEvents: 'auto',
+      });
     });
 
     test('app styles do not reach the host page', async ({ page }) => {
@@ -127,5 +168,22 @@ for (const mount of ['shadow', 'light']) {
         ),
       ).toEqual([]);
     });
+  });
+}
+
+// README, "Known limits of light mode": host !important inside a cascade layer beats the dq layer
+// unless the host declares `@layer dq` before its own layers. Shadow mode is unaffected.
+for (const [host, mount, expected] of [
+  ['layered', 'light', 'rgb(255, 0, 0)'],
+  ['layer-first', 'light', 'rgb(255, 255, 255)'],
+  ['layered', 'shadow', 'rgb(255, 255, 255)'],
+]) {
+  test(`host layered !important (?host=${host}) vs ${mount} mount: button colour ${expected}`, async ({
+    page,
+  }) => {
+    await page.goto(`/e2e/fixtures/hostile-host.html?mount=${mount}&host=${host}`);
+    const btn = page.getByTestId('probe-open');
+    await expect(btn).toBeVisible();
+    expect(await btn.evaluate((el) => getComputedStyle(el).color)).toBe(expected);
   });
 }

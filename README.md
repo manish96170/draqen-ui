@@ -29,7 +29,7 @@ Work is split by path so that lanes rarely touch the same files. Ownership is in
 
 ## `<draqen-app>`: mount modes, browsers and host side effects
 
-Spec: F26 9.2, ADR-016. The entry `dist/draqen-ui.js` only defines the element (about 1.2 KB gz, no React). React, React Aria, the shell and its CSS load on first connect.
+Spec: F26 9.2, ADR-016. The entry `dist/draqen-ui.js` only defines the element (about 1.4 KB gz, no React). React, React Aria, the shell and its CSS load on first connect.
 
 ### Mount modes (one per page)
 
@@ -49,6 +49,15 @@ Light mode survives hostile host CSS (`* { font-family: ... !important }`, `butt
 - Because a host `all: unset` wipes any property we leave unset, **every component declares its full property set** (see `.dq-btn` in `src/platform/shell/shell.css`).
 - Component CSS never sets `position`, `top`, `left`, `right`, `bottom` or `inset` (React Aria positions with inline styles; only `host.css` places the host element), never uses `@property` or `:host-context`, and never puts `container-type` on the layer root. `check-css.test.js` enforces this.
 - The font stack is set on the inner `.dq-root` wrapper, not on the host.
+- Inherited properties the host can leak in are reset on `.dq-root` (`direction`, `unicode-bidi`, `visibility`, `pointer-events`, `white-space`, `text-align`, `text-indent`, `letter-spacing`, `word-spacing`, `text-transform`, `line-height`, font and colour from tokens). The host element's `all: initial` does not reset `direction` or `unicode-bidi`, which is why this is explicit. Descendants inherit from `.dq-root`; a host rule that targets every element directly (`* { letter-spacing: 3px !important }`) is only beaten for properties a component sets itself.
+- The build fails on CSS the light variants cannot represent instead of emitting broken CSS: `@import`, `@layer`, `@scope`, `@namespace`, nested CSS (`&`, nested rules), `:host-context`, `::slotted`, selectors on `html`/`body`/`:root`, `:host` not at the start of a selector. `@keyframes`, `@font-face`, `@property` and `@page` keep their declarations as written.
+
+### Known limits of light mode
+
+- **Host `!important` inside a cascade layer beats ours.** For `!important`, an earlier layer wins over a later one, and our `dq` layer is created when the app boots, after the host's layers. A host rule such as `@layer base { button { all: unset !important } }` therefore wins over `@layer dq` (unlayered host `!important` still loses). Mitigation: the host declares `@layer dq, base;` before its own layers. Shadow mode is not affected. `e2e/tests/shell/mount-modes.spec.js` pins both behaviours.
+- **No-`@layer` fallback.** The `plain` variant (engines without `CSSLayerBlockRule`; none of the browser floors below) has no layer to win with. It relies on specificity (`.dq-root x`, every declaration `!important`), so a host `!important` rule with higher specificity (`body #app button { ... !important }`) wins. This variant is unit-tested, not browser-tested.
+- **CSP.** Shadow mode adopts constructed style sheets and needs no `style-src` allowance. Light mode (and shadow mode when `replaceSync` is missing) injects `<style>` elements: either allow them or set a nonce, with the `nonce` attribute (or the `nonce` property) on `<draqen-app>`, which is copied to every injected `<style>`. React Aria also adds its own `<style id="react-aria-pressable-style">` to `document.head` without a nonce (see host side effects), so a strict `style-src` needs `'unsafe-inline'` or a hash for it.
+- **React Aria's shadow flag is one-way.** After a shadow-mode element has run, the page stays flagged even once the element is gone. A later light-mode element still works but logs a warning (`mount-mode.js`).
 
 Overlays render into `.dq-layer-root`, a container inside the app root (`UNSAFE_PortalProvider` `getContainer`), not into `document.body`.
 
@@ -65,3 +74,7 @@ The element writes only inside itself. React Aria (pinned to exact versions) tou
 - **While an overlay is open:** React Aria marks the host's other content `inert` / `aria-hidden` and sets `overflow: hidden` on `<html>`. Both are restored on close.
 
 `src/platform/shell/rac-shadow.js` is the only module that imports React Aria's private `enableShadowDOM` flag; its test fails when the private path or the behaviour changes.
+
+### Theme, density and tokens
+
+`theme="system|light|dark|high-contrast"` and `density="compact|comfortable"` are observed attributes; tokens, themes, text scale and branding are described in [src/platform/theme/README.md](src/platform/theme/README.md). `npm run check:contrast` and `npm run check:token-usage` run in `npm run lint`.

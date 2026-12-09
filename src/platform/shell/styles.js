@@ -28,10 +28,11 @@ export function pickVariant(variants, mount, g = globalThis) {
  * @param {string} o.id sheet id, used for the fallback <style data-dq-styles>
  * @param {{ shadow: string, layered: string, plain: string }} o.variants
  * @param {'shadow' | 'light'} o.mount
+ * @param {string} [o.nonce] CSP nonce for the <style> element (light mode and the no-adoptedStyleSheets fallback)
  * @param {typeof globalThis} [o.env]
  * @returns {() => void} dispose
  */
-export function installStyles({ target, id, variants, mount, env = globalThis }) {
+export function installStyles({ target, id, variants, mount, nonce = '', env = globalThis }) {
   const css = pickVariant(variants, mount, env);
   if (mount === 'shadow' && supportsAdopted(target, env)) {
     const root = /** @type {ShadowRoot} */ (target);
@@ -44,6 +45,7 @@ export function installStyles({ target, id, variants, mount, env = globalThis })
   }
   const style = target.ownerDocument.createElement('style');
   style.setAttribute('data-dq-styles', id);
+  if (nonce) style.setAttribute('nonce', nonce);
   style.textContent = css;
   target.prepend(style);
   return () => style.remove();

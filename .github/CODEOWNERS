@@ -10,6 +10,12 @@
 /scripts/gen-feature-registry.mjs @manish96170
 # src/features/index.generated.js is generated and git-ignored: it is not in the repo, so it has no owner.
 
+# Tokens (F26-U05): one source, owned by base. Everything else reads --dq-* tokens from it.
+/src/platform/theme/tokens.json         @manish96170
+/src/platform/theme/tokens.css          @manish96170
+/src/platform/theme/contrast-pairs.json @manish96170
+/scripts/tokens-lib.mjs                 @manish96170
+
 # Design-system lane (future owner: design-system lead): tokens are shared by every feature
 /src/ui-kit/tokens/**       @manish96170
 

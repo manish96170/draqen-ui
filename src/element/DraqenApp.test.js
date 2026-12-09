@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DraqenApp, TAG_NAME } from './DraqenApp.js';
+import { resetPageMode } from './mount-mode.js';
 
 if (!customElements.get(TAG_NAME)) customElements.define(TAG_NAME, DraqenApp);
 
@@ -19,6 +20,7 @@ const booted = (el) =>
 afterEach(async () => {
   document.body.replaceChildren();
   await tick();
+  resetPageMode();
 });
 
 describe('mount mode', () => {
@@ -167,4 +169,51 @@ describe('unmount and host pollution', () => {
       expect(document.body.children).toHaveLength(0);
     },
   );
+});
+
+describe('theme, density and CSP nonce', () => {
+  const rootOf = (/** @type {DraqenApp} */ el) =>
+    /** @type {HTMLElement} */ (treeOf(el).querySelector('.dq-root'));
+
+  it.each([['embedded'], ['mode']])('theme attribute drives data-theme live (%s)', async (kind) => {
+    /** @type {Record<string, string>} */
+    const attrs =
+      kind === 'embedded' ? { embedded: '', theme: 'dark' } : { mode: 'standalone', theme: 'dark' };
+    const el = document.body.appendChild(make(attrs));
+    await booted(el);
+    expect(rootOf(el).getAttribute('data-theme')).toBe('dark');
+    el.setAttribute('theme', 'high-contrast');
+    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('high-contrast'));
+    el.removeAttribute('theme');
+    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('light'));
+  });
+
+  it('density attribute sets data-density (compact by default, unknown values fall back)', async () => {
+    const el = document.body.appendChild(make({ mode: 'standalone' }));
+    await booted(el);
+    expect(rootOf(el).getAttribute('data-density')).toBe('compact');
+    el.setAttribute('density', 'comfortable');
+    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('comfortable'));
+    el.setAttribute('density', 'huge');
+    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('compact'));
+  });
+
+  it('applies the nonce attribute to every injected <style> in light mode', async () => {
+    const el = document.body.appendChild(make({ mode: 'standalone', nonce: 'abc123' }));
+    await booted(el);
+    const styles = [...el.querySelectorAll('style[data-dq-styles]')];
+    expect(styles.map((x) => x.getAttribute('data-dq-styles')).sort()).toEqual([
+      'host',
+      'shell',
+      'tokens',
+    ]);
+    for (const style of styles) expect(style.getAttribute('nonce')).toBe('abc123');
+  });
+
+  it('adds no nonce attribute when none is given', async () => {
+    const el = document.body.appendChild(make({ mode: 'standalone' }));
+    await booted(el);
+    for (const style of el.querySelectorAll('style'))
+      expect(style.hasAttribute('nonce')).toBe(false);
+  });
 });

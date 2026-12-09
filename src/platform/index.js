@@ -10,3 +10,4 @@ export {
   bindRoot as bindI18nRoot,
 } from './i18n/index.js';
 export { I18nProvider, useFormat, useLocale, useNamespaces, useT } from './i18n/react.js';
+export * from './theme/index.js';
