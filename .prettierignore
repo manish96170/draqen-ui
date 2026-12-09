@@ -6,3 +6,5 @@ src/ui-kit/icons/generated
 src/features/index.generated.js
 egm-review
 THIRD-PARTY-NOTICES.md
+locales/pseudo
+dist-i18n

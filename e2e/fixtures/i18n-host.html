@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>i18n host page (e2e fixture)</title>
+    <style id="host-hostile-css">
+      /* A careless host: forces left-to-right on every wrapper it owns, with !important. */
+      body,
+      #slot,
+      draqen-app {
+        direction: ltr !important;
+        text-align: left !important;
+      }
+      * {
+        font-family: Courier !important;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="host-p">Host paragraph</p>
+    <div id="slot" style="height: 200px"></div>
+    <script type="module" src="/src/main.js"></script>
+    <script type="module">
+      import { createI18n, bindRoot, negotiateLocale } from '/src/platform/i18n/index.js';
+
+      const CATALOGS = {
+        en: {
+          'demo.files.count.label': '{count, plural, one {# file} other {# files}}',
+          'demo.greeting.title.label': 'Hello {name}',
+          'demo.only_en.title.label': 'English only',
+        },
+        fr: {
+          'demo.files.count.label':
+            '{count, plural, one {# fichier} many {# de fichiers} other {# fichiers}}',
+          'demo.greeting.title.label': 'Bonjour {name}',
+        },
+        'fr-CA': { 'demo.greeting.title.label': 'Allô {name}' },
+        ar: {
+          'demo.files.count.label':
+            '{count, plural, zero {# ملف} one {# ملف} two {# ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}',
+          'demo.greeting.title.label': 'مرحبا {name}',
+        },
+        es: { 'demo.greeting.title.label': 'Hola {name}' },
+      };
+      const params = new URLSearchParams(location.search);
+      const light = params.get('mount') === 'light';
+      const failing = new Set();
+      const loaders = async (lang, ns) => {
+        if (failing.has(lang)) throw new Error('offline');
+        return CATALOGS[lang] && ns === 'demo' ? CATALOGS[lang] : null;
+      };
+      const i18n = createI18n({ locale: 'en', loaders, dev: false, timeZone: 'UTC' });
+      window.__i18n = i18n;
+      window.__failing = failing;
+      window.__negotiate = negotiateLocale;
+
+      const app = document.createElement('draqen-app');
+      app.setAttribute('embedded', '');
+      if (light) app.setAttribute('mount', 'light');
+      document.getElementById('slot').append(app);
+
+      const rootOf = () => (app.shadowRoot ?? app).querySelector('.dq-root');
+      const waitRoot = () =>
+        new Promise((resolve) => {
+          const tick = () => (rootOf() ? resolve(rootOf()) : requestAnimationFrame(tick));
+          tick();
+        });
+
+      waitRoot().then(async (root) => {
+        const probe = document.createElement('section');
+        probe.id = 'i18n-probe';
+        probe.style.marginInlineStart = '20px';
+        root.append(probe);
+        const render = () => {
+          probe.textContent = `${i18n.t('demo.greeting.title.label', { name: 'Ada' })} | ${i18n.t('demo.files.count.label', { count: 3 })} | ${i18n.t('demo.only_en.title.label')}`;
+        };
+        bindRoot(i18n, root);
+        i18n.subscribe(render);
+        await i18n.load(['demo']);
+        window.__ready = true;
+      });
+    </script>
+  </body>
+</html>
