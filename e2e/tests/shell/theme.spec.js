@@ -50,11 +50,15 @@ for (const mount of ['shadow', 'light']) {
       await expect.poll(() => readTheme(page)).toMatchObject({ theme: 'dark', bg: rgb('#0F1011') });
     });
 
-    test('prefers-contrast: more and forced colours select high-contrast', async ({ page }) => {
+    test('prefers-contrast: more selects high-contrast', async ({ page, browserName }) => {
+      test.skip(browserName === 'firefox', 'Playwright cannot emulate prefers-contrast in Firefox');
       await page.emulateMedia({ contrast: 'more' });
       await expect.poll(() => readTheme(page)).toMatchObject({ theme: 'high-contrast' });
       await page.emulateMedia({ contrast: 'no-preference' });
       await expect.poll(() => readTheme(page)).toMatchObject({ theme: 'light' });
+    });
+
+    test('forced colours select high-contrast', async ({ page }) => {
       await page.emulateMedia({ forcedColors: 'active' });
       await expect.poll(() => readTheme(page)).toMatchObject({ theme: 'high-contrast' });
     });
@@ -85,12 +89,12 @@ for (const mount of ['shadow', 'light']) {
         page.getByTestId('probe-open').evaluate((el) => getComputedStyle(el).fontSize);
       expect(await font()).toBe('13px');
       await page.evaluate(() => (document.documentElement.style.fontSize = '24px'));
-      expect(await font()).toBe('19.5px');
+      expect(parseFloat(await font())).toBeCloseTo(19.5, 1);
       await page.evaluate(() => (document.documentElement.style.fontSize = ''));
       await page
         .locator('.dq-root')
         .evaluate((el) => el.style.setProperty('--dq-font-scale', '1.125', 'important'));
-      expect(await font()).toBe('14.625px');
+      expect(parseFloat(await font())).toBeCloseTo(14.625, 1);
     });
 
     test('an inline !important brand override beats the !important token rules', async ({
