@@ -7,6 +7,7 @@ import { useNamespaces, useT } from '@/platform/i18n/react.js';
 import commandCss from './command.css?dq';
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
 import { useKeyScope } from '@/platform/keymap/react.jsx';
+import { queryCommands } from './query.js';
 import { CommandList, CommandSearch } from './CommandList.jsx';
 import { useSelector } from '@/platform/store/react.js';
 import { selectSession } from '@/platform/store/session.js';
@@ -31,7 +32,7 @@ function useResults(registry, isOpen, input, route) {
     [t, route, permissions, entitlements],
   );
   const result = useMemo(
-    () => (isOpen ? registry.query(input, ctx) : { items: [], later: null }),
+    () => (isOpen ? queryCommands(registry, input, ctx) : { items: [], later: null }),
     [isOpen, registry, input, ctx],
   );
   const [late, setLate] = useState(

@@ -20,4 +20,6 @@ Scoped, chorded keyboard shortcuts. Actions come from the feature manifests (`sh
 - A key that does not continue a chord ends it and is handled as a fresh key. `Esc` clears the chord and is not consumed.
 - Boot reports clashes between shortcuts as non-fatal `draqen:error` events (`keymap_conflict`) on every platform; it never throws.
 
-Not in this unit yet: the shortcut help dialog, `scripts/build-shortcuts.mjs` with `shortcuts.json`, the generated tables of `08-keyboard-shortcuts.md`, and the Preferences UI for rebinding. The engine already offers `rebind`, `setOverrides` and `findConflicts` for them.
+The shortcut help dialog (`?` and the command "Show keyboard shortcuts") lives in `../chrome/ShortcutHelp.jsx`: it lists the actions of the keymap grouped by scope, with the labels of the running platform and the user's rebinding, and leaves out actions whose command needs a permission the user lacks. Labels of feature shortcuts come from the command with the same id.
+
+Not in this unit yet: `scripts/build-shortcuts.mjs` with `shortcuts.json`, the generated tables of `08-keyboard-shortcuts.md`, and the Preferences UI for rebinding. The engine already offers `rebind`, `setOverrides` and `findConflicts` for them.

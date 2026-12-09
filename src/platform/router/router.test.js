@@ -114,7 +114,7 @@ describe('navigate', () => {
     expect(router.getState()).toMatchObject({ pending: false, routeId: 'slow' });
   });
 
-  it('retries a failed chunk once, then reports and stays on the previous page; a later try reloads', async () => {
+  it('retries a failed chunk once, then reports and shows the failure for that location; a later try reloads', async () => {
     const onError = vi.fn();
     let fails = 2;
     const flaky = route('flaky', '/flaky', {
@@ -130,11 +130,16 @@ describe('navigate', () => {
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({ code: 'chunk_load_failed', routeId: 'flaky' }),
     );
-    expect(router.getState().routeId).toBe('home');
-    expect(history.get()).toBe('/');
-    expect(emit).not.toHaveBeenCalled();
+    expect(router.getState()).toMatchObject({
+      routeId: 'flaky',
+      status: 'chunk_failed',
+      Page: null,
+    });
+    expect(history.get()).toBe('/flaky');
+    expect(emit).toHaveBeenCalledTimes(1);
     expect(await router.navigate('/flaky')).toBe(true);
-    expect(router.getState().routeId).toBe('flaky');
+    expect(router.getState()).toMatchObject({ routeId: 'flaky', status: 'ok' });
+    expect(router.getState().Page).not.toBeNull();
   });
 
   it('a single transient chunk failure is retried transparently', async () => {

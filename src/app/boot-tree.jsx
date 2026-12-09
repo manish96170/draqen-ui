@@ -9,7 +9,7 @@ import { emit } from './boot-services.js';
  *   i18n: import('@/platform/i18n/runtime.js').I18n,
  *   installStyle: import('@/platform/shell/styles-context.js').StyleInstaller }} props */
 export function Tree({ p, ctx, services, i18n, installStyle }) {
-  const { router, store, keymap, commands, namespaces, auth } = services;
+  const { router, store, keymap, commands, namespaces, describe, auth } = services;
   return (
     <Providers
       layerRoot={ctx.layerEl}
@@ -28,6 +28,7 @@ export function Tree({ p, ctx, services, i18n, installStyle }) {
             debug={p.debug}
             commands={commands}
             namespaces={namespaces}
+            describe={describe}
           />
         </AuthGate>
       </RootBoundary>

@@ -1,0 +1,128 @@
+/* Shortcut help dialog. Colours, sizes and motion come from --dq-* tokens. Every rule declares its complete
+   property set because a host reset wipes anything left unset in light-DOM mode. No position/top/left: React
+   Aria places the overlay with inline styles. */
+.dq-help-overlay {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 0;
+  padding: var(--dq-space-12) var(--dq-space-6) var(--dq-space-6);
+  background: var(--dq-bg-scrim);
+  z-index: var(--dq-z-command);
+}
+
+.dq-help-modal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-help {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: 70vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-xl);
+  box-shadow: var(--dq-shadow-4);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  outline: none;
+}
+
+.dq-help-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dq-space-3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--dq-space-3) var(--dq-pad-x);
+  border-bottom: var(--dq-border-width) solid var(--dq-border-subtle);
+}
+
+.dq-help-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dq-help-body {
+  display: block;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-pad-x) var(--dq-space-4);
+  overflow: auto;
+  outline: none;
+}
+
+.dq-help-body[data-focus-visible],
+.dq-help-body:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
+.dq-help-group {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-help-scope {
+  display: block;
+  margin: 0;
+  padding: var(--dq-space-3) 0 var(--dq-space-1);
+  color: var(--dq-text-tertiary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dq-help-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dq-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dq-space-4);
+  margin: 0;
+  padding: var(--dq-space-2) 0;
+  font-size: var(--dq-text-md);
+}
+
+.dq-help-label {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-help-keys {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--dq-space-1);
+  margin: 0;
+  padding: 0;
+}

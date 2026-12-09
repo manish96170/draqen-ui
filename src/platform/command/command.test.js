@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fuzzyScore } from './fuzzy.js';
+import { queryCommands } from './query.js';
 import { createCommandRegistry } from './registry.js';
 import { bindCommandShortcuts, featureCommandSource, navigationSource } from './sources.js';
 
@@ -51,10 +52,10 @@ describe('command registry', () => {
       id: 's',
       items: () => [cmd('Go to inbox'), cmd('Open settings'), cmd('Toggle theme')],
     });
-    const { items, later } = reg.query('inb', ctx());
+    const { items, later } = queryCommands(reg, 'inb', ctx());
     expect(later).toBeNull();
     expect(items.map((i) => i.id)).toEqual(['Go to inbox']);
-    expect(reg.query('', ctx()).items).toHaveLength(3);
+    expect(queryCommands(reg, '', ctx()).items).toHaveLength(3);
   });
   it('matches keywords below the title', () => {
     const reg = createCommandRegistry();
@@ -62,7 +63,10 @@ describe('command registry', () => {
       id: 's',
       items: () => [cmd('Appearance', { keywords: ['dark mode'] }), cmd('Dark corner')],
     });
-    expect(reg.query('dark', ctx()).items.map((i) => i.id)).toEqual(['Dark corner', 'Appearance']);
+    expect(queryCommands(reg, 'dark', ctx()).items.map((i) => i.id)).toEqual([
+      'Dark corner',
+      'Appearance',
+    ]);
   });
   it('filters by permission atom, entitlement and when()', () => {
     const reg = createCommandRegistry();
@@ -76,10 +80,9 @@ describe('command registry', () => {
       ],
     });
     const none = ctx({ can: () => false, entitled: () => false });
-    expect(reg.query('', none).items.map((i) => i.id)).toEqual(['open']);
+    expect(queryCommands(reg, '', none).items.map((i) => i.id)).toEqual(['open']);
     expect(
-      reg
-        .query('', ctx())
+      queryCommands(reg, '', ctx())
         .items.map((i) => i.id)
         .sort(),
     ).toEqual(['admin', 'open', 'paid']);
@@ -92,15 +95,15 @@ describe('command registry', () => {
       prefix: 'i',
       items: (q) => [cmd(`DQ-1 ${q}`, { title: 'DQ-1 fix login' })],
     });
-    expect(reg.query('i login', ctx()).items.map((i) => i.id)).toEqual(['DQ-1 login']);
-    expect(reg.query('i ', ctx()).items.map((i) => i.id)).toEqual(['DQ-1 ']);
-    expect(reg.query('create', ctx()).items.map((i) => i.id)).toEqual(['Create issue']);
+    expect(queryCommands(reg, 'i login', ctx()).items.map((i) => i.id)).toEqual(['DQ-1 login']);
+    expect(queryCommands(reg, 'i ', ctx()).items.map((i) => i.id)).toEqual(['DQ-1 ']);
+    expect(queryCommands(reg, 'create', ctx()).items.map((i) => i.id)).toEqual(['Create issue']);
   });
   it('merges asynchronous sources into `later` and keeps quick results first', async () => {
     const reg = createCommandRegistry();
     reg.register({ id: 'quick', items: () => [cmd('Open issue list')] });
     reg.register({ id: 'slow', items: async () => [cmd('Open issue DQ-9')] });
-    const { items, later } = reg.query('open', ctx());
+    const { items, later } = queryCommands(reg, 'open', ctx());
     expect(items.map((i) => i.id)).toEqual(['Open issue list']);
     expect((await later)?.map((i) => i.id).sort()).toEqual(['Open issue DQ-9', 'Open issue list']);
   });
@@ -108,7 +111,7 @@ describe('command registry', () => {
     const reg = createCommandRegistry();
     reg.register({ id: 'low', priority: 1, items: () => [cmd('Alpha', { title: 'Same' })] });
     reg.register({ id: 'high', priority: 500, items: () => [cmd('Beta', { title: 'Same' })] });
-    expect(reg.query('', ctx()).items.map((i) => i.id)).toEqual(['Beta', 'Alpha']);
+    expect(queryCommands(reg, '', ctx()).items.map((i) => i.id)).toEqual(['Beta', 'Alpha']);
   });
   it('rejects duplicate ids, duplicate prefixes and bad prefixes; unregister works', () => {
     const reg = createCommandRegistry();

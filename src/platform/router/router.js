@@ -1,8 +1,10 @@
 // Table-driven router core (F26 9.4, U04). No React, no window.location unless the history is a browser
 // history. Routes come from the feature registry. A navigation resolves like this: parse, match, guard,
-// load the page chunk (one retry; the previous page stays visible meanwhile), commit to history, publish
+// load the page chunk (one retry; the previous page stays visible meanwhile; a failure commits the location
+// with status `chunk_failed`), commit to history, publish
 // state, emit one `draqen:navigate`-shaped event. Host-driven navigation (the `route` attribute) never emits.
 import { createChunkLoader } from './chunks.js';
+import { normalizeBasePath, parseBasePath } from './history.js';
 import { authErrorOf, evaluateGuard } from './guards.js';
 import { compileRoutes, matchPath, parseTo } from './match.js';
 import { locationOf, recordVia, sameLocation, START, titleOf, warmChunks } from './state.js';
@@ -11,7 +13,7 @@ import { locationOf, recordVia, sameLocation, START, titleOf, warmChunks } from 
 /** @typedef {import('./history.js').History} History */
 /** @typedef {import('./guards.js').GuardContext} GuardContext */
 /** @typedef {{ path: string, search: string, hash: string, routeId: string | null, params: Record<string, string>,
- *   status: 'idle' | import('./guards.js').Status, Page: Function | null, pending: boolean,
+ *   status: 'idle' | 'chunk_failed' | import('./guards.js').Status, Page: Function | null, pending: boolean,
  *   title: string }} RouterState */
 /** @typedef {{ path: string, fullPath: string, replace: boolean, routeId: string | null, title: string }} NavigateDetail */
 /** @typedef {'push' | 'replace' | 'host' | 'pop' | 'init'} Via */
@@ -38,7 +40,9 @@ export class Router {
   /** @param {RouterOptions} options */
   constructor(options) {
     this.#o = options;
-    this.#base = (options.basePath ?? '').replace(/\/+$/, '');
+    this.#base = normalizeBasePath(options.basePath);
+    if (parseBasePath(options.basePath) === null)
+      console.warn(`[draqen] ignored base-path "${options.basePath}": use a path like "/app"`);
     this.#compiled = compileRoutes(options.routes ?? []);
     this.#load = createChunkLoader(options.retryDelay);
   }
@@ -54,7 +58,7 @@ export class Router {
 
   /** `base-path` changed after boot: new links and events use it at once and the address bar is rewritten. @param {string} [basePath] */
   setBasePath(basePath = '') {
-    const next = basePath.replace(/\/+$/, '');
+    const next = normalizeBasePath(basePath);
     if (next === this.#base) return;
     this.#base = next;
     this.#o.history.setBase?.(next);
@@ -129,7 +133,7 @@ export class Router {
     for (const fn of [...this.#listeners]) fn();
   }
 
-  /** @param {string} to @param {Via} via @returns {Promise<boolean>} true when the location was committed */
+  /** @param {string} to @param {Via} via @returns {Promise<boolean>} true when the page was committed (false: superseded, or its chunk failed) */
   async #go(to, via) {
     const parsed = parseTo(to);
     if (!parsed) {
@@ -144,14 +148,10 @@ export class Router {
     const decision = this.#decide(hit?.route);
     const page = await this.#page(hit?.route, decision.status, mine);
     if (mine !== this.#ticket || this.#disposed) return false;
-    if (!page) {
-      // A popped location that cannot be shown: put the previous URL back so the bar matches the page.
-      if (via === 'pop' && this.#state.status !== 'idle')
-        this.#o.history.replace(locationOf(this.#state));
-      return false;
-    }
-    this.#commit({ ...parsed, hit, status: decision.status, Page: page.Page, via });
-    return true;
+    // A page whose chunk cannot load is still the location: the outlet shows a fallback with Reload.
+    const status = page ? decision.status : 'chunk_failed';
+    this.#commit({ ...parsed, hit, status, Page: page?.Page ?? null, via });
+    return page !== null;
   }
 
   /** @param {RouteDef | undefined} route @param {string} status @param {number} mine

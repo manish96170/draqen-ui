@@ -19,15 +19,17 @@ Own table-driven router, about 4 KB gzip for the core (no react-router, D-F26-3)
 
 ## Behaviour
 
-- The previous page stays until the next chunk is loaded; `data-dq-pending` is set on the outlet after 300 ms.
+- The previous page stays until the next chunk is loaded (or has failed); `data-dq-pending` is set on the outlet after 300 ms.
+- A page chunk that cannot be loaded (after one retry) commits the location with `status: 'chunk_failed'` and no page, raises `draqen:error` (`chunk_load_failed`, not fatal) and emits `draqen:navigate` as usual; `navigate()` resolves `false`. `RouteOutlet` fills the `chunk_failed` slot with the route fallback (`ErrorFallback`, Reload only: a failed chunk stays failed until the page is loaded again). Navigating elsewhere, or `revalidate()`, loads the chunk again.
 - `Link` prefetches after a 150 ms hover intent, on focus and on touchstart. Prefetch runs the route chunk and `prefetch.data`, skips routes the guard rejects, and never throws. A loaded route's `prefetch.chunks` are fetched when idle.
 - Guard hints (`can`, `entitled`, `allowedRoutes`, session, membership) come from `guardContext()`; without it everything is allowed until the engine and `me` exist.
 
 ## Hardening notes
 
 - The URL hash is part of the location: standalone start keeps it, `Link`, `navigate`, `useSearchParams` and the `route` property carry it, and `draqen:navigate` `path` includes it.
-- A standalone pathname outside `base-path` starts at `/` and raises a non-fatal `draqen:error` (`outside_base_path`).
-- A popped location whose chunk fails to load keeps the previous page, replaces the address bar entry with the previous URL and raises `draqen:error` (`chunk_load_failed`).
+- A standalone pathname outside `base-path` starts at `/` and raises a non-fatal `draqen:error` (`outside_base_path`), once per outside pathname (reading the address bar again does not repeat it).
+- A popped location whose chunk fails to load keeps the address bar as the user left it and shows the route fallback (see Behaviour).
+- `base-path` is normalised to a leading slash and no trailing slash (`app/` becomes `/app`; `` and `/` mean none). A value that is not a plain path (`//x`, empty or dot segments, `?`, `#`, a backslash) is rejected: a console warning, and it counts as no base.
 - `base-path` changes after boot are applied: new links and events use it and the address bar is rewritten.
 - `Link` leaves modified clicks, other buttons, `target` and `download` to the browser. Prefetch is a no-op after `dispose()`.
 - `/a//b` does not match `/a/b` (empty segments are rejected, not collapsed).

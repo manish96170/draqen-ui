@@ -2,13 +2,14 @@
 
 `Mod+K` opens a React Aria dialog with a combobox (`SearchField` + `Autocomplete`) over a listbox. The menu is a lazy chunk, fetched when the page is idle, and stays mounted (closed) after its first open, so reopening takes about 30 ms.
 
-| File                  | What                                                                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fuzzy.js`            | Subsequence match with word-start, camelCase, run and prefix bonuses; accent and case insensitive.                                                              |
-| `registry.js`         | `createCommandRegistry`: `register(source)`, `query(input, ctx)`. Permission filtering (`atom`, `entitlement`, `when`), prefix modes (`i foo`), async sources.  |
-| `sources.js`          | Built-in sources: feature `commands` and navigation (nav items whose route has no parameters). `bindCommandShortcuts` ties shortcuts to commands by id.         |
-| `CommandMenuHost.jsx` | In the first-load bundle: owns the open state and the `Mod+K` binding, loads the menu on demand.                                                                |
-| `CommandMenu.jsx`     | The dialog (lazy). Loads the namespaces of the registered features so labels are translated. Installs its own stylesheet (`command.css`) when it first renders. |
+| File                  | What                                                                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fuzzy.js`            | Subsequence match with word-start, camelCase, run and prefix bonuses; accent and case insensitive.                                                                      |
+| `registry.js`         | `createCommandRegistry`: `register(source)`, `sources()` (first-load bundle).                                                                                           |
+| `query.js`            | `queryCommands(registry, input, ctx)`: permission filtering (`atom`, `entitlement`, `when`), prefix modes (`i foo`), fuzzy ranking, async sources. Lazy, with the menu. |
+| `sources.js`          | Built-in sources: feature `commands` and navigation (nav items whose route has no parameters). `bindCommandShortcuts` ties shortcuts to commands by id.                 |
+| `CommandMenuHost.jsx` | In the first-load bundle: owns the open state and the `Mod+K` binding, loads the menu on demand.                                                                        |
+| `CommandMenu.jsx`     | The dialog (lazy). Loads the namespaces of the registered features so labels are translated. Installs its own stylesheet (`command.css`) when it first renders.         |
 
 ## Commands
 

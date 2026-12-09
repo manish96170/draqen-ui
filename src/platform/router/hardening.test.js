@@ -50,7 +50,7 @@ describe('hash', () => {
 });
 
 describe('failed popstate navigation', () => {
-  it('restores the previous URL, keeps the page and reports the error', async () => {
+  it('commits the location with a chunk_failed status and reports the error', async () => {
     const cold = route('cold', '/cold', {
       chunk: vi.fn(async () => {
         throw new Error('chunk');
@@ -75,8 +75,14 @@ describe('failed popstate navigation', () => {
         expect.objectContaining({ code: 'chunk_load_failed', routeId: 'cold' }),
       ),
     );
-    await vi.waitFor(() => expect(history.get()).toBe('/other'));
-    expect(router.getState()).toMatchObject({ path: '/other', pending: false });
+    await vi.waitFor(() => expect(router.getState().status).toBe('chunk_failed'));
+    expect(history.get()).toBe('/cold');
+    expect(router.getState()).toMatchObject({
+      path: '/cold',
+      routeId: 'cold',
+      Page: null,
+      pending: false,
+    });
   });
 });
 
@@ -100,6 +106,35 @@ describe('base-path after boot', () => {
     expect(win.history.replaceState).toHaveBeenCalledWith(null, '', '/b/x');
     router.setBasePath('/b');
     expect(win.history.replaceState).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('base-path given by the host', () => {
+  it('is normalised for links and events; a rejected value warns and counts as none', async () => {
+    const emit = vi.fn();
+    const router = createRouter({
+      routes: [route('x', '/x')],
+      history: createMemoryHistory('/'),
+      basePath: 'app/',
+      emit,
+    });
+    expect(router.href('/x')).toBe('/app/x');
+    await router.start('/');
+    await router.navigate('/x');
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({ fullPath: '/app/x' }));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bad = createRouter({
+      routes: [],
+      history: createMemoryHistory('/'),
+      basePath: '//evil.example',
+    });
+    expect(bad.href('/x')).toBe('/x');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('//evil.example'));
+    bad.setBasePath('x//y');
+    expect(bad.href('/x')).toBe('/x');
+    bad.setBasePath('/ok/');
+    expect(bad.href('/x')).toBe('/ok/x');
+    warn.mockRestore();
   });
 });
 
