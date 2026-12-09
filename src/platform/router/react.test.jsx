@@ -115,6 +115,29 @@ describe('Outlet and Link', () => {
     expect(router.getState().path).toBe('/');
   });
 
+  it('leaves a download link alone and keeps the hash when navigating', async () => {
+    const router = await mount(
+      <>
+        <Link to="/items/1" download>
+          file
+        </Link>
+        <Link to="/items/2#notes">go</Link>
+      </>,
+    );
+    const [dl, go] = [...host.querySelectorAll('a')];
+    const stop = (/** @type {Event} */ e) => e.preventDefault();
+    document.addEventListener('click', stop);
+    await click(dl);
+    expect(router.getState().path).toBe('/');
+    expect(go.getAttribute('href')).toBe('/app/items/2#notes');
+    await click(go);
+    await act(async () => {
+      await vi.waitFor(() => expect(router.getState().routeId).toBe('item'));
+    });
+    document.removeEventListener('click', stop);
+    expect(router.getState().hash).toBe('#notes');
+  });
+
   it('prefetches after the 150 ms hover intent, on focus and on touchstart, not when it leaves early', async () => {
     const router = await mount(<Link to="/items/3">go</Link>);
     const spy = vi.spyOn(router, 'prefetch');

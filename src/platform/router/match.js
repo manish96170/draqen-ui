@@ -87,6 +87,7 @@ function test(c, parts) {
  * @returns {{ route: RouteDef, params: Record<string, string> } | null}
  */
 export function matchPath(compiled, path) {
+  if (path.includes('//')) return null;
   const parts = split(path);
   for (const c of compiled) {
     const params = test(c, parts);

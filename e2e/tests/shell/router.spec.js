@@ -45,3 +45,18 @@ test('an unknown path renders the notfound status and keeps the page alive', asy
     page.locator('draqen-app [data-dq-outlet][data-dq-status="notfound"]'),
   ).toBeAttached();
 });
+
+test('standalone: a deep link keeps its fragment through start and navigate', async ({ page }) => {
+  await page.goto('/_example/5?peek=DQ-1#notes');
+  await expect(page.locator('draqen-app [data-dq-outlet][data-dq-status="ok"]')).toBeAttached();
+  expect(new URL(page.url()).hash).toBe('#notes');
+  await expect
+    .poll(() =>
+      page.evaluate(() => /** @type {any} */ (document.querySelector('draqen-app')).route),
+    )
+    .toBe('/_example/5?peek=DQ-1#notes');
+  await page.evaluate(() =>
+    /** @type {any} */ (document.querySelector('draqen-app')).navigate('/_example/6#x'),
+  );
+  expect(new URL(page.url()).hash).toBe('#x');
+});

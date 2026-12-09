@@ -265,6 +265,26 @@ describe('route attribute, property and draqen:navigate (RULE-2, RULE-9)', () =>
     expect(el.hasAttribute('route')).toBe(false);
   });
 
+  it('a route set while the app is still booting is applied', async () => {
+    const el = make({ embedded: '', route: '/_example' });
+    document.body.appendChild(el);
+    el.route = '/_example/11';
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    await waitFor(() => expect(el.route).toBe('/_example/11'));
+    expect(outlet(el)?.textContent).toContain('Example feature page');
+  });
+
+  it('a base-path change after boot applies to later events', async () => {
+    const seen = vi.fn();
+    const el = make({ embedded: '', route: '/_example', 'base-path': '/work' });
+    el.addEventListener('draqen:navigate', (e) => seen(/** @type {CustomEvent} */ (e).detail));
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    el.setAttribute('base-path', '/other/');
+    await el.navigate('/_example/3');
+    expect(seen).toHaveBeenCalledWith(expect.objectContaining({ fullPath: '/other/_example/3' }));
+  });
+
   it('navigate() emits exactly one draqen:navigate with base-path in fullPath', async () => {
     const seen = vi.fn();
     const el = make({ embedded: '', route: '/_example', 'base-path': '/work/' });

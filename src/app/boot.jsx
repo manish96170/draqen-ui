@@ -143,13 +143,13 @@ function start(ctx, d) {
     },
   );
   return {
-    update: (p) => void (!d.done && render(p)),
+    update: (p) => void (!d.done && (router.setBasePath(p.basePath ?? ''), render(p))),
     refreshAuth: () => void (!d.done && auth.start()),
     setRoute: (route) => void (!d.done && route && router.setHost(route)),
     navigate: (to, opts) => router.navigate(to, opts),
     get route() {
-      const { path, search } = router.getState();
-      return path + search;
+      const { path, search, hash } = router.getState();
+      return path + search + hash;
     },
     unmount: () => d.run(),
   };

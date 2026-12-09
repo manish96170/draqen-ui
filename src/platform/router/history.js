@@ -4,7 +4,8 @@
 export const MAX_HISTORY = 100;
 
 /** @typedef {{ kind: 'memory' | 'browser', get(): string, push(to: string): void, replace(to: string): void,
- *   back(): void, forward(): void, canGo(delta: -1 | 1): boolean, listen(fn: (to: string) => void): () => void }} History */
+ *   back(): void, forward(): void, canGo(delta: -1 | 1): boolean, listen(fn: (to: string) => void): () => void,
+ *   setBase?(base: string): void }} History */
 
 /** @param {string} [initial] @param {number} [max] @returns {History} */
 export function createMemoryHistory(initial = '/', max = MAX_HISTORY) {
@@ -46,14 +47,21 @@ export function stripBase(pathname, base) {
   return pathname.startsWith(base + '/') ? pathname.slice(base.length) : null;
 }
 
-/** @param {string} [basePath] "/app" style, no trailing slash @param {typeof globalThis} [win] @returns {History} */
-export function createBrowserHistory(basePath = '', win = globalThis) {
-  const base = basePath.replace(/\/+$/, '');
+/**
+ * `onOutsideBase` is told when the address bar holds a pathname below no `base-path`; the location then
+ * reads as "/" (the caller decides how loudly to report it).
+ * @param {string} [basePath] "/app" style, no trailing slash @param {typeof globalThis} [win]
+ * @param {{ onOutsideBase?: (pathname: string, base: string) => void }} [opts] @returns {History}
+ */
+export function createBrowserHistory(basePath = '', win = globalThis, opts = {}) {
+  let base = basePath.replace(/\/+$/, '');
   /** @type {Set<(to: string) => void>} */
   const listeners = new Set();
   const get = () => {
-    const { pathname, search } = win.location;
-    return (stripBase(pathname, base) ?? '/') + search;
+    const { pathname, search, hash } = win.location;
+    const inside = stripBase(pathname, base);
+    if (inside === null) opts.onOutsideBase?.(pathname, base);
+    return (inside ?? '/') + search + hash;
   };
   const onPop = () => {
     for (const fn of [...listeners]) fn(get());
@@ -62,6 +70,9 @@ export function createBrowserHistory(basePath = '', win = globalThis) {
   return {
     kind: 'browser',
     get,
+    setBase(next) {
+      base = next.replace(/\/+$/, '');
+    },
     push: (to) => win.history.pushState(null, '', base + to),
     replace: (to) => win.history.replaceState(null, '', base + to),
     back: () => win.history.back(),

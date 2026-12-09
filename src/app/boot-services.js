@@ -52,7 +52,16 @@ export function createAppStore(rootEl, auth) {
 export function createAppRouter(rootEl, props, onFeatures, guardContext) {
   const basePath = props.basePath ?? '';
   const history =
-    props.mode === 'standalone' ? createBrowserHistory(basePath) : createMemoryHistory('/');
+    props.mode === 'standalone'
+      ? createBrowserHistory(basePath, globalThis, {
+          onOutsideBase: (pathname) =>
+            emit(rootEl, 'draqen:error', {
+              code: 'outside_base_path',
+              fatal: false,
+              message: `${pathname} is outside base-path`,
+            }),
+        })
+      : createMemoryHistory('/');
   const router = createRouter({
     routes: features.flatMap((f) => f.routes),
     history,

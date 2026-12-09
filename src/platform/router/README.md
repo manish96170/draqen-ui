@@ -23,6 +23,15 @@ Own table-driven router, about 4 KB gzip for the core (no react-router, D-F26-3)
 - `Link` prefetches after a 150 ms hover intent, on focus and on touchstart. Prefetch runs the route chunk and `prefetch.data`, skips routes the guard rejects, and never throws. A loaded route's `prefetch.chunks` are fetched when idle.
 - Guard hints (`can`, `entitled`, `allowedRoutes`, session, membership) come from `guardContext()`; without it everything is allowed until the engine and `me` exist.
 
+## Hardening notes
+
+- The URL hash is part of the location: standalone start keeps it, `Link`, `navigate`, `useSearchParams` and the `route` property carry it, and `draqen:navigate` `path` includes it.
+- A standalone pathname outside `base-path` starts at `/` and raises a non-fatal `draqen:error` (`outside_base_path`).
+- A popped location whose chunk fails to load keeps the previous page, replaces the address bar entry with the previous URL and raises `draqen:error` (`chunk_load_failed`).
+- `base-path` changes after boot are applied: new links and events use it and the address bar is rewritten.
+- `Link` leaves modified clicks, other buttons, `target` and `download` to the browser. Prefetch is a no-op after `dispose()`.
+- `/a//b` does not match `/a/b` (empty segments are rejected, not collapsed).
+
 ## Guards and the auth gate
 
 `guardContext()` is provided by the app from the `session` slice (`guardContextOf` in `src/app/boot-services.js`); while the session boots everything passes and the gate shows no page. When the session changes the app calls `router.revalidate()`, which runs the guards again for the current location. `Outlet` takes default `slots` from `OutletSlotsProvider`; the auth gate fills `forbidden`, `unauthenticated` and `no_workspace` with the NoAccess screen.

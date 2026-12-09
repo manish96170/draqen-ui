@@ -48,7 +48,7 @@ describe('memory history', () => {
 describe('browser history', () => {
   it('prefixes the base path and strips it from the location', () => {
     const win = /** @type {any} */ ({
-      location: { pathname: '/app/team/x', search: '?q=1' },
+      location: { pathname: '/app/team/x', search: '?q=1', hash: '' },
       history: { pushState: vi.fn(), replaceState: vi.fn(), back: vi.fn(), forward: vi.fn() },
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -68,6 +68,25 @@ describe('browser history', () => {
     expect(fn).toHaveBeenCalledWith('/team/x?q=1');
     off();
     expect(win.removeEventListener).not.toHaveBeenCalled();
+  });
+
+  it('keeps the hash, reports a pathname outside the base and applies a new base', () => {
+    const win = /** @type {any} */ ({
+      location: { pathname: '/app/doc', search: '?q=1', hash: '#sec-2' },
+      history: { pushState: vi.fn(), replaceState: vi.fn(), back: vi.fn(), forward: vi.fn() },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    const onOutsideBase = vi.fn();
+    const h = createBrowserHistory('/app', win, { onOutsideBase });
+    expect(h.get()).toBe('/doc?q=1#sec-2');
+    expect(onOutsideBase).not.toHaveBeenCalled();
+    win.location.pathname = '/other/doc';
+    expect(h.get()).toBe('/?q=1#sec-2');
+    expect(onOutsideBase).toHaveBeenCalledWith('/other/doc', '/app');
+    h.setBase?.('/other/');
+    h.push('/x#h');
+    expect(win.history.pushState).toHaveBeenCalledWith(null, '', '/other/x#h');
   });
 
   it('stripBase', () => {
