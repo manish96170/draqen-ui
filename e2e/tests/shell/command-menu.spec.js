@@ -92,6 +92,8 @@ for (const mount of ['shadow', 'light']) {
       await expect(page.getByRole('combobox', { name: 'Search commands' })).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog', { name: 'Command menu' })).toBeHidden();
+      // WebKit may leave focus on the body after the dialog closes; the timing below is about opening.
+      await page.getByTestId('probe-open').focus();
       await page.evaluate(() => {
         const w = /** @type {any} */ (window);
         w.__opened = new Promise((resolve) => {
