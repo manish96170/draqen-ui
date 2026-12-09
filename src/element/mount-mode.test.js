@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { claimPageMode, normalizeMode, releasePageMode, resolveMountMode } from './mount-mode.js';
+import {
+  claimPageMode,
+  isRacShadowSticky,
+  normalizeMode,
+  releasePageMode,
+  resetPageMode,
+  resolveMountMode,
+} from './mount-mode.js';
 
 describe('resolveMountMode', () => {
   const base = { embedded: false, mode: null, mount: null, canShadow: true };
@@ -35,7 +42,10 @@ describe('normalizeMode', () => {
 });
 
 describe('page mount-mode claim', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resetPageMode();
+  });
 
   it('warns and keeps the page mode when a second element asks for another mode', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -52,5 +62,27 @@ describe('page mount-mode claim', () => {
     releasePageMode();
     expect(claimPageMode('shadow')).toBe('shadow');
     releasePageMode();
+  });
+
+  it('the React Aria shadow flag is sticky: a light element after a removed shadow element warns', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(claimPageMode('shadow')).toBe('shadow');
+    expect(isRacShadowSticky()).toBe(true);
+    releasePageMode();
+    expect(warn).not.toHaveBeenCalled();
+    expect(claimPageMode('light')).toBe('light');
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0])).toContain('cannot be undone');
+    releasePageMode();
+    expect(isRacShadowSticky()).toBe(true);
+  });
+
+  it('a light-only page never warns about the flag', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    claimPageMode('light');
+    releasePageMode();
+    claimPageMode('light');
+    expect(isRacShadowSticky()).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

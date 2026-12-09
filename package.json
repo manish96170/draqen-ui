@@ -21,7 +21,7 @@
     "build:standalone": "vite build --mode standalone",
     "preview": "vite preview",
     "prelint": "node scripts/gen-feature-registry.mjs",
-    "lint": "eslint . && prettier --check . && npm run typecheck && npm run check:registry",
+    "lint": "eslint . && prettier --check . && npm run typecheck && npm run check:registry && npm run check:tokens && npm run check:contrast && npm run check:token-usage && npm run check:notices",
     "pretypecheck": "node scripts/gen-feature-registry.mjs",
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "format": "prettier --write .",
@@ -38,7 +38,13 @@
     "stories:build": "ladle build",
     "check:i18n": "node scripts/check-i18n.mjs",
     "gen:registry": "node scripts/gen-feature-registry.mjs",
-    "check:registry": "node scripts/gen-feature-registry.mjs --check"
+    "check:registry": "node scripts/gen-feature-registry.mjs --check",
+    "gen:tokens": "node scripts/gen-tokens.mjs",
+    "check:tokens": "node scripts/gen-tokens.mjs --check",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:token-usage": "node scripts/check-token-usage.mjs",
+    "gen:notices": "node scripts/gen-third-party-notices.mjs",
+    "check:notices": "node scripts/gen-third-party-notices.mjs --check"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.5.0",

@@ -5,7 +5,8 @@ import { claimPageMode, normalizeMode, releasePageMode, resolveMountMode } from 
 export const TAG_NAME = 'draqen-app';
 
 /**
- * @typedef {{ update(props: { mode: string, debug: boolean }): void, unmount(): void }} AppHandle
+ * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null }} AppProps
+ * @typedef {{ update(props: AppProps): void, unmount(): void }} AppHandle
  * @typedef {{ mount: 'shadow'|'light', rootEl: HTMLElement, handle: AppHandle | null, stopped: boolean }} Session
  */
 
@@ -16,7 +17,7 @@ const div = (/** @type {Document} */ doc, /** @type {string} */ cls) => {
 };
 
 export class DraqenApp extends HTMLElement {
-  static observedAttributes = ['mode', 'embedded', 'debug', 'theme'];
+  static observedAttributes = ['mode', 'embedded', 'debug', 'theme', 'density'];
 
   /** @type {Session | null} */ #session = null;
   #generation = 0;
@@ -55,8 +56,19 @@ export class DraqenApp extends HTMLElement {
     this.#session?.handle?.update(this.#props());
   }
 
+  /** @returns {AppProps} */
   #props() {
-    return { mode: this.mode, debug: this.hasAttribute('debug') };
+    return {
+      mode: this.mode,
+      debug: this.hasAttribute('debug'),
+      theme: this.getAttribute('theme'),
+      density: this.getAttribute('density'),
+    };
+  }
+
+  /** CSP nonce for injected <style> elements (light mode). The IDL property survives nonce hiding. */
+  #nonce() {
+    return this.nonce || this.getAttribute('nonce') || '';
   }
 
   #start() {
@@ -83,7 +95,15 @@ export class DraqenApp extends HTMLElement {
       .then(({ boot }) => {
         if (session.stopped) return;
         const styleTarget = mount === 'shadow' ? /** @type {ShadowRoot} */ (root) : rootEl;
-        session.handle = boot({ appEl, layerEl, styleTarget, mount, props: this.#props() });
+        session.handle = boot({
+          rootEl,
+          appEl,
+          layerEl,
+          styleTarget,
+          mount,
+          props: this.#props(),
+          nonce: this.#nonce(),
+        });
       })
       .catch((error) => this.#fail(error));
   }
@@ -92,20 +112,25 @@ export class DraqenApp extends HTMLElement {
     const session = this.#session;
     if (!session) return;
     session.stopped = true;
-    session.handle?.unmount();
-    session.rootEl.remove();
     this.#session = null;
-    releasePageMode();
+    try {
+      session.handle?.unmount();
+    } catch (error) {
+      this.#fail(error, 'unmount_failed', false);
+    } finally {
+      session.rootEl.remove();
+      releasePageMode();
+    }
   }
 
-  /** @param {unknown} error */
-  #fail(error) {
+  /** @param {unknown} error @param {string} [code] @param {boolean} [fatal] */
+  #fail(error, code = 'boot_failed', fatal = true) {
     const message = error instanceof Error ? error.message : String(error);
     this.dispatchEvent(
       new CustomEvent('draqen:error', {
         bubbles: true,
         composed: true,
-        detail: { code: 'boot_failed', message, fatal: true },
+        detail: { code, message, fatal },
       }),
     );
   }

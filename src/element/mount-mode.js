@@ -4,6 +4,9 @@
 // An explicit `mount="shadow|light"` attribute overrides auto (shadow still needs attachShadow).
 // The mode is fixed at first connect. `enableShadowDOM` (React Aria) is a page-global flag, so the
 // page has ONE mount mode: a later element asking for another mode warns and uses the page's mode.
+// The flag cannot be switched off again, so `racShadow` stays set after the last shadow element is
+// gone: a later light-mode element still works (React Aria's shadow-aware code paths are a superset
+// of the light-DOM ones) but warns that the page is no longer pristine.
 
 export const MODES = ['embedded', 'fullscreen', 'standalone'];
 
@@ -26,8 +29,18 @@ export function resolveMountMode({ embedded, mode, mount, canShadow }) {
   return embedded || mode === 'embedded' || mode === 'fullscreen' ? 'shadow' : 'light';
 }
 
-/** @type {{ mode: 'shadow' | 'light' | null, count: number }} */
-const page = { mode: null, count: 0 };
+/** @type {{ mode: 'shadow' | 'light' | null, count: number, racShadow: boolean }} */
+const page = { mode: null, count: 0, racShadow: false };
+
+/** @returns {boolean} whether a shadow mount already switched React Aria's global flag on */
+export const isRacShadowSticky = () => page.racShadow;
+
+/** Test helper: forget all page state. */
+export function resetPageMode() {
+  page.mode = null;
+  page.count = 0;
+  page.racShadow = false;
+}
 
 /** Register an element on the page. @param {'shadow'|'light'} wanted @returns {'shadow'|'light'} */
 export function claimPageMode(wanted) {
@@ -39,6 +52,14 @@ export function claimPageMode(wanted) {
     page.count += 1;
     return page.mode;
   }
+  if (wanted === 'light' && page.racShadow) {
+    console.warn(
+      "[draqen-app] this page already enabled React Aria's shadow-DOM flag for an earlier " +
+        'shadow-mode element and the flag cannot be undone. The light-mode element works, but ' +
+        'React Aria keeps its shadow-aware focus and portal handling on (see README, mount modes).',
+    );
+  }
+  if (wanted === 'shadow') page.racShadow = true;
   page.mode = wanted;
   page.count += 1;
   return wanted;

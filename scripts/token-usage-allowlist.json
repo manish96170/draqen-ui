@@ -1,0 +1,4 @@
+{
+  "$comment": "Exceptions to check-token-usage. Each entry needs a reason; match is a substring of the declaration value. Prefer adding a token to src/platform/theme/tokens.json.",
+  "entries": []
+}

@@ -14,9 +14,28 @@
       .dq-btn {
         color: red !important;
       }
+      /* Inherited properties that leak into the app unless it resets them. */
       body {
         margin: 24px;
         font-size: 16px;
+        direction: rtl;
+        text-align: center;
+        letter-spacing: 3px;
+        word-spacing: 9px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        line-height: 3;
+      }
+      #slot {
+        pointer-events: none;
+        visibility: visible;
+      }
+      /* Class collision aimed straight at the app root (light mode only; shadow mode is unreachable). */
+      .dq-root {
+        letter-spacing: 9px !important;
+        text-transform: uppercase !important;
+        text-align: right !important;
+        direction: rtl !important;
       }
     </style>
   </head>
@@ -26,6 +45,18 @@
     <input id="host-before" aria-label="host before" />
     <div id="slot" style="height: 400px"></div>
     <input id="host-after" aria-label="host after" />
+    <script>
+      // ?host=layered: the host styles the app from its own cascade layer with !important (documented limit).
+      // ?host=layer-first: same, but the host declares `@layer dq, base;` first (documented mitigation).
+      const host = new URLSearchParams(location.search).get('host');
+      if (host) {
+        const style = document.createElement('style');
+        style.textContent =
+          (host === 'layer-first' ? '@layer dq, base;' : '') +
+          '@layer base { .dq-btn { color: rgb(255, 0, 0) !important; letter-spacing: 7px !important } }';
+        document.head.append(style);
+      }
+    </script>
     <script type="module" src="/src/main.js"></script>
     <script type="module">
       // ?mount=shadow (default): embedded -> shadow root. ?mount=light: embedded host, light-DOM mount.
