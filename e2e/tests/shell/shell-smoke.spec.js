@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 // Shell smoke journeys (F26 section 12) against the dev server and its mock API (tools/mock-server). The dev
 // server builds the `_example` feature in, so its nav item, route and crash page exist here.
