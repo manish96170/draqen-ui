@@ -1,0 +1,36 @@
+{
+  "$comment": "Hand-curated inputs of scripts/gen-third-party-notices.mjs. copyright: lines read from package LICENSE files (packages not listed point to their LICENSE file). licence: packages whose lockfile entry has no licence field.",
+  "copyright": {
+    "@internationalized/date": "Copyright 2019 Adobe",
+    "@internationalized/number": "Copyright 2019 Adobe",
+    "@internationalized/string": "Copyright 2019 Adobe",
+    "@react-types/shared": "Copyright 2019 Adobe",
+    "@reduxjs/toolkit": "Copyright (c) 2018 Mark Erikson",
+    "@standard-schema/spec": "Copyright (c) 2024 Colin McDonnell",
+    "@standard-schema/utils": "Copyright (c) 2024 Fabian Hiller",
+    "@swc/helpers": "Copyright 2024 SWC contributors.",
+    "@types/react": "Copyright (c) Microsoft Corporation.",
+    "@types/use-sync-external-store": "Copyright (c) Microsoft Corporation.",
+    "Package": "Copyright line",
+    "aria-hidden": "Copyright (c) 2017 Anton Korzunov",
+    "client-only": "none stated (the package ships no LICENSE file)",
+    "clsx": "Copyright (c) Luke Edwards",
+    "csstype": "Copyright (c) 2017-2018 Fredrik Nicol",
+    "immer": "Copyright (c) 2017 Michel Weststrate",
+    "react": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    "react-aria": "Copyright 2019 Adobe",
+    "react-aria-components": "Copyright 2019 Adobe",
+    "react-dom": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    "react-redux": "Copyright (c) 2015-present Dan Abramov",
+    "react-stately": "Copyright 2019 Adobe",
+    "redux": "Copyright (c) 2015-present Dan Abramov",
+    "redux-thunk": "Copyright (c) 2015-present Dan Abramov",
+    "reselect": "Copyright (c) 2015-2018 Reselect Contributors",
+    "scheduler": "Copyright (c) Meta Platforms, Inc. and affiliates.",
+    "tslib": "Copyright (c) Microsoft Corporation.",
+    "use-sync-external-store": "Copyright (c) Meta Platforms, Inc. and affiliates."
+  },
+  "licence": {
+    "only": "UNVERIFIED (no licence field and no licence file in the package; the package readme carries MIT text, Copyright 2012 TJ Holowaychuk)"
+  }
+}

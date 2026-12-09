@@ -5,25 +5,47 @@ import { Providers } from '@/platform/shell/Providers.jsx';
 import { Shell } from '@/platform/shell/Shell.jsx';
 import { enableRacShadowDOM } from '@/platform/shell/rac-shadow.js';
 import { installStyles } from '@/platform/shell/styles.js';
+import { bindTheme, normalizeDensity } from '@/platform/theme/theme.js';
+import { applyTextScale, getTextScale } from '@/platform/theme/text-scale.js';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
+import tokensCss from '@/platform/theme/tokens.css?dq';
 
 /**
- * @typedef {{ mode: string, debug: boolean }} AppProps
- * @typedef {{ appEl: HTMLElement, layerEl: HTMLElement, styleTarget: ShadowRoot | HTMLElement,
- *   mount: 'shadow' | 'light', props: AppProps }} BootContext
+ * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null }} AppProps
+ * @typedef {{ rootEl: HTMLElement, appEl: HTMLElement, layerEl: HTMLElement,
+ *   styleTarget: ShadowRoot | HTMLElement, mount: 'shadow' | 'light', props: AppProps,
+ *   nonce?: string }} BootContext
  */
 
+/** Run every cleanup even when one throws; rethrow the first error afterwards. @param {(() => void)[]} fns */
+function runAll(fns) {
+  /** @type {unknown[]} */
+  const errors = [];
+  for (const fn of fns) {
+    try {
+      fn();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length) throw errors[0];
+}
+
 /** @param {BootContext} ctx @returns {{ update(props: AppProps): void, unmount(): void }} */
-export function boot({ appEl, layerEl, styleTarget, mount, props }) {
+export function boot({ rootEl, appEl, layerEl, styleTarget, mount, props, nonce = '' }) {
   if (mount === 'shadow') enableRacShadowDOM();
-  const disposers = [
-    installStyles({ target: styleTarget, id: 'shell', variants: shellCss, mount }),
-    installStyles({ target: styleTarget, id: 'host', variants: hostCss, mount }),
-  ];
+  const style = (/** @type {string} */ id, /** @type {any} */ variants) =>
+    installStyles({ target: styleTarget, id, variants, mount, nonce });
+  const disposers = [style('tokens', tokensCss), style('shell', shellCss), style('host', hostCss)];
+  const theme = bindTheme(rootEl, props.theme);
+  disposers.push(theme.dispose);
+  applyTextScale(rootEl, getTextScale());
   const root = createRoot(appEl);
   /** @param {AppProps} p */
-  const render = (p) =>
+  const render = (p) => {
+    theme.set(p.theme);
+    rootEl.setAttribute('data-density', normalizeDensity(p.density));
     root.render(
       <StrictMode>
         <Providers layerRoot={layerEl}>
@@ -31,12 +53,10 @@ export function boot({ appEl, layerEl, styleTarget, mount, props }) {
         </Providers>
       </StrictMode>,
     );
+  };
   render(props);
   return {
     update: render,
-    unmount() {
-      root.unmount();
-      disposers.forEach((d) => d());
-    },
+    unmount: () => runAll([() => root.unmount(), ...disposers]),
   };
 }

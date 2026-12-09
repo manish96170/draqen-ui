@@ -1,0 +1,81 @@
+{
+  "$comment": "Declared foreground/background token pairs checked in every theme by scripts/check-contrast.mjs. kind=text needs 4.5:1, kind=ui (borders, focus ring, glyphs, large non-text marks) needs 3:1. `themes` limits a group. Tokens with alpha (scrims, shadows) are not pairable.",
+  "groups": [
+    {
+      "kind": "text",
+      "fg": "text-primary",
+      "on": [
+        "bg-app",
+        "bg-sidebar",
+        "bg-surface",
+        "bg-raised",
+        "bg-sunken",
+        "bg-hover",
+        "bg-active",
+        "bg-selected"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "text-secondary",
+      "on": [
+        "bg-app",
+        "bg-sidebar",
+        "bg-surface",
+        "bg-raised",
+        "bg-sunken",
+        "bg-hover",
+        "bg-selected"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "text-link",
+      "on": ["bg-app", "bg-surface", "bg-raised", "bg-selected"]
+    },
+    { "kind": "text", "fg": "accent-text", "on": ["bg-surface", "bg-raised", "accent-subtle"] },
+    {
+      "kind": "text",
+      "fg": "text-on-accent",
+      "on": ["accent-solid", "accent-solid-hover", "danger-solid"]
+    },
+    { "kind": "text", "fg": "danger-text", "on": ["bg-surface", "danger-subtle"] },
+    { "kind": "text", "fg": "success-text", "on": ["bg-surface", "success-subtle"] },
+    { "kind": "text", "fg": "warning-text", "on": ["bg-surface", "warning-subtle"] },
+    { "kind": "text", "fg": "info-text", "on": ["bg-surface", "info-subtle"] },
+    {
+      "kind": "ui",
+      "fg": "text-tertiary",
+      "on": ["bg-app", "bg-surface", "bg-sunken"],
+      "$why": "placeholder and disabled text: 3:1 normally (design-system 3.4)"
+    },
+    {
+      "kind": "text",
+      "fg": "text-tertiary",
+      "on": ["bg-app", "bg-surface", "bg-sunken"],
+      "themes": ["high-contrast"]
+    },
+    {
+      "kind": "ui",
+      "fg": "focus-ring",
+      "on": ["bg-app", "bg-sidebar", "bg-surface", "bg-raised", "bg-sunken"]
+    },
+    {
+      "kind": "ui",
+      "fg": "border-strong",
+      "on": ["bg-app", "bg-surface", "bg-raised", "bg-sunken"]
+    },
+    {
+      "kind": "ui",
+      "fg": "border-default",
+      "on": ["bg-surface", "bg-raised"],
+      "themes": ["high-contrast"]
+    },
+    { "kind": "ui", "fg": "border-subtle", "on": ["bg-surface"], "themes": ["high-contrast"] },
+    { "kind": "ui", "fg": "accent-solid", "on": ["bg-app", "bg-surface", "bg-raised"] },
+    { "kind": "ui", "fg": "danger-solid", "on": ["bg-surface", "bg-raised"] },
+    { "kind": "ui", "fg": "success-solid", "on": ["bg-surface", "bg-raised"] },
+    { "kind": "ui", "fg": "warning-solid", "on": ["bg-surface", "bg-raised"] },
+    { "kind": "ui", "fg": "info-solid", "on": ["bg-surface", "bg-raised"] }
+  ]
+}

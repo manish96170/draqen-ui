@@ -1,16 +1,8 @@
-/* Shell skeleton and a minimal token set. Every rule declares its complete property set because a
+/* Shell skeleton. Colours, sizes and motion come from tokens.css (--dq-* tokens, see theme/README.md).
+   Every rule declares its complete property set because a
    host reset such as `button { all: unset }` wipes anything left unset in light-DOM mode.
    No position/top/left here, no container-type on the layer root, no @property, no :host-context. */
 .dq-root {
-  --dq-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --dq-color-text: #1b1f24;
-  --dq-color-bg: #ffffff;
-  --dq-color-surface: #f4f5f7;
-  --dq-color-border: #d0d5dd;
-  --dq-color-accent: #3b5bdb;
-  --dq-color-on-accent: #ffffff;
-  --dq-radius: 6px;
-  --dq-z-dialog: 400;
   box-sizing: border-box;
   display: block;
   height: 100%;
@@ -18,15 +10,29 @@
   margin: 0;
   padding: 0;
   isolation: isolate;
-  font-family: var(--dq-font-sans);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: normal;
-  text-transform: none;
+  /* Inherited properties the host page can leak in (`all: initial` on the host does not reset
+     direction or unicode-bidi, and a host rule can hit .dq-root directly). Set explicitly. */
+  direction: ltr;
+  unicode-bidi: normal;
+  visibility: visible;
+  pointer-events: auto;
+  white-space: normal;
   text-align: start;
-  color: var(--dq-color-text);
-  background: var(--dq-color-bg);
+  text-indent: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  word-spacing: normal;
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--dq-text-primary);
+  background: var(--dq-bg-app);
+}
+
+.dq-root[dir='rtl'] {
+  direction: rtl;
 }
 
 .dq-root *,
@@ -68,24 +74,24 @@
 
 .dq-app > [data-dq-slot='header'] {
   grid-area: header;
-  border-bottom: 1px solid var(--dq-color-border);
+  border-bottom: var(--dq-border-width) solid var(--dq-border-default);
 }
 
 .dq-app > [data-dq-slot='sidebar'] {
   grid-area: sidebar;
-  border-inline-end: 1px solid var(--dq-color-border);
-  background: var(--dq-color-surface);
+  border-inline-end: var(--dq-border-width) solid var(--dq-border-default);
+  background: var(--dq-bg-sidebar);
 }
 
 .dq-app > [data-dq-slot='main'] {
   grid-area: main;
-  padding: 16px;
+  padding: var(--dq-space-6);
   overflow: auto;
 }
 
 .dq-app > [data-dq-slot='footer'] {
   grid-area: footer;
-  border-top: 1px solid var(--dq-color-border);
+  border-top: var(--dq-border-width) solid var(--dq-border-default);
 }
 
 .dq-layer-root {
@@ -101,13 +107,15 @@
   justify-content: center;
   box-sizing: border-box;
   margin: 0;
-  padding: 6px 12px;
-  border: 1px solid var(--dq-color-accent);
-  border-radius: var(--dq-radius);
-  background: var(--dq-color-accent);
-  color: var(--dq-color-on-accent);
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-control-h);
+  padding: var(--dq-space-3) var(--dq-pad-x);
+  border: var(--dq-border-width) solid var(--dq-accent-solid);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-accent-solid);
+  color: var(--dq-text-on-accent);
   font-family: var(--dq-font-sans);
-  font-size: 14px;
+  font-size: var(--dq-text-body);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: normal;
@@ -119,8 +127,8 @@
 }
 
 .dq-btn[data-focus-visible] {
-  outline: 2px solid var(--dq-color-text);
-  outline-offset: 2px;
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
 }
 
 .dq-overlay {
@@ -128,8 +136,8 @@
   align-items: center;
   justify-content: center;
   margin: 0;
-  padding: 16px;
-  background: rgb(0 0 0 / 40%);
+  padding: var(--dq-space-6);
+  background: var(--dq-bg-scrim);
   z-index: var(--dq-z-dialog);
 }
 
@@ -138,19 +146,20 @@
   box-sizing: border-box;
   max-width: 420px;
   margin: 0;
-  padding: 16px;
-  border: 1px solid var(--dq-color-border);
-  border-radius: var(--dq-radius);
-  background: var(--dq-color-bg);
-  color: var(--dq-color-text);
+  padding: var(--dq-space-6);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-xl);
+  box-shadow: var(--dq-shadow-3);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
   outline: none;
 }
 
 .dq-heading {
   display: block;
-  margin: 0 0 8px;
+  margin: 0 0 var(--dq-space-4);
   padding: 0;
-  font-size: 16px;
+  font-size: var(--dq-text-lg);
   font-weight: 600;
   line-height: 1.3;
 }
