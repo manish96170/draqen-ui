@@ -11,3 +11,19 @@ export {
 } from './i18n/index.js';
 export { I18nProvider, useFormat, useLocale, useNamespaces, useT } from './i18n/react.js';
 export * from './theme/index.js';
+export {
+  createRouter,
+  createBrowserHistory,
+  createMemoryHistory,
+  evaluateGuard,
+} from './router/index.js';
+export {
+  Link,
+  Outlet,
+  RouterProvider,
+  useNavigate,
+  useParams,
+  usePrefetch,
+  useRoute,
+  useSearchParams,
+} from './router/react.jsx';

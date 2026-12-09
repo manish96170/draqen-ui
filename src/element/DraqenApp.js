@@ -5,8 +5,11 @@ import { claimPageMode, normalizeMode, releasePageMode, resolveMountMode } from 
 export const TAG_NAME = 'draqen-app';
 
 /**
- * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null }} AppProps
- * @typedef {{ update(props: AppProps): void, unmount(): void }} AppHandle
+ * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
+ *   route: string | null, basePath: string | null }} AppProps
+ * @typedef {{ update(props: AppProps): void, setRoute(route: string | null): void,
+ *   navigate(to: string, opts?: { replace?: boolean }): Promise<boolean>, readonly route: string,
+ *   unmount(): void }} AppHandle
  * @typedef {{ mount: 'shadow'|'light', rootEl: HTMLElement, handle: AppHandle | null, stopped: boolean }} Session
  */
 
@@ -17,7 +20,15 @@ const div = (/** @type {Document} */ doc, /** @type {string} */ cls) => {
 };
 
 export class DraqenApp extends HTMLElement {
-  static observedAttributes = ['mode', 'embedded', 'debug', 'theme', 'density'];
+  static observedAttributes = [
+    'mode',
+    'embedded',
+    'debug',
+    'theme',
+    'density',
+    'route',
+    'base-path',
+  ];
 
   /** @type {Session | null} */ #session = null;
   #generation = 0;
@@ -52,8 +63,23 @@ export class DraqenApp extends HTMLElement {
     });
   }
 
-  attributeChangedCallback() {
-    this.#session?.handle?.update(this.#props());
+  attributeChangedCallback(/** @type {string} */ name) {
+    const handle = this.#session?.handle;
+    if (name === 'route') handle?.setRoute(this.getAttribute('route'));
+    else handle?.update(this.#props());
+  }
+
+  /** Current route (path plus query, relative to base-path); setting it navigates without emitting. */
+  get route() {
+    return this.#session?.handle?.route ?? this.getAttribute('route') ?? '';
+  }
+  set route(v) {
+    this.setAttribute('route', v);
+  }
+
+  /** Internal navigation; emits `draqen:navigate`. @param {string} to @param {{ replace?: boolean }} [opts] */
+  navigate(to, opts) {
+    return this.#session?.handle?.navigate(to, opts) ?? Promise.resolve(false);
   }
 
   /** @returns {AppProps} */
@@ -63,6 +89,8 @@ export class DraqenApp extends HTMLElement {
       debug: this.hasAttribute('debug'),
       theme: this.getAttribute('theme'),
       density: this.getAttribute('density'),
+      route: this.getAttribute('route'),
+      basePath: this.getAttribute('base-path'),
     };
   }
 

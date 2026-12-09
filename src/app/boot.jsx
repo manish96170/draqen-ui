@@ -10,53 +10,131 @@ import { applyTextScale, getTextScale } from '@/platform/theme/text-scale.js';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
 import tokensCss from '@/platform/theme/tokens.css?dq';
+import { createAppRouter, emit, startI18n } from './boot-services.js';
 
 /**
- * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null }} AppProps
+ * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
+ *   route?: string | null, basePath?: string | null }} AppProps
  * @typedef {{ rootEl: HTMLElement, appEl: HTMLElement, layerEl: HTMLElement,
  *   styleTarget: ShadowRoot | HTMLElement, mount: 'shadow' | 'light', props: AppProps,
  *   nonce?: string }} BootContext
+ * @typedef {{ update(props: AppProps): void, setRoute(route: string | null): void,
+ *   navigate(to: string, opts?: { replace?: boolean }): Promise<boolean>, readonly route: string,
+ *   unmount(): void }} BootHandle
  */
 
-/** Run every cleanup even when one throws; rethrow the first error afterwards. @param {(() => void)[]} fns */
-function runAll(fns) {
-  /** @type {unknown[]} */
-  const errors = [];
-  for (const fn of fns) {
-    try {
-      fn();
-    } catch (error) {
-      errors.push(error);
-    }
-  }
-  if (errors.length) throw errors[0];
+/** Cleanups run newest first and every one runs even when one throws; the first error is rethrown. */
+function createDisposers() {
+  /** @type {(() => void)[]} */
+  const fns = [];
+  let done = false;
+  return {
+    add: (/** @type {() => void} */ fn) => void fns.push(fn),
+    get done() {
+      return done;
+    },
+    run() {
+      if (done) return;
+      done = true;
+      /** @type {unknown[]} */
+      const errors = [];
+      for (const fn of fns.splice(0).reverse()) {
+        try {
+          fn();
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      if (errors.length) throw errors[0];
+    },
+  };
 }
 
-/** @param {BootContext} ctx @returns {{ update(props: AppProps): void, unmount(): void }} */
-export function boot({ rootEl, appEl, layerEl, styleTarget, mount, props, nonce = '' }) {
+/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns the theme binding */
+function installChrome({ rootEl, styleTarget, mount, props, nonce = '' }, d) {
   if (mount === 'shadow') enableRacShadowDOM();
   const style = (/** @type {string} */ id, /** @type {any} */ variants) =>
     installStyles({ target: styleTarget, id, variants, mount, nonce });
-  const disposers = [style('tokens', tokensCss), style('shell', shellCss), style('host', hostCss)];
+  d.add(style('tokens', tokensCss));
+  d.add(style('shell', shellCss));
+  d.add(style('host', hostCss));
   const theme = bindTheme(rootEl, props.theme);
-  disposers.push(theme.dispose);
+  d.add(theme.dispose);
   applyTextScale(rootEl, getTextScale());
+  return theme;
+}
+
+/** @param {BootContext} ctx @returns {BootHandle} */
+export function boot(ctx) {
+  const d = createDisposers();
+  try {
+    return start(ctx, d);
+  } catch (error) {
+    // A failed boot must not leave styles, listeners or a React root behind.
+    try {
+      d.run();
+    } catch {
+      /* the original error is the one to report */
+    }
+    throw error;
+  }
+}
+
+/** Renders the providers once i18n exists; later calls re-render with new props. */
+/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
+function createView(ctx, d) {
+  const { rootEl, appEl, layerEl, mount } = ctx;
+  const theme = installChrome(ctx, d);
   const root = createRoot(appEl);
+  d.add(() => root.unmount());
+  const router = createAppRouter(rootEl, ctx.props);
+  d.add(router.dispose);
+  /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
+  let i18n = null;
+  let current = ctx.props;
   /** @param {AppProps} p */
   const render = (p) => {
+    current = p;
     theme.set(p.theme);
     rootEl.setAttribute('data-density', normalizeDensity(p.density));
+    if (d.done || !i18n) return;
     root.render(
       <StrictMode>
-        <Providers layerRoot={layerEl}>
+        <Providers layerRoot={layerEl} i18n={i18n} router={router}>
           <Shell mode={p.mode} mount={mount} debug={p.debug} />
         </Providers>
       </StrictMode>,
     );
   };
-  render(props);
   return {
-    update: render,
-    unmount: () => runAll([() => root.unmount(), ...disposers]),
+    router,
+    render,
+    ready(/** @type {import('@/platform/i18n/runtime.js').I18n} */ runtime) {
+      i18n = runtime;
+      render(current);
+    },
+  };
+}
+
+/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns {BootHandle} */
+function start(ctx, d) {
+  const { rootEl } = ctx;
+  const { router, render, ready } = createView(ctx, d);
+  render(ctx.props);
+  // The first render waits for the i18n chunk and the boot namespaces (i18n-keys.md section 9).
+  startI18n(rootEl, d.add, () => d.done).then(
+    (runtime) => void (runtime && ready(runtime)),
+    (error) =>
+      emit(rootEl, 'draqen:error', { code: 'i18n_failed', fatal: false, message: String(error) }),
+  );
+  return {
+    update: (p) => void (!d.done && render(p)),
+    setRoute: (route) => void (!d.done && route && router.setHost(route)),
+    navigate: (to, opts) => router.navigate(to, opts),
+    get route() {
+      const { path, search } = router.getState();
+      return path + search;
+    },
+    unmount: () => d.run(),
   };
 }

@@ -11,7 +11,7 @@ import {
   normalizeLocale,
   resolveLocale,
 } from './locale-map.js';
-import { getLocale } from './locale-set.js';
+import { getLocale, LOCALES, SOURCE_LOCALE } from './locale-set.js';
 import { translate } from './translate.js';
 
 /** @typedef {import('./catalog.js').Loader} Loader */
@@ -26,8 +26,11 @@ import { translate } from './translate.js';
 
 /** @param {string} tag @returns {string} */
 const intlLocale = (tag) => (isPseudo(tag) ? tag.split('-')[0] : tag);
-/** @param {string} tag @returns {string} */
-const target = (tag) => resolveLocale(tag, { pseudo: true }) ?? normalizeLocale(tag) ?? 'en';
+/** Known locales, including ones hidden from the picker (`enabled: false`), which stay usable from code. */
+const KNOWN = new Set(LOCALES.map((l) => l.code));
+
+/** Constructor and setLocale share this: a tag with no known locale falls back to the source locale. @param {string} tag @returns {string} */
+const target = (tag) => resolveLocale(tag, { pseudo: true, supported: KNOWN }) ?? SOURCE_LOCALE;
 
 export class I18n {
   #opts;

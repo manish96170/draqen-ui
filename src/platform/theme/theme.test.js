@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { setBranding } from './branding.js';
 import { bindTheme, normalizeDensity, normalizeTheme, resolveTheme } from './theme.js';
 
 describe('normalizeTheme / resolveTheme', () => {
@@ -71,6 +72,41 @@ describe('bindTheme', () => {
     expect(f.count()).toBe(3);
     b.dispose();
     expect(f.count()).toBe(0);
+  });
+
+  it('keeps the brand colour out of high contrast and forced colours', () => {
+    const f = fakeEnv({});
+    const root = document.createElement('div');
+    const b = bindTheme(root, 'light', f.env);
+    setBranding(root, { 'accent-solid': '#0F766E' });
+    expect(root.style.getPropertyValue('--dq-accent-solid')).toBe('#0f766e');
+    b.set('high-contrast');
+    expect(root.style.getPropertyValue('--dq-accent-solid')).toBe('');
+    b.set('light');
+    expect(root.style.getPropertyValue('--dq-accent-solid')).toBe('#0f766e');
+    f.flip('(forced-colors: active)', true);
+    expect(root.dataset.theme).toBe('light');
+    expect(root.style.getPropertyValue('--dq-accent-solid')).toBe('');
+    f.flip('(forced-colors: active)', false);
+    expect(root.style.getPropertyValue('--dq-accent-solid')).toBe('#0f766e');
+  });
+
+  it('falls back to addListener/removeListener on old MediaQueryList', () => {
+    /** @type {Set<() => void>} */
+    const subs = new Set();
+    const mq = {
+      matches: false,
+      addListener: (/** @type {any} */ fn) => subs.add(fn),
+      removeListener: (/** @type {any} */ fn) => subs.delete(fn),
+    };
+    const root = document.createElement('div');
+    const b = bindTheme(root, 'system', /** @type {any} */ ({ matchMedia: () => mq }));
+    expect(subs.size).toBe(1);
+    mq.matches = true;
+    subs.forEach((fn) => fn());
+    expect(root.dataset.theme).toBe('high-contrast');
+    b.dispose();
+    expect(subs.size).toBe(0);
   });
 
   it('works without matchMedia (jsdom, old engines)', () => {

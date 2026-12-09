@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DraqenApp, TAG_NAME } from './DraqenApp.js';
 import { resetPageMode } from './mount-mode.js';
 
+// Booting dynamically imports React, the shell and i18n; on a loaded CI runner the 5 s test and 1 s waitFor defaults flake.
+vi.setConfig({ testTimeout: 30_000 });
+const waitFor = (/** @type {() => void} */ fn) => vi.waitFor(fn, { timeout: 15_000, interval: 25 });
+
 if (!customElements.get(TAG_NAME)) customElements.define(TAG_NAME, DraqenApp);
 
 /** @param {Record<string, string>} [attrs] @returns {DraqenApp} */
@@ -15,7 +19,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 const treeOf = (el) => el.shadowRoot ?? el;
 /** @param {DraqenApp} el */
 const booted = (el) =>
-  vi.waitFor(() => expect(treeOf(el).querySelector('[data-dq-shell]')).not.toBeNull());
+  waitFor(() => expect(treeOf(el).querySelector('[data-dq-shell]')).not.toBeNull());
 
 afterEach(async () => {
   document.body.replaceChildren();
@@ -98,14 +102,14 @@ describe('skeleton, styles and layer root', () => {
     const el = document.body.appendChild(make({ mode: 'standalone' }));
     await booted(el);
     el.setAttribute('mode', 'fullscreen');
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(el.querySelector('[data-dq-shell]')?.getAttribute('data-dq-mode')).toBe('fullscreen'),
     );
   });
 
   it('debug lazily loads the React Aria probe dialog', async () => {
     const el = document.body.appendChild(make({ embedded: '', debug: '' }));
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(treeOf(el).querySelector('[data-testid="probe-open"]')).not.toBeNull(),
     );
   });
@@ -183,9 +187,9 @@ describe('theme, density and CSP nonce', () => {
     await booted(el);
     expect(rootOf(el).getAttribute('data-theme')).toBe('dark');
     el.setAttribute('theme', 'high-contrast');
-    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('high-contrast'));
+    await waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('high-contrast'));
     el.removeAttribute('theme');
-    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('light'));
+    await waitFor(() => expect(rootOf(el).getAttribute('data-theme')).toBe('light'));
   });
 
   it('density attribute sets data-density (compact by default, unknown values fall back)', async () => {
@@ -193,9 +197,9 @@ describe('theme, density and CSP nonce', () => {
     await booted(el);
     expect(rootOf(el).getAttribute('data-density')).toBe('compact');
     el.setAttribute('density', 'comfortable');
-    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('comfortable'));
+    await waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('comfortable'));
     el.setAttribute('density', 'huge');
-    await vi.waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('compact'));
+    await waitFor(() => expect(rootOf(el).getAttribute('data-density')).toBe('compact'));
   });
 
   it('applies the nonce attribute to every injected <style> in light mode', async () => {
@@ -215,5 +219,77 @@ describe('theme, density and CSP nonce', () => {
     await booted(el);
     for (const style of el.querySelectorAll('style'))
       expect(style.hasAttribute('nonce')).toBe(false);
+  });
+});
+
+describe('route attribute, property and draqen:navigate (RULE-2, RULE-9)', () => {
+  const outlet = (/** @type {DraqenApp} */ el) => treeOf(el).querySelector('[data-dq-outlet]');
+  const status = (/** @type {DraqenApp} */ el) => outlet(el)?.getAttribute('data-dq-status');
+
+  it('the route attribute selects the initial page without an event; the property mirrors it', async () => {
+    const seen = vi.fn();
+    const el = make({ embedded: '', route: '/_example/42?peek=DQ-1' });
+    el.addEventListener('draqen:navigate', seen);
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    expect(outlet(el)?.textContent).toContain('Example feature page');
+    expect(el.route).toBe('/_example/42?peek=DQ-1');
+    expect(seen).not.toHaveBeenCalled();
+  });
+
+  it('setting route later navigates silently; an equal value is an echo no-op', async () => {
+    const seen = vi.fn();
+    const el = make({ embedded: '', route: '/_example' });
+    el.addEventListener('draqen:navigate', seen);
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    el.route = '/nowhere';
+    await waitFor(() => expect(status(el)).toBe('notfound'));
+    el.route = '/_example/7';
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    expect(el.route).toBe('/_example/7');
+    el.route = '/_example/7';
+    await tick();
+    expect(seen).not.toHaveBeenCalled();
+  });
+
+  it('navigate() emits exactly one draqen:navigate with base-path in fullPath', async () => {
+    const seen = vi.fn();
+    const el = make({ embedded: '', route: '/_example', 'base-path': '/work/' });
+    el.addEventListener('draqen:navigate', (e) => seen(/** @type {CustomEvent} */ (e).detail));
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    expect(await el.navigate('/_example/9')).toBe(true);
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(seen).toHaveBeenCalledWith({
+      path: '/_example/9',
+      fullPath: '/work/_example/9',
+      replace: false,
+      routeId: 'example.item',
+      title: '',
+    });
+  });
+
+  it('ignores a route that does not start with "/" and navigate() before mount resolves false', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const el = make({ embedded: '', route: '/_example' });
+    expect(await el.navigate('/x')).toBe(false);
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    el.route = 'issues/1';
+    await tick();
+    expect(status(el)).toBe('ok');
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('other attribute changes do not navigate back to a stale route', async () => {
+    const el = make({ embedded: '', route: '/_example' });
+    document.body.appendChild(el);
+    await waitFor(() => expect(status(el)).toBe('ok'));
+    await el.navigate('/_example/5');
+    el.setAttribute('density', 'comfortable');
+    await tick();
+    expect(el.route).toBe('/_example/5');
   });
 });

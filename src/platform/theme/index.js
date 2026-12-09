@@ -16,5 +16,11 @@ export {
   setTextScale,
   TEXT_SCALES,
 } from './text-scale.js';
-export { BRAND_TOKENS, clearBranding, setBranding, validateBranding } from './branding.js';
+export {
+  BRAND_TOKENS,
+  clearBranding,
+  setBranding,
+  suppressBranding,
+  validateBranding,
+} from './branding.js';
 export { contrastRatio } from './color.js';

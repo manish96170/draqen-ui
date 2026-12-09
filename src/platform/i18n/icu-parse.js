@@ -1,11 +1,11 @@
 // ICU MessageFormat subset parser (docs i18n-keys.md section 4). Pure, linear time, no dependencies, Node-loadable.
 // Supported: {name}, {n, number|date|time[, ::skeleton]}, plural, selectordinal, select, # in plural,
-// allowlisted tags (<b>..</b>, <br/>), term tokens {term.issue.one|lower}, ICU apostrophe quoting.
+// allowlisted tags (<b>, <i>, <code>, <link>, <kbd>), term tokens {term.issue.one|lower}, ICU apostrophe quoting.
 // Every limit below bounds the work done on hostile input; errors are IcuError, never a hang or a stack overflow.
 
-import { argument, closeTag, openTag } from './icu-args.js';
+import { ALLOWED_TAGS, argument, closeTag, openTag } from './icu-args.js';
+export { ALLOWED_TAGS };
 
-export const ALLOWED_TAGS = Object.freeze(['b', 'i', 'em', 'strong', 'br', 'a']);
 const QUOTE_STARTERS = '{}<';
 
 /** @typedef {{ key: string, body: IcuNode[] }} IcuBranch */
