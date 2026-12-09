@@ -52,7 +52,7 @@ export default [
       'coverage/**',
       'node_modules/**',
       'playwright-report/**',
-      'src/features/index.js',
+      'src/features/index.generated.js',
     ],
   },
   js.configs.recommended,

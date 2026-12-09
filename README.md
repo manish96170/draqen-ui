@@ -21,6 +21,7 @@ Proprietary, all rights reserved. A separate paid licence agreement is required 
 Work is split by path so that lanes rarely touch the same files. Ownership is in [.github/CODEOWNERS](.github/CODEOWNERS).
 
 - **Feature lane:** one folder per feature, `src/features/<name>/`. A feature imports only the `@/platform` and `@/ui-kit` barrels and its own files, never another feature (enforced by ESLint).
+- **Adding a feature:** create `src/features/<id>/feature.js` with `defineFeature`, then run `npm run gen:registry` and commit `src/features/index.generated.js` (on a merge conflict in it, regenerate). See [src/platform/features/README.md](src/platform/features/README.md).
 - **Platform lane:** `src/platform/**`. **Design-system lane:** `src/ui-kit/**`, with tokens in `src/ui-kit/tokens/**`.
 - **Shared files** (`package.json`, `package-lock.json`, `locales/**`, `.github/**`) have a single owner, so keep changes to them small and separate from feature work. Add dependencies in their own PR.
 - **Strings:** a feature writes only keys in its own namespace, `locales/en/<ns>.json` first. `npm run check:i18n` checks key shape and parity with `en`.

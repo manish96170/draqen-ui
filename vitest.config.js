@@ -9,7 +9,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**'],
-      exclude: ['src/features/index.js', '**/*.stories.jsx'],
+      exclude: ['src/features/index.generated.js', '**/*.stories.jsx'],
     },
   },
 });

@@ -17,7 +17,7 @@
     "build": "vite build",
     "build:standalone": "vite build --mode standalone",
     "preview": "vite preview",
-    "lint": "eslint . && prettier --check . && npm run typecheck",
+    "lint": "eslint . && prettier --check . && npm run typecheck && npm run check:registry",
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "format": "prettier --write .",
     "test": "vitest run --coverage",
@@ -27,7 +27,8 @@
     "stories": "ladle serve",
     "stories:build": "ladle build",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "gen:features": "node scripts/gen-feature-registry.mjs"
+    "gen:registry": "node scripts/gen-feature-registry.mjs",
+    "check:registry": "node scripts/gen-feature-registry.mjs --check"
   },
   "dependencies": {
     "react": "^19.0.0",

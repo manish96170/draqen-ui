@@ -3,6 +3,10 @@
 
 # Platform lane (future owner: platform lead): shell, store, sync engine, router, api client
 /src/platform/**            @manish96170
+/src/platform/features/**   @manish96170
+/scripts/gen-feature-registry.mjs @manish96170
+# Generated, committed. The PR author regenerates it (npm run gen:registry); never hand-edit.
+/src/features/index.generated.js @manish96170
 
 # Design-system lane (future owner: design-system lead): tokens are shared by every feature
 /src/ui-kit/tokens/**       @manish96170
