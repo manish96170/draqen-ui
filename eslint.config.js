@@ -96,7 +96,11 @@ export default [
       'tools/**',
       '*.config.js',
     ],
-    rules: { 'max-lines-per-function': 'off', 'max-lines': lines(300) },
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': lines(300),
+      'no-restricted-syntax': 'off', // tests assert on document.body
+    },
   },
   ...features.map(crossFeature),
 ];

@@ -1,17 +1,36 @@
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
+import { dqCss } from './tools/vite-plugin-dq-css.mjs';
+
+// Vite never strips whitespace from ES library output (and its own transpile step runs before any
+// input-plugin renderChunk); an OUTPUT plugin runs last, so shipped chunks and the size budget are honest.
+const stripWhitespace = () => ({
+  name: 'dq-strip-whitespace',
+  async renderChunk(code, chunk) {
+    const out = await transformWithEsbuild(code, chunk.fileName, {
+      minifyWhitespace: true,
+      sourcemap: true,
+    });
+    return { code: out.code, map: out.map };
+  },
+});
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // Modes: default = library build (dist/draqen-ui.js, ES modules, chunk plan in F26 9.15);
 // `standalone` = index.html host page; `dev` = dev server with the host harness (dev/host-demo.html).
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [react()],
+    plugins: [dqCss(), react()],
     resolve: { alias: { '@': src } },
     server: { port: 5173, open: mode === 'dev' ? '/dev/host-demo.html' : false },
+    // Library mode does not replace NODE_ENV: without this the React development build is bundled.
+    define:
+      command !== 'build' || standalone
+        ? {}
+        : { 'process.env.NODE_ENV': JSON.stringify('production') },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
@@ -25,6 +44,7 @@ export default defineConfig(({ mode }) => {
             lib: { entry: 'src/main.js', formats: ['es'], fileName: () => 'draqen-ui.js' },
             rollupOptions: {
               output: {
+                plugins: [stripWhitespace()],
                 chunkFileNames: 'chunks/[name]-[hash].js',
                 manualChunks(id) {
                   if (

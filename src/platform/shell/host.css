@@ -1,0 +1,21 @@
+/* Host element rules. Light-DOM variant: :host becomes the draqen-app element (tools/dq-css.mjs).
+   The only stylesheet allowed to set position/inset: component CSS never positions overlays,
+   React Aria does that with inline styles (see check-css.test.js). */
+:host {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+}
+
+:host([mode='fullscreen']) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--draqen-fullscreen-z, 2147483000);
+}
+
+:host([mode='standalone']) {
+  position: fixed;
+  inset: 0;
+}
