@@ -1,5 +1,10 @@
 [
-  { "name": "entry only (F26 9.15)", "path": "dist/draqen-ui.js", "gzip": true, "limit": "6 kB" },
+  {
+    "name": "entry only (F26 9.15)",
+    "path": "dist/draqen-ui.js",
+    "gzip": true,
+    "limit": "6 kB"
+  },
   {
     "name": "first load: entry + core + boot (hard budget 180 KB, F26 9.15)",
     "path": ["dist/draqen-ui.js", "dist/chunks/core-*.js", "dist/chunks/boot-*.js"],
@@ -23,5 +28,29 @@
     "path": "dist/chunks/ProbeDialog-*.js",
     "gzip": true,
     "limit": "35 kB"
+  },
+  {
+    "name": "i18n runtime + locale set (lazy, ICU parser, formatters, fallback chain)",
+    "path": ["dist-i18n/i18n-runtime.js", "dist-i18n/chunks/locale-set-*.js"],
+    "gzip": true,
+    "limit": "8 kB"
+  },
+  {
+    "name": "i18n React bindings + rich text (lazy)",
+    "path": "dist-i18n/i18n-react.js",
+    "gzip": true,
+    "limit": "1.5 kB"
+  },
+  {
+    "name": "i18n pseudo-locale generator (lazy, dev/e2e only)",
+    "path": "dist-i18n/chunks/pseudo-*.js",
+    "gzip": true,
+    "limit": "1.5 kB"
+  },
+  {
+    "name": "i18n default catalogue loader (lazy)",
+    "path": "dist-i18n/i18n-loader.js",
+    "gzip": true,
+    "limit": "0.5 kB"
   }
 ]

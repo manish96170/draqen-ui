@@ -5,11 +5,17 @@
 //  - `en` is the source: other languages may not define keys that `en` lacks (no orphans);
 //  - namespace ownership is derived: a feature owns the namespaces in its feature.js `i18n` field and
 //    each needs locales/en/<ns>.json; other namespaces are platform-owned (no shared list to edit).
-// Not checked yet: ICU syntax, plural categories, term tokens, missing translations (warnings later).
+//  - every message is valid ICU (apostrophes balanced, nesting <= 3, plural/select have `other`), arguments,
+//    tags and term tokens match en, and plural branches cover the CLDR categories of the language;
+//  - t('literal.key') call sites in src/ must exist in en; dynamic keys need `// i18n-key: a.b.c`;
+//    en keys no code refers to are reported as warnings (--strict-unused makes them errors).
+// Not checked yet: term word denylist, translation length ratio, missing translations (warnings later).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkOwnership } from './i18n-ownership.mjs';
+import { lintMessages } from './i18n-icu-lint.mjs';
+import { scanSource } from './i18n-scan.mjs';
 
 export { checkOwnership };
 
@@ -86,11 +92,11 @@ function checkFile(ctx, data, errors) {
 /**
  * @param {string} root repository root
  * @param {string} lang
- * @param {{ source: Map<string, Set<string>>, errors: string[] }} st
+ * @param {{ source: Map<string, Set<string>>, facts: Map<string, import('../src/platform/i18n/icu-inspect.js').Facts>, errors: string[], warnings: string[] }} st
  * @returns {string | null} summary line
  */
 function checkLang(root, lang, st) {
-  const { source, errors } = st;
+  const { source, errors, warnings } = st;
   const dir = path.join(root, 'locales', lang);
   if (!LANG_RE.test(lang)) errors.push(`locales/${lang}: bad language folder name`);
   const files = fs
@@ -105,6 +111,12 @@ function checkLang(root, lang, st) {
     const data = readCatalogue(path.join(dir, f), errors);
     if (!data) continue;
     const keys = checkFile(ctx, data, errors);
+    const facts = lintMessages(
+      { lang, where: ctx.where, data, keys, enFacts: st.facts },
+      errors,
+      warnings,
+    );
+    if (lang === 'en') for (const [k, f] of facts) st.facts.set(k, f);
     count += keys.length;
     if (lang === 'en') source.set(ns, new Set(keys));
     else orphans(ctx, keys, source, errors);
@@ -115,10 +127,12 @@ function checkLang(root, lang, st) {
 /**
  * @param {string} root repository root
  * @param {Map<string, string>} [owners] namespace -> feature id, from the feature manifests
- * @returns {{ errors: string[], summary: string[] }}
+ * @param {{ scan?: boolean, strictUnused?: boolean }} [opts] scan: check t() call sites under src/ (default on)
+ * @returns {{ errors: string[], warnings: string[], summary: string[] }}
  */
-export function checkLocales(root, owners = new Map()) {
+export function checkLocales(root, owners = new Map(), opts = {}) {
   const errors = /** @type {string[]} */ ([]);
+  const warnings = /** @type {string[]} */ ([]);
   const summary = /** @type {string[]} */ ([]);
   const langs = subdirs(path.join(root, 'locales')).filter(
     (l) => !l.startsWith('_') && l !== 'pseudo',
@@ -126,16 +140,38 @@ export function checkLocales(root, owners = new Map()) {
   checkOwnership(root, owners, errors);
   if (langs.length === 0) {
     summary.push('no locale files found under locales/: nothing to check');
-    return { errors, summary };
+    return { errors, warnings, summary };
   }
   if (!langs.includes('en')) errors.push('locales/en is missing: en is the source language');
-  const st = { source: new Map(), errors };
+  const st = { source: new Map(), facts: new Map(), errors, warnings };
   for (const lang of ['en', ...langs.filter((l) => l !== 'en')]) {
     if (lang === 'en' && !langs.includes('en')) continue;
     const line = checkLang(root, lang, st);
     if (line) summary.push(line);
   }
-  return { errors, summary };
+  if (opts.scan !== false && langs.includes('en') && fs.existsSync(path.join(root, 'src'))) {
+    checkUsage(root, st.source, { errors, warnings, strict: Boolean(opts.strictUnused) });
+  }
+  return { errors, warnings, summary };
+}
+
+/**
+ * @param {string} root @param {Map<string, Set<string>>} source en keys by namespace
+ * @param {{ errors: string[], warnings: string[], strict: boolean }} out
+ */
+function checkUsage(root, source, { errors, warnings, strict }) {
+  const known = new Set([...source.values()].flatMap((s) => [...s]));
+  const { calls, dynamic, literals } = scanSource(root);
+  for (const c of calls) {
+    if (!known.has(c.key)) errors.push(`${c.file}:${c.line}: t("${c.key}") is not in locales/en`);
+  }
+  for (const d of dynamic) {
+    errors.push(`${d.file}:${d.line}: dynamic i18n key: add a "// i18n-key: a.b.c" annotation`);
+  }
+  for (const k of [...known].sort()) {
+    if (!literals.has(k))
+      (strict ? errors : warnings).push(`unused key "${k}" (no reference under src/)`);
+  }
 }
 
 /**
@@ -153,9 +189,13 @@ function orphans({ where, ns }, keys, source, errors) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = process.cwd();
   const { loadOwners } = await import('./gen-feature-registry.mjs');
-  const { errors, summary } = checkLocales(root, await loadOwners(root));
-  console.log('check-i18n: JSON validity, key shape, namespace ownership, en parity (no orphans)');
+  const strictUnused = process.argv.includes('--strict-unused');
+  const { errors, warnings, summary } = checkLocales(root, await loadOwners(root), {
+    strictUnused,
+  });
+  console.log('check-i18n: JSON, key shape, ownership, en parity, ICU syntax, plurals, key usage');
   for (const line of summary) console.log(`  ${line}`);
+  for (const w of warnings) console.warn(`  warn ${w}`);
   if (errors.length) {
     for (const e of errors) console.error(`  ERROR ${e}`);
     console.error(`check-i18n: ${errors.length} problem(s)`);
