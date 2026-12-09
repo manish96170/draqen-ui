@@ -140,6 +140,15 @@ describe('detectPlatform', () => {
     expect(detectPlatform({ platform: 'iPhone' })).toBe('mac');
     expect(detectPlatform({ platform: 'Win32' })).toBe('win');
     expect(detectPlatform({ userAgent: 'X11; Linux x86_64' })).toBe('linux');
+    expect(detectPlatform({ platform: '', userAgent: 'Macintosh; Intel Mac OS X' })).toBe('mac');
     expect(detectPlatform(undefined)).toBeTypeOf('string');
+  });
+  it('prefers the reported platform over a spoofed user agent', () => {
+    const ua =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+    expect(detectPlatform({ platform: 'Linux x86_64', userAgent: ua })).toBe('linux');
+    expect(detectPlatform({ userAgentData: { platform: 'Windows' }, platform: 'MacIntel' })).toBe(
+      'win',
+    );
   });
 });

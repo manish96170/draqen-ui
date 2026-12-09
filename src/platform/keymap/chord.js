@@ -33,7 +33,9 @@ const IGNORED_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'Ca
 /** @param {{ userAgentData?: { platform?: string }, platform?: string, userAgent?: string } | undefined} [nav]
  * @returns {Platform} */
 export function detectPlatform(nav = globalThis.navigator) {
-  const hint = `${nav?.userAgentData?.platform ?? ''} ${nav?.platform ?? ''} ${nav?.userAgent ?? ''}`;
+  // The first hint that is set wins: a spoofed user agent (tests, browser emulation) must not
+  // override the platform the browser reports, because the keys come from that platform.
+  const hint = nav?.userAgentData?.platform || nav?.platform || nav?.userAgent || '';
   if (/Mac|iPhone|iPad|iPod/i.test(hint)) return 'mac';
   if (/Win/i.test(hint)) return 'win';
   return 'linux';
