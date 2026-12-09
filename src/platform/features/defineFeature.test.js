@@ -81,6 +81,15 @@ describe('defineFeature', () => {
     expect(() => defineFeature(def)).toThrow(message);
   });
 
+  it('lets the shell claim "/"', () => {
+    const f = defineFeature({
+      id: 'shell-home',
+      owner: 'shell',
+      routes: [{ ...route, path: '/' }],
+    });
+    expect(f.owner).toBe('shell');
+  });
+
   it('reports every problem at once', () => {
     expect(validateFeature({ id: 'X', zzz: 1, routes: {} }).length).toBe(3);
   });

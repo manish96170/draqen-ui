@@ -8,7 +8,7 @@
  * @typedef {{ id: string, chord: string, scope?: string }} ShortcutDef
  * @typedef {{ id: string, route: string, titleKey: string, atom?: string }} SettingsPage
  * @typedef {{
- *   id: string, dev: boolean, routes: RouteDef[], navItems: NavItem[], commands: CommandDef[],
+ *   id: string, dev: boolean, owner: 'shell' | null, routes: RouteDef[], navItems: NavItem[], commands: CommandDef[],
  *   shortcuts: ShortcutDef[], i18n: string[], reducers: Record<string, Function>,
  *   api: (() => Promise<unknown>) | null, settingsPages: SettingsPage[], entities: unknown[],
  *   prefetch: Record<string, unknown>
@@ -19,7 +19,9 @@ const ID = /^_?[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const DOTTED = /^[a-z][\w-]*(\.[\w-]+)*$/i;
 const KEY = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,4}$/;
 const NS = /^[a-z][a-z0-9_]*$/;
-const SEG = /^(?:[\w.~-]+|:[A-Za-z_]\w*|\*[A-Za-z_]*)$/;
+import { RESERVED, isValidPath, ownsKey, statePrefix } from './naming.js';
+export { RESERVED, isValidPath, ownsKey, statePrefix };
+
 const LAYOUTS = ['shell', 'bare', 'customer', 'fullpage'];
 
 /** @param {any} v */
@@ -28,21 +30,6 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isFn = (v) => typeof v === 'function';
 /** @param {any} v */
 const isStr = (v) => typeof v === 'string' && v !== '';
-
-/** camelCase prefix a feature's reducer keys must start with ('issue-list' -> 'issueList'). */
-/** @param {string} id */
-export const statePrefix = (id) =>
-  id
-    .replace(/^_/, '')
-    .replace(/-(\w)/g, (/** @type {string} */ _, /** @type {string} */ c) => c.toUpperCase());
-
-/** @param {string} path @returns {boolean} */
-export function isValidPath(path) {
-  if (typeof path !== 'string' || path[0] !== '/') return false;
-  const segs = path.split('/').slice(1);
-  if (segs.length === 1 && segs[0] === '') return true;
-  return segs.every((s, i) => SEG.test(s) && (s[0] !== '*' || i === segs.length - 1));
-}
 
 /** Per item: required fields, optional fields, extra checks. Unknown keys are rejected. */
 /** @type {Record<string, { req: Record<string, any>, opt: Record<string, any> }>} */
@@ -106,6 +93,7 @@ function checkReducers(def, errors) {
   if (!isObj(reducers)) return void errors.push('reducers must be an object');
   for (const [key, fn] of Object.entries(reducers)) {
     if (!isFn(fn)) errors.push(`reducers.${key} must be a function`);
+    if (RESERVED.has(key)) errors.push(`reducers.${key}: reserved name`);
     if (!ownsKey(id, key)) {
       errors.push(
         `reducers.${key}: state key must start with "${statePrefix(id)}" (then an uppercase letter or digit)`,
@@ -114,21 +102,15 @@ function checkReducers(def, errors) {
   }
 }
 
-/** True when `key` is `<prefix>` or `<prefix>` followed by an uppercase letter or digit. */
-/** @param {string} id @param {string} key */
-export function ownsKey(id, key) {
-  const p = statePrefix(String(id));
-  return key.startsWith(p) && (key.length === p.length || /[A-Z0-9]/.test(key[p.length]));
-}
-
 /** @type {Record<string, (v: any) => boolean>} */
 const SIMPLE = {
   dev: (/** @type {any} */ v) => typeof v === 'boolean',
   api: (/** @type {any} */ v) => v === null || isFn(v),
   entities: Array.isArray,
   prefetch: isObj,
+  owner: (/** @type {any} */ v) => v === null || v === 'shell',
   i18n: (/** @type {any} */ v) =>
-    Array.isArray(v) && v.every((n) => typeof n === 'string' && NS.test(n)),
+    Array.isArray(v) && v.every((n) => typeof n === 'string' && NS.test(n) && !RESERVED.has(n)),
 };
 const KNOWN = new Set([
   'id',
@@ -141,6 +123,17 @@ const KNOWN = new Set([
   ...Object.keys(SIMPLE),
 ]);
 
+/** Claiming "/" or a root catch-all is the shell's job: it needs `owner: 'shell'`. */
+/** @param {any} def @param {string[]} errors */
+function checkRootClaim(def, errors) {
+  if (def.owner === 'shell' || !Array.isArray(def.routes)) return;
+  for (const r of def.routes) {
+    if (r && (r.path === '/' || /^\/\*/.test(r.path))) {
+      errors.push(`route "${r.id}" claims "${r.path}": only a feature with owner: 'shell' may`);
+    }
+  }
+}
+
 /** @param {any} def @returns {string[]} problems; empty when the definition is valid */
 export function validateFeature(def) {
   if (!isObj(def)) return ['feature definition must be an object'];
@@ -152,7 +145,9 @@ export function validateFeature(def) {
   for (const [k, ok] of Object.entries(SIMPLE)) {
     if (def[k] !== undefined && !ok(def[k])) errors.push(`${k} is invalid`);
   }
+  if (RESERVED.has(def.id)) errors.push(`id "${def.id}" is a reserved name`);
   Object.keys(ITEMS).forEach((name) => checkList(def, name, errors));
+  checkRootClaim(def, errors);
   if (typeof def.id === 'string') checkReducers(def, errors);
   return errors;
 }
@@ -174,6 +169,7 @@ export function defineFeature(def) {
     Object.freeze({
       id: def.id,
       dev: def.dev === true,
+      owner: def.owner ?? null,
       routes: frozenList(def.routes),
       navItems: frozenList(def.navItems),
       commands: frozenList(def.commands),

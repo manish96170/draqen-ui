@@ -3,7 +3,8 @@
 //  - key shape <ns>.<feature>.<element>.<state>: 3 to 5 lowercase snake_case segments, max 80 chars,
 //    and the first segment equals the file name (a file only holds keys of its own namespace);
 //  - `en` is the source: other languages may not define keys that `en` lacks (no orphans);
-//  - optional locales/_meta/namespaces.json declares namespace owners (`platform` or a feature folder).
+//  - namespace ownership is derived: a feature owns the namespaces in its feature.js `i18n` field and
+//    each needs locales/en/<ns>.json; other namespaces are platform-owned (no shared list to edit).
 // Not checked yet: ICU syntax, plural categories, term tokens, missing translations (warnings later).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -80,33 +81,30 @@ function checkFile(ctx, data, errors) {
 }
 
 /**
+ * Namespace ownership is derived, not listed: a feature owns the namespaces in its feature.js `i18n`
+ * field; any other locales/en/<ns>.json belongs to the platform. A declared namespace needs its en file.
  * @param {string} root repository root
+ * @param {Map<string, string>} owners namespace -> feature id
  * @param {string[]} errors
  */
-function checkOwners(root, errors) {
-  const file = path.join(root, 'locales', '_meta', 'namespaces.json');
-  if (!fs.existsSync(file)) return null;
-  const data = readCatalogue(file, errors);
-  if (!data) return null;
-  const features = new Set(subdirs(path.join(root, 'src', 'features')));
-  for (const [ns, info] of Object.entries(data)) {
-    const owner = /** @type {{ owner?: unknown }} */ (info)?.owner;
-    if (!NS_RE.test(ns)) errors.push(`${file}: bad namespace name "${ns}"`);
-    else if (owner !== 'platform' && !(typeof owner === 'string' && features.has(owner))) {
-      errors.push(`${file}: owner of "${ns}" must be "platform" or a folder in src/features`);
+export function checkOwnership(root, owners, errors) {
+  for (const [ns, feature] of [...owners].sort()) {
+    if (!fs.existsSync(path.join(root, 'locales', 'en', `${ns}.json`))) {
+      errors.push(
+        `namespace "${ns}" declared by feature "${feature}" has no locales/en/${ns}.json`,
+      );
     }
   }
-  return new Set(Object.keys(data));
 }
 
 /**
  * @param {string} root repository root
  * @param {string} lang
- * @param {{ declared: Set<string> | null, source: Map<string, Set<string>>, errors: string[] }} st
+ * @param {{ source: Map<string, Set<string>>, errors: string[] }} st
  * @returns {string | null} summary line
  */
 function checkLang(root, lang, st) {
-  const { declared, source, errors } = st;
+  const { source, errors } = st;
   const dir = path.join(root, 'locales', lang);
   if (!LANG_RE.test(lang)) errors.push(`locales/${lang}: bad language folder name`);
   const files = fs
@@ -118,8 +116,6 @@ function checkLang(root, lang, st) {
     const ns = f.slice(0, -5);
     const ctx = { where: `locales/${lang}/${f}`, lang, ns };
     if (!NS_RE.test(ns)) errors.push(`${ctx.where}: bad namespace name "${ns}"`);
-    if (declared && !declared.has(ns))
-      errors.push(`${ctx.where}: namespace not in _meta/namespaces.json`);
     const data = readCatalogue(path.join(dir, f), errors);
     if (!data) continue;
     const keys = checkFile(ctx, data, errors);
@@ -132,21 +128,22 @@ function checkLang(root, lang, st) {
 
 /**
  * @param {string} root repository root
+ * @param {Map<string, string>} [owners] namespace -> feature id, from the feature manifests
  * @returns {{ errors: string[], summary: string[] }}
  */
-export function checkLocales(root) {
+export function checkLocales(root, owners = new Map()) {
   const errors = /** @type {string[]} */ ([]);
   const summary = /** @type {string[]} */ ([]);
   const langs = subdirs(path.join(root, 'locales')).filter(
     (l) => !l.startsWith('_') && l !== 'pseudo',
   );
-  const declared = checkOwners(root, errors);
+  checkOwnership(root, owners, errors);
   if (langs.length === 0) {
     summary.push('no locale files found under locales/: nothing to check');
     return { errors, summary };
   }
   if (!langs.includes('en')) errors.push('locales/en is missing: en is the source language');
-  const st = { declared, source: new Map(), errors };
+  const st = { source: new Map(), errors };
   for (const lang of ['en', ...langs.filter((l) => l !== 'en')]) {
     if (lang === 'en' && !langs.includes('en')) continue;
     const line = checkLang(root, lang, st);
@@ -169,7 +166,8 @@ function orphans({ where, ns }, keys, source, errors) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = process.cwd();
-  const { errors, summary } = checkLocales(root);
+  const { loadOwners } = await import('./gen-feature-registry.mjs');
+  const { errors, summary } = checkLocales(root, await loadOwners(root));
   console.log('check-i18n: JSON validity, key shape, namespace ownership, en parity (no orphans)');
   for (const line of summary) console.log(`  ${line}`);
   if (errors.length) {

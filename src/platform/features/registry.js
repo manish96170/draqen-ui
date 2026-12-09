@@ -1,11 +1,17 @@
 // Feature registry runtime (F26 9.1): cross-feature checks and merged views. Pure, no React, Node-loadable.
-import { ownsKey, statePrefix } from './defineFeature.js';
+import { ownsKey, statePrefix } from './naming.js';
+import { injectReducer } from './inject.js';
+export { injectReducer };
 
 /** @typedef {import('./defineFeature.js').Feature} Feature */
 /** @typedef {import("./defineFeature.js").RouteDef} RouteDef */
 
 /** @param {string} path */
-const shape = (path) => path.replace(/:[^/]+/g, ':').replace(/\*[^/]*/, '*') || '/';
+const shape = (path) =>
+  path
+    .toLowerCase()
+    .replace(/:[^/]+/g, ':')
+    .replace(/\*[^/]*/, '*') || '/';
 /** @param {string} c */
 const chordSeq = (c) => c.trim().toLowerCase().split(/\s+/);
 /** @param {string} a @param {string} b */
@@ -34,15 +40,15 @@ function checkRoutes(features, errors) {
     errors,
   );
   dupes(
-    routes.map(([r, o]) => [r.path, o]),
-    'route path',
+    routes.map(([r, o]) => [r.path.toLowerCase(), o]),
+    'route path (case-insensitive)',
     errors,
   );
   const shapes = new Map();
   for (const [r, owner] of routes) {
     const s = shape(r.path);
     const prev = shapes.get(s);
-    if (prev && prev.path !== r.path) {
+    if (prev && prev.path.toLowerCase() !== r.path.toLowerCase()) {
       errors.push(
         `ambiguous route paths "${prev.path}" (${prev.owner}) and "${r.path}" (${owner})`,
       );
@@ -105,6 +111,16 @@ export function checkFeatures(features) {
     'feature id',
     errors,
   );
+  dupes(
+    features.map((f) => [statePrefix(f.id), f.id]),
+    'reducer state prefix',
+    errors,
+  );
+  dupes(
+    features.flatMap((f) => f.i18n.map((ns) => [ns, f.id])),
+    'i18n namespace',
+    errors,
+  );
   checkRoutes(features, errors);
   dupes(
     features.flatMap((f) => f.navItems.map((n) => [n.id, f.id])),
@@ -131,28 +147,6 @@ const tag = (key) => (/** @type {Feature} */ f) =>
   /** @type {any[]} */ (f[key]).map((x) => ({ ...x, featureId: f.id }));
 /** @param {string} a @param {string} b */
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-
-const injected = new WeakMap();
-
-/**
- * Mounts a feature reducer on the platform store (`store.injectReducer(key, reducer)`).
- * @param {{ injectReducer: (key: string, reducer: Function) => void }} store
- * @param {string} key @param {Function} reducer @param {string} featureId owner
- */
-export function injectReducer(store, key, reducer, featureId) {
-  if (!ownsKey(featureId, key)) {
-    throw new Error(
-      `feature "${featureId}" cannot own state key "${key}": it must start with "${statePrefix(featureId)}"`,
-    );
-  }
-  const done = injected.get(store) ?? injected.set(store, new Map()).get(store);
-  if (done.has(key)) {
-    if (done.get(key) === reducer) return;
-    throw new Error(`state key "${key}" is already mounted with a different reducer`);
-  }
-  store.injectReducer(key, reducer);
-  done.set(key, reducer);
-}
 
 /**
  * @param {readonly Feature[]} list validated manifests

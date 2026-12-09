@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check:i18n
-      - name: feature registry is up to date (regenerate with npm run gen:registry)
+      - name: feature registry is valid (ids, paths, chords, namespaces; the index itself is generated, not committed)
         run: npm run check:registry
       - name: pr title (conventional commits)
         if: github.event_name == 'pull_request'

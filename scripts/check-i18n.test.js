@@ -94,18 +94,18 @@ describe('checkLocales', () => {
     expect(checkLocales(root).errors.join()).toMatch(/locales\/en is missing/);
   });
 
-  it('checks namespace owners when _meta/namespaces.json exists', () => {
-    write('src/features/inbox/README.md', 'x');
-    write('locales/_meta/namespaces.json', {
-      list: { owner: 'platform' },
-      inbox: { owner: 'inbox' },
-      bad: { owner: 'nope' },
-    });
+  it('derives ownership: a feature-declared namespace needs its en file, others are platform', () => {
     write('locales/en/list.json', en);
     write('locales/en/kb.json', { 'kb.a.b.c': 'x' });
-    const text = checkLocales(root).errors.join('\n');
-    expect(text).toMatch(/owner of "bad"/);
-    expect(text).toMatch(/kb.json: namespace not in _meta/);
-    expect(text).not.toMatch(/owner of "inbox"/);
+    const owners = new Map([
+      ['kb', 'kb'],
+      ['inbox', 'inbox'],
+    ]);
+    const text = checkLocales(root, owners).errors.join('\n');
+    expect(text).toMatch(
+      /namespace "inbox" declared by feature "inbox" has no locales\/en\/inbox.json/,
+    );
+    expect(text).not.toMatch(/"kb" declared/);
+    expect(text).not.toMatch(/"list"/);
   });
 });

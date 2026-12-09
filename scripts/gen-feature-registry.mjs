@@ -1,13 +1,16 @@
 // Generates src/features/index.generated.js from src/features/*/feature.js (F26 9.1).
-//   node scripts/gen-feature-registry.mjs          write the file (npm run gen:registry)
-//   node scripts/gen-feature-registry.mjs --check  fail when the committed file drifts (npm run check:registry)
-// Duplicate ids, route ids or paths, navItem ids, shortcut chords and ambiguous route paths fail here.
+//   node scripts/gen-feature-registry.mjs [--root <dir>]          write the file (npm run gen:registry)
+//   node scripts/gen-feature-registry.mjs --check [--root <dir>]  validate only (npm run check:registry)
+// The generated file is NOT committed (git-ignored): npm pre-scripts, `prepare` and the vitest global setup
+// regenerate it. Validation: duplicate ids, route ids or paths, navItem ids, shortcut chords, i18n namespaces,
+// ambiguous route paths, and a locales/en/<ns>.json for every declared namespace.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as nodeModule from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineFeature } from '../src/platform/features/defineFeature.js';
 import { checkFeatures } from '../src/platform/features/registry.js';
+import { checkOwnership } from './check-i18n.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'index.generated.js';
@@ -27,7 +30,7 @@ export const resolve = (spec, ctx, next) =>
   spec.startsWith('@/') ? next(new URL((${alias})(spec), src).href, ctx) : next(spec, ctx);`;
 
 /** @param {string} srcDir */
-function installAlias(srcDir) {
+export function installAlias(srcDir) {
   const src = pathToFileURL(srcDir + path.sep).href;
   if (typeof nodeModule.registerHooks === 'function') {
     const resolve = (
@@ -92,33 +95,42 @@ export function renderRegistry(features) {
 }
 
 /** @returns {Promise<{ source: string, errors: string[] }>} */
-/** @param {string} [featuresDir] */
-export async function buildRegistry(featuresDir = path.join(ROOT, 'src', 'features')) {
-  const { features, errors } = await loadFeatures(featuresDir);
+/** @param {Map<string, string>} owners @param {{ id: string, i18n: readonly string[] }[]} features */
+function collectOwners(owners, features) {
+  for (const f of features) for (const ns of f.i18n) owners.set(ns, f.id);
+  return owners;
+}
+
+/** @param {string} root repository root @returns {Promise<Map<string, string>>} namespace -> feature id */
+export async function loadOwners(root = ROOT) {
+  installAlias(path.join(root, 'src'));
+  const { features } = await loadFeatures(path.join(root, 'src', 'features'));
+  return collectOwners(new Map(), features);
+}
+
+/** @param {string} [root] repository root @returns {Promise<{ source: string, errors: string[] }>} */
+export async function buildRegistry(root = ROOT) {
+  const { features, errors } = await loadFeatures(path.join(root, 'src', 'features'));
   errors.push(...checkFeatures(features));
+  checkOwnership(root, collectOwners(new Map(), features), errors);
   return { source: renderRegistry(features), errors };
 }
 
 /** @param {string[]} argv */
 async function main(argv) {
-  const check = argv.includes('--check');
+  const i = argv.indexOf('--root');
+  const root = i >= 0 ? path.resolve(argv[i + 1]) : ROOT;
   installAlias(path.join(ROOT, 'src'));
-  const { source, errors } = await buildRegistry();
+  const { source, errors } = await buildRegistry(root);
   if (errors.length) {
     console.error(`feature registry: ${errors.length} problem(s)\n- ${errors.join('\n- ')}`);
     return 1;
   }
-  const file = path.join(ROOT, 'src', 'features', OUT);
-  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-  if (check) {
-    if (current === source) return 0;
-    console.error(
-      `src/features/${OUT} is out of date. Run \`npm run gen:registry\` and commit the result.`,
-    );
-    return 1;
-  }
-  if (current !== source) fs.writeFileSync(file, source);
-  console.log(`src/features/${OUT}: ${current === source ? 'unchanged' : 'written'}`);
+  if (argv.includes('--check')) return 0;
+  const file = path.join(root, 'src', 'features', OUT);
+  const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === source;
+  if (!same) fs.writeFileSync(file, source);
+  console.log(`src/features/${OUT}: ${same ? 'unchanged' : 'written'}`);
   return 0;
 }
 

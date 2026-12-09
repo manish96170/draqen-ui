@@ -32,7 +32,7 @@ describe('checkFeatures: build-time conflicts', () => {
     [
       'route path',
       [feat('a', { routes: [r('x', '/p')] }), feat('b', { routes: [r('y', '/p')] })],
-      'duplicate route path "/p"',
+      'duplicate route path (case-insensitive) "/p"',
     ],
     [
       'route paths differing only by param name',
@@ -73,6 +73,27 @@ describe('checkFeatures: build-time conflicts', () => {
         feat('b', { shortcuts: [sc('s2', 'X', 'board')] }),
       ],
       'shortcut chord conflict',
+    ],
+    [
+      'state prefix a1 vs a-1',
+      [feat('a1'), feat('a-1')],
+      'duplicate reducer state prefix "a1" (a1, a-1)',
+    ],
+    ['state prefix _x vs x', [feat('_x'), feat('x')], 'duplicate reducer state prefix "x" (_x, x)'],
+    [
+      'i18n namespace',
+      [feat('a', { i18n: ['kb'] }), feat('b', { i18n: ['kb'] })],
+      'duplicate i18n namespace "kb" (a, b)',
+    ],
+    [
+      'route path differing only in case',
+      [feat('a', { routes: [r('x', '/Q')] }), feat('b', { routes: [r('y', '/q')] })],
+      'duplicate route path (case-insensitive) "/q"',
+    ],
+    [
+      'ambiguous paths differing in case',
+      [feat('a', { routes: [r('x', '/T/:id')] }), feat('b', { routes: [r('y', '/t/:key')] })],
+      'ambiguous route paths',
     ],
     [
       'reducer key ambiguity',
