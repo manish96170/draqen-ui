@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
 import { checkLocales } from './check-i18n.mjs';
 
 /** @type {string} */
@@ -107,5 +108,14 @@ describe('checkLocales', () => {
     );
     expect(text).not.toMatch(/"kb" declared/);
     expect(text).not.toMatch(/"list"/);
+  });
+});
+
+describe('the CLI on the real repo', () => {
+  it('exits 0 and derives owners from the feature manifests', () => {
+    const cwd = process.cwd();
+    const r = spawnSync(process.execPath, ['scripts/check-i18n.mjs'], { cwd, encoding: 'utf8' });
+    expect(r.stdout).toContain('check-i18n: ok');
+    expect(r.status).toBe(0);
   });
 });

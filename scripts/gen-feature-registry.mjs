@@ -10,7 +10,7 @@ import * as nodeModule from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineFeature } from '../src/platform/features/defineFeature.js';
 import { checkFeatures } from '../src/platform/features/registry.js';
-import { checkOwnership } from './check-i18n.mjs';
+import { checkOwnership } from './i18n-ownership.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'index.generated.js';

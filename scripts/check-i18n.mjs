@@ -9,6 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkOwnership } from './i18n-ownership.mjs';
+
+export { checkOwnership };
 
 const RESERVED = new Set(['$meta', '$deprecated']);
 const KEY_RE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,4}$/;
@@ -78,23 +81,6 @@ function checkFile(ctx, data, errors) {
     if (i > 0 && keys[i - 1] > key) errors.push(`${where}: keys not sorted at "${key}"`);
   });
   return keys;
-}
-
-/**
- * Namespace ownership is derived, not listed: a feature owns the namespaces in its feature.js `i18n`
- * field; any other locales/en/<ns>.json belongs to the platform. A declared namespace needs its en file.
- * @param {string} root repository root
- * @param {Map<string, string>} owners namespace -> feature id
- * @param {string[]} errors
- */
-export function checkOwnership(root, owners, errors) {
-  for (const [ns, feature] of [...owners].sort()) {
-    if (!fs.existsSync(path.join(root, 'locales', 'en', `${ns}.json`))) {
-      errors.push(
-        `namespace "${ns}" declared by feature "${feature}" has no locales/en/${ns}.json`,
-      );
-    }
-  }
 }
 
 /**
