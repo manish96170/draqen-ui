@@ -2,6 +2,7 @@ import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { dqCss } from './tools/vite-plugin-dq-css.mjs';
+import { mockApi, mockPort } from './tools/mock-server/vite-plugin.mjs';
 
 // Vite never strips whitespace from ES library output (and its own transpile step runs before any
 // input-plugin renderChunk); an OUTPUT plugin runs last, so shipped chunks and the size budget are honest.
@@ -23,9 +24,16 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig(({ mode, command }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [dqCss(), react()],
+    plugins: [dqCss(), react(), mockApi()],
     resolve: { alias: { '@': src } },
-    server: { port: 5173, open: mode === 'dev' ? '/dev/host-demo.html' : false },
+    server: {
+      port: 5173,
+      open: mode === 'dev' ? '/dev/host-demo.html' : false,
+      // Dev and e2e only (the dev server never ships): the mock API of tools/mock-server.
+      proxy: Object.fromEntries(
+        ['/v1', '/__mock'].map((p) => [p, `http://127.0.0.1:${mockPort()}`]),
+      ),
+    },
     // Library mode does not replace NODE_ENV: without this the React development build is bundled.
     define:
       command !== 'build' || standalone
