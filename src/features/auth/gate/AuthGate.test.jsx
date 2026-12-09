@@ -1,6 +1,6 @@
 import { StrictMode, act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, StoreProvider, createHttp, createI18n, createStore } from '@/platform';
 import en from '../../../../locales/en/auth.json';
 import { AuthGate } from './AuthGate.jsx';
@@ -15,7 +15,7 @@ afterEach(() => {
   root = null;
 });
 
-async function mount(/** @type {Parameters<typeof createSessionService>[0]} */ opts) {
+async function mount(/** @type {Parameters<typeof createSessionService>[0]} */ opts = {}) {
   const i18n = createI18n({ locale: 'en', loaders: async () => en });
   await i18n.load(['auth']);
   const auth = createSessionService(opts);
@@ -39,14 +39,17 @@ async function mount(/** @type {Parameters<typeof createSessionService>[0]} */ o
   );
   return { host, auth };
 }
-const flush = () => act(async () => void (await Promise.resolve()));
+/** The screens are lazy chunks: wait for the heading. @param {HTMLElement} host @param {string} text */
+const heading = (host, text) =>
+  vi.waitFor(() => expect(host.querySelector('h1')?.textContent).toBe(text));
+const flush = () => act(async () => void (await new Promise((r) => setTimeout(r, 50))));
 
 describe('AuthGate', () => {
   it('shows loading, then sign-in, then the app, then signs out', async () => {
     const { host, auth } = await mount();
     expect(host.querySelector('[role=status]')).not.toBeNull();
-    await act(() => auth.start());
-    expect(host.querySelector('h1')?.textContent).toBe('Sign in to Draqen');
+    await act(async () => void (await auth.start()));
+    await heading(host, 'Sign in to Draqen');
     expect(document.activeElement).toBe(host.querySelector('h1'));
     expect(host.textContent).not.toContain('the app');
 
@@ -68,22 +71,21 @@ describe('AuthGate', () => {
 
     const out = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Sign out');
     await act(async () => out?.click());
-    await flush();
-    expect(host.querySelector('h1')?.textContent).toBe('Sign in to Draqen');
+    await heading(host, 'Sign in to Draqen');
   });
 
   it('shows no-access for a user without a workspace', async () => {
     const { host, auth } = await mount();
-    await act(() => auth.signIn('noaccess@example.test'));
-    expect(host.querySelector('h1')?.textContent).toBe('No access');
+    await act(async () => void (await auth.signIn('noaccess@example.test')));
+    await heading(host, 'No access');
     expect(host.textContent).not.toContain('the app');
   });
 
   it('host mode: no sign-in form and no sign-out, retry when blocked', async () => {
     let token = /** @type {string | null} */ (null);
     const { host, auth } = await mount({ getHostProvider: () => async () => token });
-    await act(() => auth.start());
-    expect(host.querySelector('h1')?.textContent).toBe('Sign in required');
+    await act(async () => void (await auth.start()));
+    await heading(host, 'Sign in required');
     expect(host.querySelector('input')).toBeNull();
     token = 'host-token';
     const retry = host.querySelector('button');

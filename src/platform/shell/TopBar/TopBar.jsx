@@ -1,0 +1,50 @@
+import { useRoute } from '@/platform/router/react.jsx';
+import { useT } from '@/platform/i18n/react.js';
+
+const MenuIcon = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" role="presentation" focusable="false">
+    <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" strokeWidth="1.5" fill="none" />
+  </svg>
+);
+
+/**
+ * Top bar (banner landmark): skip link, navigation toggle (narrow screens only), page title and the
+ * trailing slot for later controls such as search and notifications.
+ * @param {{ navId: string, navOpen: boolean, onToggleNav: () => void, onSkip: () => void,
+ *   toggleRef?: import('react').Ref<HTMLButtonElement>, children?: import('react').ReactNode }} props
+ */
+export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, children }) {
+  const t = useT();
+  const { title } = useRoute();
+  return (
+    <header data-dq-slot="header">
+      <a
+        className="dq-skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          onSkip();
+        }}
+      >
+        {t('shell.topbar.skip.label')}
+      </a>
+      <button
+        ref={toggleRef}
+        type="button"
+        className="dq-icon-btn dq-nav-toggle"
+        aria-controls={navId}
+        aria-expanded={navOpen}
+        aria-label={
+          navOpen ? t('shell.topbar.menu_close.label') : t('shell.topbar.menu_open.label')
+        }
+        onClick={onToggleNav}
+      >
+        <MenuIcon />
+      </button>
+      <p className="dq-topbar-title">{title || t('shell.topbar.title.default')}</p>
+      <div className="dq-topbar-end" data-dq-slot-content="topbar">
+        {children}
+      </div>
+    </header>
+  );
+}

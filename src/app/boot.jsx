@@ -1,26 +1,18 @@
 // Lazy boot chunk (F26 9.2.4): everything that needs React lives behind this module.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Providers } from '@/platform/shell/Providers.jsx';
-import { Shell } from '@/platform/shell/Shell.jsx';
 import { enableRacShadowDOM } from '@/platform/shell/rac-shadow.js';
 import { installStyles } from '@/platform/shell/styles.js';
 import { bindTheme, normalizeDensity } from '@/platform/theme/theme.js';
 import { applyTextScale, getTextScale } from '@/platform/theme/text-scale.js';
+import errorsCss from '@/platform/errors/errors.css?dq';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
 import tokensCss from '@/platform/theme/tokens.css?dq';
-import { AuthGate } from '@/features/auth/gate/AuthGate.jsx';
-import { createSessionService } from '@/features/auth/gate/session-service.js';
 import gateCss from '@/features/auth/gate/gate.css?dq';
-import {
-  createAppRouter,
-  createAppStore,
-  emit,
-  guardContextOf,
-  revalidateOnSession,
-  startI18n,
-} from './boot-services.js';
+import { Tree } from './boot-tree.jsx';
+import { createAppServices } from './boot-input.js';
+import { emit, startI18n } from './boot-services.js';
 
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
@@ -61,19 +53,23 @@ function createDisposers() {
   };
 }
 
-/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns the theme binding */
+/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d @returns the theme binding and the stylesheet installer */
 function installChrome({ rootEl, styleTarget, mount, props, nonce = '' }, d) {
   if (mount === 'shadow') enableRacShadowDOM();
   const style = (/** @type {string} */ id, /** @type {any} */ variants) =>
     installStyles({ target: styleTarget, id, variants, mount, nonce });
-  d.add(style('tokens', tokensCss));
-  d.add(style('shell', shellCss));
-  d.add(style('host', hostCss));
-  d.add(style('auth', gateCss));
+  const sheets = {
+    tokens: tokensCss,
+    shell: shellCss,
+    errors: errorsCss,
+    host: hostCss,
+    auth: gateCss,
+  };
+  for (const [id, css] of Object.entries(sheets)) d.add(style(id, css));
   const theme = bindTheme(rootEl, props.theme);
   d.add(theme.dispose);
   applyTextScale(rootEl, getTextScale());
-  return theme;
+  return { theme, style };
 }
 
 /** @param {BootContext} ctx @returns {BootHandle} */
@@ -92,25 +88,14 @@ export function boot(ctx) {
   }
 }
 
-/** Session, store and router; a changed session re-runs the route guards. @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
-function createServices({ rootEl, props, getTokenProvider }, d) {
-  const auth = createSessionService({ getHostProvider: getTokenProvider });
-  const store = createAppStore(rootEl, auth);
-  const router = createAppRouter(rootEl, props, guardContextOf(store));
-  d.add(router.dispose);
-  d.add(revalidateOnSession(store, router));
-  void auth.start();
-  return { auth, store, router };
-}
-
-/** Renders the providers once i18n exists; later calls re-render with new props. */
-/** @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
+/** Renders the providers once i18n and the gate strings exist; later calls re-render with new props. @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
 function createView(ctx, d) {
-  const { rootEl, appEl, layerEl, mount } = ctx;
-  const theme = installChrome(ctx, d);
+  const { rootEl, appEl } = ctx;
+  const { theme, style } = installChrome(ctx, d);
   const root = createRoot(appEl);
   d.add(() => root.unmount());
-  const { auth, store, router } = createServices(ctx, d);
+  const services = createAppServices(rootEl, ctx.props, d.add, ctx.getTokenProvider);
+  const { router, auth } = services;
   /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
   let i18n = null;
   let current = ctx.props;
@@ -122,11 +107,7 @@ function createView(ctx, d) {
     if (d.done || !i18n) return;
     root.render(
       <StrictMode>
-        <Providers layerRoot={layerEl} i18n={i18n} router={router} store={store}>
-          <AuthGate service={auth}>
-            <Shell mode={p.mode} mount={mount} debug={p.debug} />
-          </AuthGate>
-        </Providers>
+        <Tree p={p} ctx={ctx} services={services} i18n={i18n} installStyle={style} />
       </StrictMode>,
     );
   };
@@ -142,8 +123,7 @@ function createView(ctx, d) {
     render,
     fail,
     ready(/** @type {import('@/platform/i18n/runtime.js').I18n} */ runtime) {
-      // The gate's strings load before the first render so no screen flashes raw keys.
-      const show = () => ((i18n = runtime), render(current));
+      const show = () => void ((i18n = runtime), render(current));
       void runtime.load(['auth']).then(show, show);
     },
   };

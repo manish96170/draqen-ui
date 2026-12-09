@@ -41,3 +41,16 @@ export { StoreProvider, useDispatch, useEntity, useSelector } from './store/reac
 export { createHttp, createFetchTransport } from './api/http.js';
 export { DraqenError, isDraqenError } from './api/errors.js';
 export { createTokenProvider } from './host/host-token.js';
+export {
+  CORE_ACTIONS,
+  actionsFromShortcuts,
+  ariaKeyShortcuts,
+  chordLabels,
+  createKeymap,
+  detectPlatform,
+  findConflicts,
+  formatChord,
+  parseChord,
+} from './keymap/index.js';
+export { KeymapProvider, useKeyScope, useKeymap, useShortcut } from './keymap/react.jsx';
+export { createCommandRegistry, fuzzyScore } from './command/index.js';

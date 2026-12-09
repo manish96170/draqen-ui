@@ -74,7 +74,9 @@ describe('boot() wiring', () => {
     expect(ctx.rootEl.getAttribute('lang')).toMatch(/^en/);
     expect(ctx.rootEl.getAttribute('dir')).toBe('ltr');
     const tree = root.render.mock.calls[0][0];
-    expect(tree.props.children.props.router).toBeTruthy();
+    expect(tree.props.children.props.services.router).toBeTruthy();
+    expect(tree.props.children.props.services.keymap).toBeTruthy();
+    expect(tree.props.children.props.services.commands).toBeTruthy();
     expect(tree.props.children.props.i18n).toBeTruthy();
     handle.unmount();
   });

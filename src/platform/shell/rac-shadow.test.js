@@ -37,6 +37,7 @@ describe('rac-shadow wrapper', () => {
     enableRacShadowDOM();
     const { Providers } = await import('./Providers.jsx');
     const { createStore } = await import('@/platform/store/create-store.js');
+    const { createKeymap } = await import('@/platform/keymap/keymap.js');
     const { Dialog, DialogTrigger, Button, Modal } = await import('react-aria-components');
     const host = document.body.appendChild(document.createElement('div'));
     const shadow = host.attachShadow({ mode: 'open' });
@@ -46,7 +47,7 @@ describe('rac-shadow wrapper', () => {
     const h = /** @type {any} */ (createElement);
     const tree = h(
       Providers,
-      { layerRoot: layer, store: createStore() },
+      { layerRoot: layer, store: createStore(), keymap: createKeymap(), rootEl: app },
       h(
         DialogTrigger,
         { defaultOpen: true },

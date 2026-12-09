@@ -13,6 +13,7 @@ export default defineFeature({
       guard: { atom: 'workspace.admin' },
       chunk: () => import('./ExamplePage.jsx'),
     },
+    { id: 'example.crash', path: '/_example/crash/now', chunk: () => import('./CrashPage.jsx') },
     { id: 'example.item', path: '/_example/:itemId', chunk: () => import('./ExamplePage.jsx') },
   ],
   navItems: [
