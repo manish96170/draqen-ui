@@ -22,11 +22,23 @@ const crossFeature = (self) => ({
           ...features
             .filter((f) => f !== self)
             .flatMap((f) => [
-              { group: [`@/features/${f}`, `@/features/${f}/**`], message: `Cross-feature import: use platform APIs or events, not features/${f}.` },
-              { group: [`**/features/${f}/**`], message: 'Cross-feature relative import is forbidden.' },
+              {
+                group: [`@/features/${f}`, `@/features/${f}/**`],
+                message: `Cross-feature import: use platform APIs or events, not features/${f}.`,
+              },
+              {
+                group: [`**/features/${f}/**`],
+                message: 'Cross-feature relative import is forbidden.',
+              },
             ]),
-          { group: ['@/platform/*/**'], message: 'Import from the @/platform barrel only (F26 2.2).' },
-          { group: ['@/ui-kit/*/**'], message: 'Import from the @/ui-kit barrel only (design-system 7.1).' },
+          {
+            group: ['@/platform/*/**'],
+            message: 'Import from the @/platform barrel only (F26 2.2).',
+          },
+          {
+            group: ['@/ui-kit/*/**'],
+            message: 'Import from the @/ui-kit barrel only (design-system 7.1).',
+          },
         ],
       },
     ],
@@ -34,11 +46,24 @@ const crossFeature = (self) => ({
 });
 
 export default [
-  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'playwright-report/**', 'src/features/index.js'] },
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'node_modules/**',
+      'playwright-report/**',
+      'src/features/index.js',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx,mjs}'],
-    languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.browser, ...globals.node }, parserOptions: { ecmaFeatures: { jsx: true } } },
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.node },
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
     plugins: { react, 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
     settings: { react: { version: '19' } },
     rules: {
@@ -53,12 +78,25 @@ export default [
       complexity: ['error', 12],
       'no-restricted-syntax': [
         'error',
-        { selector: "MemberExpression[object.name='document'][property.name='body']", message: 'No document.body portals: render inside the Shadow DOM (design-system 4).' },
+        {
+          selector: "MemberExpression[object.name='document'][property.name='body']",
+          message: 'No document.body portals: render inside the Shadow DOM (design-system 4).',
+        },
       ],
     },
   },
   { files: ['src/**/use*.js'], rules: { 'max-lines': lines(100) } },
   { files: ['src/ui-kit/**'], rules: { 'max-lines': lines(200) } },
-  { files: ['**/*.test.{js,jsx}', '**/*.stories.jsx', 'e2e/**', 'scripts/**', 'tools/**', '*.config.js'], rules: { 'max-lines-per-function': 'off', 'max-lines': lines(300) } },
+  {
+    files: [
+      '**/*.test.{js,jsx}',
+      '**/*.stories.jsx',
+      'e2e/**',
+      'scripts/**',
+      'tools/**',
+      '*.config.js',
+    ],
+    rules: { 'max-lines-per-function': 'off', 'max-lines': lines(300) },
+  },
   ...features.map(crossFeature),
 ];

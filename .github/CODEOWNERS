@@ -1,1 +1,21 @@
-* @manish96170
+# One owner for every path today. The split exists so lanes can take over their path
+# later by changing the handle on that line only.
+
+# Platform lane (future owner: platform lead): shell, store, sync engine, router, api client
+/src/platform/**            @manish96170
+
+# Design-system lane (future owner: design-system lead): tokens are shared by every feature
+/src/ui-kit/tokens/**       @manish96170
+
+# i18n lane (future owner: localisation lead): catalogues and namespace ownership
+/locales/**                 @manish96170
+
+# CI and repo tooling (future owner: platform lead)
+/.github/**                 @manish96170
+
+# Dependency and build surface: one lockfile, so changes here are serialised
+/package.json               @manish96170
+/package-lock.json          @manish96170
+
+# Feature lanes (future owner: one team per feature folder; add a line per feature)
+/src/features/*/**          @manish96170

@@ -27,7 +27,12 @@ export default defineConfig(({ mode }) => {
               output: {
                 chunkFileNames: 'chunks/[name]-[hash].js',
                 manualChunks(id) {
-                  if (/node_modules\/(react|react-dom|scheduler|@reduxjs|immer|reselect|redux|react-redux)\//.test(id)) return 'core';
+                  if (
+                    /node_modules\/(react|react-dom|scheduler|@reduxjs|immer|reselect|redux|react-redux)\//.test(
+                      id,
+                    )
+                  )
+                    return 'core';
                   if (id.includes('/src/platform/sync/engine/')) return 'engine';
                 },
               },
