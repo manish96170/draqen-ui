@@ -1,0 +1,92 @@
+// @vitest-environment node
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import { createMockServer } from './server.mjs';
+
+/** @type {Awaited<ReturnType<typeof createMockServer>>} */
+let mock;
+let n = 0;
+beforeAll(async () => void (mock = await createMockServer({ port: 0 })));
+afterAll(() => mock.close());
+
+/** A fresh state per call site, so tests do not share knobs. */
+const scoped = () => {
+  const scope = `t${n++}`;
+  /** @param {string} path @param {{ method?: string, body?: unknown, token?: string }} [o] */
+  const call = async (path, { method = 'GET', body, token } = {}) => {
+    const res = await fetch(mock.url + path, {
+      method,
+      headers: {
+        'x-mock-scope': scope,
+        ...(body !== undefined && { 'content-type': 'application/json' }),
+        ...(token && { authorization: `Bearer ${token}` }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    return {
+      status: res.status,
+      type: res.headers.get('content-type'),
+      body: text && JSON.parse(text),
+    };
+  };
+  return call;
+};
+
+test('errors are application/problem+json with a stable code', async () => {
+  const call = scoped();
+  const r = await call('/v1/me');
+  expect(r.status).toBe(401);
+  expect(r.type).toBe('application/problem+json');
+  expect(r.body).toMatchObject({ status: 401, code: 'unauthenticated', title: 'Unauthorized' });
+  expect((await call('/v1/problems/503')).body).toMatchObject({ status: 503, code: 'mock_forced' });
+  expect((await call('/v1/nope')).status).toBe(404);
+});
+
+test('session issues a token; refresh replaces it; expire-token invalidates it', async () => {
+  const call = scoped();
+  const first = (await call('/v1/auth/session', { method: 'POST', body: {} })).body.access_token;
+  expect((await call('/v1/me', { token: first })).body.user.email).toBe('ada@example.test');
+  const second = (await call('/v1/auth/refresh', { method: 'POST' })).body.access_token;
+  expect(second).not.toBe(first);
+  expect((await call('/v1/me', { token: first })).status).toBe(401);
+  await call('/__mock/expire-token', { method: 'POST' });
+  expect((await call('/v1/me', { token: second })).status).toBe(401);
+  expect((await call('/__mock/state')).body.counters).toMatchObject({ sessions: 1, refreshes: 1 });
+});
+
+test('issues: list, get, create, validation and version conflicts', async () => {
+  const call = scoped();
+  const token = (await call('/v1/auth/session', { method: 'POST' })).body.access_token;
+  expect((await call('/v1/issues?limit=3', { token })).body.items).toHaveLength(3);
+  expect((await call('/v1/issues/DQ-1', { token })).body.version).toBe(1);
+  expect((await call('/v1/issues/DQ-999', { token })).status).toBe(404);
+  const bad = await call('/v1/issues', { method: 'POST', body: {}, token });
+  expect(bad.body).toMatchObject({ status: 400, fields: { title: 'required' } });
+  const made = await call('/v1/issues', { method: 'POST', body: { title: 'New' }, token });
+  expect(made.status).toBe(201);
+  const patch = (/** @type {number} */ v) =>
+    call(`/v1/issues/${made.body.id}`, {
+      method: 'PATCH',
+      body: { title: 'x', expected_version: v },
+      token,
+    });
+  expect((await patch(1)).body.version).toBe(2);
+  expect((await patch(1)).body).toMatchObject({ status: 409, code: 'version_conflict' });
+});
+
+test('fail-next fails the next N requests, then recovers; reset restores the seed', async () => {
+  const call = scoped();
+  await call('/__mock/fail-next', {
+    method: 'POST',
+    body: { status: 503, code: 'down', count: 2 },
+  });
+  expect((await call('/v1/ping')).body).toMatchObject({ status: 503, code: 'down' });
+  expect((await call('/v1/ping')).status).toBe(503);
+  expect((await call('/v1/ping')).status).toBe(200);
+  await call('/__mock/latency', { method: 'POST', body: { ms: 40 } });
+  const t0 = Date.now();
+  await call('/v1/ping');
+  expect(Date.now() - t0).toBeGreaterThanOrEqual(30);
+  await call('/__mock/reset', { method: 'POST' });
+  expect((await call('/__mock/state')).body.knobs.latencyMs).toBe(0);
+});

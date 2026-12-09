@@ -19,6 +19,7 @@
     "build": "vite build",
     "prebuild:standalone": "node scripts/gen-feature-registry.mjs",
     "build:standalone": "vite build --mode standalone",
+    "mock": "node tools/mock-server/server.mjs",
     "preview": "vite preview",
     "prelint": "node scripts/gen-feature-registry.mjs",
     "lint": "eslint . && prettier --check . && npm run typecheck && npm run check:registry && npm run check:tokens && npm run check:contrast && npm run check:token-usage && npm run check:notices",
