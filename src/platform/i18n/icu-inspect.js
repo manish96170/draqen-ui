@@ -51,5 +51,5 @@ export function requiredCategories(lang, ordinal) {
   const have = new Intl.PluralRules(lang, {
     type: ordinal ? 'ordinal' : 'cardinal',
   }).resolvedOptions().pluralCategories;
-  return ORDER.filter((c) => have.includes(c));
+  return ORDER.filter((c) => /** @type {string[]} */ (have).includes(c));
 }
