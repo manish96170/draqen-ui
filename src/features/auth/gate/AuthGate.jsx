@@ -1,10 +1,11 @@
-import { OutletSlotsProvider, selectSession, useSelector, useT } from '@/platform';
+import { OutletSlotsProvider, selectSession, useSelector } from '@/platform';
 import { lazy, Suspense } from 'react';
-import { Loading } from './Loading.jsx';
 
 // The screens load on first need: a signed-in host never pays for the sign-in form.
 const SignIn = lazy(() => import('./screens.jsx').then((m) => ({ default: m.SignIn })));
 const Blocked = lazy(() => import('./screens.jsx').then((m) => ({ default: m.Blocked })));
+const Loading = lazy(() => import('./screens.jsx').then((m) => ({ default: m.Loading })));
+const Bar = lazy(() => import('./screens.jsx').then((m) => ({ default: m.Bar })));
 const NoAccess = lazy(() => import('./screens.jsx').then((m) => ({ default: m.NoAccess })));
 
 const SLOTS = {
@@ -13,23 +14,6 @@ const SLOTS = {
   no_workspace: <NoAccess />,
 };
 
-/** @param {{ service: import('./session-service.js').SessionService, session: any }} props */
-function Bar({ service, session }) {
-  const t = useT();
-  return (
-    <div className="dq-auth-bar">
-      <span className="dq-auth-who">
-        {t('auth.gate.signed_in_as', { email: session.user?.email })}
-      </span>
-      {service.hostManaged() ? null : (
-        <button type="button" className="dq-btn" onClick={() => void service.signOut()}>
-          {t('auth.gate.sign_out')}
-        </button>
-      )}
-    </div>
-  );
-}
-
 /**
  * Renders the sign-in or no-access screen until a session exists, else the app. Forbidden routes fill the
  * router outlet with NoAccess. @param {{ service: import('./session-service.js').SessionService, children?: import('react').ReactNode }} props
@@ -37,7 +21,7 @@ function Bar({ service, session }) {
 export function AuthGate({ service, children }) {
   const session = useSelector(selectSession);
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={null}>
       <Gate service={service} session={session}>
         {children}
       </Gate>
@@ -53,7 +37,9 @@ function Gate({ service, session, children }) {
   if (session.status === 'no_access') return <NoAccess service={service} whole />;
   return (
     <div className="dq-auth-frame">
-      <Bar service={service} session={session} />
+      <Suspense fallback={null}>
+        <Bar service={service} session={session} />
+      </Suspense>
       <div className="dq-auth-body">
         <OutletSlotsProvider value={SLOTS}>{children}</OutletSlotsProvider>
       </div>

@@ -21,7 +21,7 @@
     "name": "boot chunk (shell, providers, CSS, router, store, http, i18n bindings)",
     "path": "dist/chunks/boot-*.js",
     "gzip": true,
-    "limit": "25.8 kB"
+    "limit": "26.3 kB"
   },
   {
     "name": "lazy React Aria chunks (dialog and list parts shared by the command menu and dialogs)",

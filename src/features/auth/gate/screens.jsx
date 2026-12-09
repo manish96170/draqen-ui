@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useT } from '@/platform';
+import { Link, useInstallStyles, useT } from '@/platform';
+import screensCss from './screens.css?dq';
 
 /** Moves focus to the heading when a screen appears, so screen readers announce the change. */
 function useHeadingFocus() {
@@ -10,6 +11,7 @@ function useHeadingFocus() {
 
 /** @param {{ title: string, children?: import('react').ReactNode }} props */
 function Card({ title, children }) {
+  useInstallStyles('auth-screens', screensCss);
   const ref = useHeadingFocus();
   return (
     <section className="dq-auth-card" aria-labelledby="dq-auth-title">
@@ -111,4 +113,32 @@ export function NoAccess({ service = null, whole = false }) {
     </Card>
   );
   return <div className="dq-auth-screen">{body}</div>;
+}
+
+/** @param {{ service: import('./session-service.js').SessionService, session: any }} props */
+export function Bar({ service, session }) {
+  const t = useT();
+  useInstallStyles('auth-screens', screensCss);
+  return (
+    <div className="dq-auth-bar">
+      <span className="dq-auth-who">
+        {t('auth.gate.signed_in_as', { email: session.user?.email })}
+      </span>
+      {service.hostManaged() ? null : (
+        <button type="button" className="dq-btn" onClick={() => void service.signOut()}>
+          {t('auth.gate.sign_out')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Loading() {
+  const t = useT();
+  useInstallStyles('auth-screens', screensCss);
+  return (
+    <p className="dq-auth-loading" role="status">
+      {t('auth.gate.loading')}
+    </p>
+  );
 }

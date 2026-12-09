@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures/host-session.js';
 
 test('a page that throws shows the route fallback, keeps the shell and reports draqen:error', async ({
   page,

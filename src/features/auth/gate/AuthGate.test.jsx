@@ -47,7 +47,7 @@ const flush = () => act(async () => void (await new Promise((r) => setTimeout(r,
 describe('AuthGate', () => {
   it('shows loading, then sign-in, then the app, then signs out', async () => {
     const { host, auth } = await mount();
-    expect(host.querySelector('[role=status]')).not.toBeNull();
+    await vi.waitFor(() => expect(host.querySelector('[role=status]')).not.toBeNull());
     await act(async () => void (await auth.start()));
     await heading(host, 'Sign in to Draqen');
     expect(document.activeElement).toBe(host.querySelector('h1'));
