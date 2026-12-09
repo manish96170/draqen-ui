@@ -1,12 +1,14 @@
 // Lazy boot chunk (F26 9.2.4): everything that needs React lives behind this module.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RootBoundary } from '@/platform/errors/RootBoundary.jsx';
 import { Providers } from '@/platform/shell/Providers.jsx';
 import { Shell } from '@/platform/shell/Shell.jsx';
 import { enableRacShadowDOM } from '@/platform/shell/rac-shadow.js';
 import { installStyles } from '@/platform/shell/styles.js';
 import { bindTheme, normalizeDensity } from '@/platform/theme/theme.js';
 import { applyTextScale, getTextScale } from '@/platform/theme/text-scale.js';
+import errorsCss from '@/platform/errors/errors.css?dq';
 import hostCss from '@/platform/shell/host.css?dq';
 import shellCss from '@/platform/shell/shell.css?dq';
 import tokensCss from '@/platform/theme/tokens.css?dq';
@@ -57,6 +59,7 @@ function installChrome({ rootEl, styleTarget, mount, props, nonce = '' }, d) {
     installStyles({ target: styleTarget, id, variants, mount, nonce });
   d.add(style('tokens', tokensCss));
   d.add(style('shell', shellCss));
+  d.add(style('errors', errorsCss));
   d.add(style('host', hostCss));
   const theme = bindTheme(rootEl, props.theme);
   d.add(theme.dispose);
@@ -102,7 +105,9 @@ function createView(ctx, d) {
     root.render(
       <StrictMode>
         <Providers layerRoot={layerEl} i18n={i18n} router={router} store={store}>
-          <Shell mode={p.mode} mount={mount} debug={p.debug} />
+          <RootBoundary onError={(detail) => emit(rootEl, 'draqen:error', detail)}>
+            <Shell mode={p.mode} mount={mount} debug={p.debug} />
+          </RootBoundary>
         </Providers>
       </StrictMode>,
     );
