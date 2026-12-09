@@ -1,5 +1,5 @@
 import { lazy, Suspense, useId } from 'react';
-import { Outlet } from '@/platform/router/react.jsx';
+import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useT } from '@/platform/i18n/react.js';
 import { Sidebar } from './Sidebar/Sidebar.jsx';
 import { TopBar } from './TopBar/TopBar.jsx';
@@ -59,7 +59,7 @@ export function Shell({ mode, mount, debug, slots = {}, nav }) {
       </TopBar>
       <Sidebar nav={nav ?? own} id={navId} open={drawer.open} settings={slots.settings} />
       <main data-dq-slot="main" id="main" ref={drawer.mainRef} tabIndex={-1}>
-        <Outlet />
+        <RouteOutlet />
         {debug ? (
           <Suspense fallback={null}>
             <ProbeDialog />
