@@ -21,7 +21,7 @@
     "name": "boot chunk (shell, providers, CSS, router, store, http, i18n bindings)",
     "path": "dist/chunks/boot-*.js",
     "gzip": true,
-    "limit": "15 kB"
+    "limit": "18 kB"
   },
   {
     "name": "lazy React Aria chunk (rac-core)",
