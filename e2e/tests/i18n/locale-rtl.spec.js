@@ -57,7 +57,9 @@ for (const mount of ['shadow', 'light']) {
       expect(s).toMatchObject({ dir: 'rtl', lang: 'ar', direction: 'rtl', probeDirection: 'rtl' });
       expect(s.marginRight).toBe('20px');
       expect(s.marginLeft).toBe('0px');
-      expect(s.text).toBe('مرحبا Ada | 3 ملفات | English only');
+      // Engines differ on the default digits for ar (Latin or Arabic-Indic), so ask the engine.
+      const three = await page.evaluate(() => new Intl.NumberFormat('ar').format(3));
+      expect(s.text).toBe(`مرحبا Ada | ${three} ملفات | English only`);
       expect(await page.evaluate(() => /** @type {any} */ (window).__sentinel)).toBe('same page');
     });
 

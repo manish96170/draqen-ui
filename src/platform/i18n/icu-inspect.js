@@ -41,11 +41,15 @@ export function inspect(nodes) {
   return f;
 }
 
+const ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
 /**
  * Plural categories a language needs, from CLDR through the engine (D: section 14).
  * @param {string} lang @param {boolean} ordinal @returns {string[]} @throws {RangeError} on an invalid tag
  */
 export function requiredCategories(lang, ordinal) {
-  return new Intl.PluralRules(lang, { type: ordinal ? 'ordinal' : 'cardinal' }).resolvedOptions()
-    .pluralCategories;
+  const have = new Intl.PluralRules(lang, {
+    type: ordinal ? 'ordinal' : 'cardinal',
+  }).resolvedOptions().pluralCategories;
+  return ORDER.filter((c) => have.includes(c));
 }
