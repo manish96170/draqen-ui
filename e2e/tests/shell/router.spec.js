@@ -60,3 +60,34 @@ test('standalone: a deep link keeps its fragment through start and navigate', as
   );
   expect(new URL(page.url()).hash).toBe('#x');
 });
+
+test('a page chunk that cannot load shows the route fallback with Reload, and Reload recovers', async ({
+  page,
+}) => {
+  await page.goto('/no/such/page');
+  await expect(page.locator('draqen-app [data-dq-outlet]')).toBeAttached();
+  const events = page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        document.addEventListener('draqen:error', (e) => resolve(/** @type {any} */ (e).detail), {
+          once: true,
+        }),
+      ),
+  );
+  let blocked = true;
+  await page.route(/ExamplePage/, (route) => (blocked ? route.abort() : route.continue()));
+  await page.evaluate(() =>
+    /** @type {any} */ (document.querySelector('draqen-app')).navigate('/_example/9'),
+  );
+  const fallback = page.locator('draqen-app [data-dq-error="route"]');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveAttribute('data-dq-error-kind', 'chunk');
+  expect(await events).toMatchObject({ code: 'chunk_load_failed', routeId: 'example.item' });
+  expect(new URL(page.url()).pathname).toBe('/_example/9');
+  await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+  blocked = false;
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.locator('draqen-app [data-dq-outlet][data-dq-status="ok"]')).toContainText(
+    'Example feature page',
+  );
+});

@@ -40,11 +40,44 @@ export function createMemoryHistory(initial = '/', max = MAX_HISTORY) {
   };
 }
 
+/**
+ * A host-supplied `base-path` as `/app`: leading slash, no trailing slash. Empty and `/` give "". `//x` (it would
+ * read as another origin), empty or dot segments, `?`, `#` and backslashes are rejected.
+ * @param {unknown} raw @returns {string | null} null when rejected
+ */
+export function parseBasePath(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  const path = text.replace(/\/+$/, '');
+  if (!path) return '';
+  const full = path.startsWith('/') ? path : `/${path}`;
+  const bad = text.startsWith('//') || /[?#\\]|\/(\.\.?)?(\/|$)/.test(full);
+  return bad ? null : full;
+}
+
+/** @param {unknown} raw @returns {string} the normalised base, "" when absent or rejected */
+export const normalizeBasePath = (raw) => parseBasePath(raw) ?? '';
+
 /** @param {string} pathname @param {string} base @returns {string | null} path below base, or null when outside it */
 export function stripBase(pathname, base) {
   if (!base) return pathname || '/';
   if (pathname === base) return '/';
   return pathname.startsWith(base + '/') ? pathname.slice(base.length) : null;
+}
+
+/** One report per outside pathname: the router reads the address bar more than once. @param {((pathname: string, base: string) => void) | undefined} report */
+function outsideReporter(report) {
+  let last = '';
+  return (
+    /** @type {string} */ pathname,
+    /** @type {string} */ base,
+    /** @type {boolean} */ outside,
+  ) => {
+    if (!outside) last = '';
+    else if (last !== pathname) {
+      last = pathname;
+      report?.(pathname, base);
+    }
+  };
 }
 
 /**
@@ -54,24 +87,23 @@ export function stripBase(pathname, base) {
  * @param {{ onOutsideBase?: (pathname: string, base: string) => void }} [opts] @returns {History}
  */
 export function createBrowserHistory(basePath = '', win = globalThis, opts = {}) {
-  let base = basePath.replace(/\/+$/, '');
+  let base = normalizeBasePath(basePath);
+  const outside = outsideReporter(opts.onOutsideBase);
   /** @type {Set<(to: string) => void>} */
   const listeners = new Set();
   const get = () => {
     const { pathname, search, hash } = win.location;
     const inside = stripBase(pathname, base);
-    if (inside === null) opts.onOutsideBase?.(pathname, base);
+    outside(pathname, base, inside === null);
     return (inside ?? '/') + search + hash;
   };
-  const onPop = () => {
-    for (const fn of [...listeners]) fn(get());
-  };
+  const onPop = () => [...listeners].forEach((fn) => fn(get()));
   let attached = false;
   return {
     kind: 'browser',
     get,
     setBase(next) {
-      base = next.replace(/\/+$/, '');
+      base = normalizeBasePath(next);
     },
     push: (to) => win.history.pushState(null, '', base + to),
     replace: (to) => win.history.replaceState(null, '', base + to),

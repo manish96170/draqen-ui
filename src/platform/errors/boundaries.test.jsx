@@ -190,3 +190,45 @@ describe('RouteBoundary via RouteOutlet', () => {
     expect(host.querySelector('[data-testid="good"]')).not.toBeNull();
   });
 });
+
+describe('RouteOutlet when a page chunk cannot load', () => {
+  it('renders the route fallback with Reload (no retry) and the shell stays; navigating away clears it', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    const routes = [
+      {
+        id: 'cold',
+        path: '/cold',
+        chunk: async () => {
+          throw new Error('Failed to fetch dynamically imported module');
+        },
+      },
+      {
+        id: 'good',
+        path: '/good',
+        chunk: async () => ({ default: () => <p data-testid="good">good</p> }),
+      },
+    ];
+    const router = await mount(
+      () => (
+        <div>
+          <header data-testid="shell">shell</header>
+          <RouteOutlet />
+        </div>
+      ),
+      () => {},
+      routes,
+    );
+    await act(async () => void (await router.navigate('/cold')));
+    const fallback = host.querySelector('[data-dq-error="route"]');
+    expect(fallback?.getAttribute('data-dq-error-kind')).toBe('chunk');
+    expect(host.querySelector('[data-testid="shell"]')).not.toBeNull();
+    expect([...host.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Reload']);
+    await click('Reload');
+    expect(reload).toHaveBeenCalled();
+    await act(async () => void (await router.navigate('/good')));
+    expect(host.querySelector('[data-dq-error]')).toBeNull();
+    expect(host.querySelector('[data-testid="good"]')).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+});

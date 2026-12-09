@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createBrowserHistory, createMemoryHistory, stripBase } from './history.js';
+import {
+  createBrowserHistory,
+  createMemoryHistory,
+  normalizeBasePath,
+  parseBasePath,
+  stripBase,
+} from './history.js';
 
 describe('memory history', () => {
   it('pushes, replaces, goes back and forward, and notifies on back and forward only', () => {
@@ -89,6 +95,43 @@ describe('browser history', () => {
     expect(win.history.pushState).toHaveBeenCalledWith(null, '', '/other/x#h');
   });
 
+  it('reports an outside pathname once, again when it changes or after coming back inside', () => {
+    const win = /** @type {any} */ ({
+      location: { pathname: '/other', search: '', hash: '' },
+      history: { pushState: vi.fn(), replaceState: vi.fn(), back: vi.fn(), forward: vi.fn() },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    const onOutsideBase = vi.fn();
+    const h = createBrowserHistory('/app', win, { onOutsideBase });
+    h.get();
+    h.get();
+    h.get();
+    expect(onOutsideBase).toHaveBeenCalledTimes(1);
+    win.location.pathname = '/elsewhere';
+    h.get();
+    expect(onOutsideBase).toHaveBeenCalledTimes(2);
+    win.location.pathname = '/app/x';
+    h.get();
+    win.location.pathname = '/elsewhere';
+    h.get();
+    expect(onOutsideBase).toHaveBeenCalledTimes(3);
+  });
+
+  it('normalises the base given to the history', () => {
+    const win = /** @type {any} */ ({
+      location: { pathname: '/app/x', search: '', hash: '' },
+      history: { pushState: vi.fn(), replaceState: vi.fn() },
+    });
+    const h = createBrowserHistory('app/', win);
+    expect(h.get()).toBe('/x');
+    h.push('/y');
+    expect(win.history.pushState).toHaveBeenCalledWith(null, '', '/app/y');
+    const bad = createBrowserHistory('//evil.example', win);
+    bad.push('/y');
+    expect(win.history.pushState).toHaveBeenLastCalledWith(null, '', '/y');
+  });
+
   it('stripBase', () => {
     expect(stripBase('/app', '/app')).toBe('/');
     expect(stripBase('/app/x', '/app')).toBe('/x');
@@ -96,4 +139,33 @@ describe('browser history', () => {
     expect(stripBase('/x', '')).toBe('/x');
     expect(stripBase('', '')).toBe('/');
   });
+});
+
+describe('base-path normalisation', () => {
+  it.each([
+    [undefined, ''],
+    [null, ''],
+    [42, ''],
+    ['', ''],
+    ['/', ''],
+    ['///', ''],
+    ['  /app  ', '/app'],
+    ['/app', '/app'],
+    ['/app/', '/app'],
+    ['/app//', '/app'],
+    ['app', '/app'],
+    ['app/', '/app'],
+    ['/a/b/', '/a/b'],
+  ])('%j gives %j', (raw, expected) => {
+    expect(parseBasePath(raw)).toBe(expected);
+    expect(normalizeBasePath(raw)).toBe(expected);
+  });
+
+  it.each(['//x', '//x/y', '/a//b', '/a/./b', '/a/../b', '/..', '/a?x=1', '/a#h', '/a\\b'])(
+    'rejects %j',
+    (raw) => {
+      expect(parseBasePath(raw)).toBeNull();
+      expect(normalizeBasePath(raw)).toBe('');
+    },
+  );
 });

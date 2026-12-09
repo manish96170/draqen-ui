@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { queryCommands } from '@/platform/command/query.js';
 import { defineFeature } from '@/platform/features/defineFeature.js';
 
 vi.mock('./boot-services.js', () => ({
@@ -28,6 +29,7 @@ describe('createAppInput', () => {
     const { input, onConflict } = make([feature('alpha', 'g a'), feature('beta', 'g b')]);
     expect(input.keymap.actions().map((a) => a.id)).toEqual([
       'app.command_menu',
+      'app.shortcut_help',
       'alpha.go',
       'beta.go',
     ]);
@@ -65,26 +67,30 @@ describe('createAppInput', () => {
   it('keeps working when two features clash among themselves', () => {
     const { input, onConflict } = make([feature('alpha', 'g a'), feature('beta', 'g a')]);
     expect(onConflict).toHaveBeenCalledWith(expect.stringContaining('alpha.go'));
-    expect(input.keymap.actions()).toHaveLength(3);
+    expect(input.keymap.actions()).toHaveLength(4);
   });
 
   it('drops a shortcut whose id is already taken', () => {
     const { input, onConflict } = make([feature('alpha', 'g a')]);
     input.setFeatures([feature('alpha', 'g a'), feature('alpha', 'g z')]);
     expect(onConflict).toHaveBeenCalledWith(expect.stringContaining('duplicate shortcut id'));
-    expect(input.keymap.actions()).toHaveLength(2);
+    expect(input.keymap.actions()).toHaveLength(3);
   });
 
   it('setFeatures swaps commands and shortcuts, dispose removes them', () => {
     const { input } = make([feature('alpha', 'g a')]);
     input.setFeatures([feature('beta', 'g b')]);
-    expect(input.keymap.actions().map((a) => a.id)).toEqual(['app.command_menu', 'beta.go']);
+    expect(input.keymap.actions().map((a) => a.id)).toEqual([
+      'app.command_menu',
+      'app.shortcut_help',
+      'beta.go',
+    ]);
     const ctx = /** @type {any} */ ({
       t: (/** @type {string} */ k) => k,
       can: () => true,
       entitled: () => true,
     });
-    expect(input.commands.query('', ctx).items.map((i) => i.id)).toEqual(['beta.go']);
+    expect(queryCommands(input.commands, '', ctx).items.map((i) => i.id)).toEqual(['beta.go']);
     input.dispose();
     expect(input.keymap.actions()).toEqual([]);
   });

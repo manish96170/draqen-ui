@@ -80,6 +80,8 @@ export function createAppInput({ features, navigate, can, onConflict }) {
     commands,
     /** @returns {string[]} i18n namespaces of the registered features: command and nav labels live there */
     namespaces: () => namespaces,
+    /** @param {string} id @returns {{ labelKey: string, atom?: string } | undefined} the command that shares a shortcut's id: its label and permission */
+    describe: (id) => view.commands.find((c) => c.id === id),
     setFeatures,
     dispose() {
       for (const off of undo.splice(0)) off();
@@ -125,5 +127,6 @@ export function createAppServices(rootEl, props, add, getTokenProvider) {
     keymap: input.keymap,
     commands: input.commands,
     namespaces: input.namespaces,
+    describe: input.describe,
   };
 }

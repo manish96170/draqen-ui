@@ -1,5 +1,6 @@
 import { lazy, Suspense, useId } from 'react';
 import { ChordHint } from '@/platform/keymap/ChordHint.jsx';
+import { ShortcutHelpHost } from '@/platform/chrome/ShortcutHelpHost.jsx';
 import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
 import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useT } from '@/platform/i18n/react.js';
@@ -32,14 +33,26 @@ function ShellFooter({ children }) {
   );
 }
 
+/** Chord hint, command menu and shortcut help: the keyboard layer of the shell. @param {{ commands: import('@/platform/command/registry.js').CommandRegistry, namespaces?: () => string[], describe?: (id: string) => import('@/platform/chrome/shortcut-help-model.js').ActionInfo | undefined }} props */
+function Overlays({ commands, namespaces, describe }) {
+  return (
+    <>
+      <ChordHint />
+      <CommandMenuHost registry={commands} namespaces={namespaces} />
+      <ShortcutHelpHost commands={commands} describe={describe} namespaces={namespaces} />
+    </>
+  );
+}
+
 /**
  * App frame: top bar, sidebar fed by the registry nav items, main outlet and footer slot.
  * `debug` renders a probe dialog used by the e2e suite (overlay and focus-trap check).
  * @param {{ mode: string, mount: string, debug: boolean, slots?: ShellSlots,
  *   nav?: import('./nav.js').ShellNav, commands?: import('@/platform/command/registry.js').CommandRegistry,
- *   namespaces?: () => string[] }} props
+ *   namespaces?: () => string[],
+ *   describe?: (id: string) => import('@/platform/chrome/shortcut-help-model.js').ActionInfo | undefined }} props
  */
-export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespaces }) {
+export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespaces, describe }) {
   const own = useShellNav();
   const navId = `${useId()}-nav`;
   const drawer = useNavDrawer();
@@ -71,10 +84,7 @@ export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespace
       </main>
       <ShellFooter>{slots.footer}</ShellFooter>
       {commands ? (
-        <>
-          <ChordHint />
-          <CommandMenuHost registry={commands} namespaces={namespaces} />
-        </>
+        <Overlays commands={commands} namespaces={namespaces} describe={describe} />
       ) : null}
     </div>
   );

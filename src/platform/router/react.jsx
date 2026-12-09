@@ -119,10 +119,10 @@ export function Link({ to, replace, prefetch = true, ...rest }) {
 }
 
 /**
- * Renders the committed page. Other statuses render the matching slot (`notFound`, `noAccess`, `signedOut`).
- * The previous page stays until the next chunk is loaded, so there is no blank flash; `data-dq-pending` is set
+ * Renders the committed page. Other statuses render the matching slot (`notfound`, `forbidden`, `unauthenticated`, `no_workspace`, `chunk_failed`).
+ * The previous page stays until the next chunk is loaded (or has failed), so there is no blank flash; `data-dq-pending` is set
  * after 300 ms of loading for a progress indicator.
- * @param {{ slots?: Partial<Record<'notfound' | 'forbidden' | 'unauthenticated' | 'no_workspace', import('react').ReactNode>>, children?: import('react').ReactNode }} props
+ * @param {{ slots?: Partial<Record<'notfound' | 'forbidden' | 'unauthenticated' | 'no_workspace' | 'chunk_failed', import('react').ReactNode>>, children?: import('react').ReactNode }} props
  */
 export function Outlet({ slots: own = {}, children }) {
   const { Page, status, pending, routeId, params } = useRoute();
