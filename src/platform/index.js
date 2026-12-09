@@ -20,6 +20,7 @@ export {
 export {
   Link,
   Outlet,
+  OutletSlotsProvider,
   RouterProvider,
   useNavigate,
   useParams,

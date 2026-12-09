@@ -192,7 +192,11 @@ describe('injectReducer', () => {
 describe('the _example feature', () => {
   it('forms a valid registry and mounts its reducer', () => {
     const reg = createRegistry([example]);
-    expect(reg.routes.map((q) => q.path)).toEqual(['/_example', '/_example/:itemId']);
+    expect(reg.routes.map((q) => q.path)).toEqual([
+      '/_example',
+      '/_example/admin',
+      '/_example/:itemId',
+    ]);
     expect(reg.navItems[0]).toMatchObject({ id: 'example.nav', featureId: '_example' });
     const s = { injectReducer: vi.fn() };
     reg.mountReducers(s, '_example');

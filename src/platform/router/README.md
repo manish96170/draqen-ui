@@ -23,9 +23,9 @@ Own table-driven router, about 4 KB gzip for the core (no react-router, D-F26-3)
 - `Link` prefetches after a 150 ms hover intent, on focus and on touchstart. Prefetch runs the route chunk and `prefetch.data`, skips routes the guard rejects, and never throws. A loaded route's `prefetch.chunks` are fetched when idle.
 - Guard hints (`can`, `entitled`, `allowedRoutes`, session, membership) come from `guardContext()`; without it everything is allowed until the engine and `me` exist.
 
-## Guards are not wired yet
+## Guards and the auth gate
 
-`guardContext()` is not provided by the app until the auth gate lands, so every guard check passes and no route answers `unauthenticated`, `no_workspace` or `forbidden` in the running app. The guard logic and its order are implemented and unit-tested; do not rely on route guards for access control until the auth gate wires the session into `guardContext()`.
+`guardContext()` is provided by the app from the `session` slice (`guardContextOf` in `src/app/boot-services.js`); while the session boots everything passes and the gate shows no page. When the session changes the app calls `router.revalidate()`, which runs the guards again for the current location. `Outlet` takes default `slots` from `OutletSlotsProvider`; the auth gate fills `forbidden`, `unauthenticated` and `no_workspace` with the NoAccess screen.
 
 ## Not done yet
 

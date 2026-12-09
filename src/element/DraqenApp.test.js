@@ -12,6 +12,7 @@ if (!customElements.get(TAG_NAME)) customElements.define(TAG_NAME, DraqenApp);
 const make = (attrs = {}) => {
   const el = /** @type {DraqenApp} */ (document.createElement(TAG_NAME));
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  el.tokenProvider = async () => 'test-host-token'; // a signed-in host: the auth gate lets the shell through
   return el;
 };
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -207,6 +208,7 @@ describe('theme, density and CSP nonce', () => {
     await booted(el);
     const styles = [...el.querySelectorAll('style[data-dq-styles]')];
     expect(styles.map((x) => x.getAttribute('data-dq-styles')).sort()).toEqual([
+      'auth',
       'host',
       'shell',
       'tokens',
