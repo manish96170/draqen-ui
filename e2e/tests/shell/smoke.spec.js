@@ -1,5 +1,10 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-test.skip('shell loads (placeholder until F26 lands)', async ({ page }) => {
+test('standalone page registers <draqen-app> with a shadow root', async ({ page }) => {
   await page.goto('/');
+  await page.waitForFunction(() => customElements.get('draqen-app') !== undefined);
+  const hasShadow = await page.evaluate(
+    () => document.querySelector('draqen-app')?.shadowRoot?.mode,
+  );
+  expect(hasShadow).toBe('open');
 });

@@ -8,23 +8,11 @@
     "strict": true,
     "noEmit": true,
     "allowJs": true,
+    "maxNodeModuleJsDepth": 0,
     "skipLibCheck": true,
     "baseUrl": ".",
-    "paths": {
-      "@/*": [
-        "src/*"
-      ]
-    }
+    "paths": { "@/*": ["src/*"] }
   },
-  "include": [
-    "src",
-    "scripts",
-    "tools",
-    "e2e",
-    "*.js"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+  "include": ["src", "scripts", "tools", "e2e"],
+  "exclude": ["node_modules", "dist"]
 }
