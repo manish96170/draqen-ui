@@ -17,6 +17,15 @@ const stripWhitespace = () => ({
   },
 });
 
+// The sync engine (F26 9.15 `engine` chunk) has no importer yet: until F26-U11 imports it, emit it as an extra
+// entry, so the lazy chunk is built, hashed and measured by `size-limit` like the rest.
+const emitEngine = () => ({
+  name: 'dq-emit-engine',
+  buildStart() {
+    this.emitFile({ type: 'chunk', id: 'src/platform/sync/engine/index.js', name: 'engine' });
+  },
+});
+
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // Modes: default = library build (dist/draqen-ui.js, ES modules, chunk plan in F26 9.15);
@@ -24,7 +33,7 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig(({ mode, command }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [dqCss(), react(), mockApi()],
+    plugins: [dqCss(), react(), mockApi(), ...(standalone ? [] : [emitEngine()])],
     resolve: { alias: { '@': src } },
     server: {
       port: 5173,
@@ -53,6 +62,8 @@ export default defineConfig(({ mode, command }) => {
             rollupOptions: {
               output: {
                 plugins: [stripWhitespace()],
+                entryFileNames: (chunk) =>
+                  chunk.name === 'engine' ? 'chunks/engine-[hash].js' : 'draqen-ui.js',
                 // Lazy chunks that carry React Aria code (the shared dialog/list parts and the widgets on top
                 // of them) get an `rac-` prefix, so the size budget can name them without guessing.
                 chunkFileNames: (chunk) =>
