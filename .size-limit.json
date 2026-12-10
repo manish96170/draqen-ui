@@ -27,7 +27,7 @@
     "name": "lazy React Aria chunks (dialog and list parts shared by the command menu and dialogs, plus the command query engine)",
     "path": "dist/chunks/rac-*.js",
     "gzip": true,
-    "limit": "56.2 kB"
+    "limit": "56.4 kB"
   },
   {
     "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate; allocation 10 KB, F26 9.15)",

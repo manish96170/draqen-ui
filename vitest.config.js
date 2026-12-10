@@ -9,7 +9,12 @@ export default defineConfig({
   test: {
     globalSetup: ['./scripts/vitest-global-setup.js'],
     environment: 'jsdom',
-    include: ['src/**/*.test.{js,jsx}', 'scripts/**/*.test.js', 'tools/**/*.test.js'],
+    include: [
+      'src/**/*.test.{js,jsx}',
+      'scripts/**/*.test.js',
+      'tools/**/*.test.js',
+      'eslint-rules/**/*.test.js',
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/**'],
