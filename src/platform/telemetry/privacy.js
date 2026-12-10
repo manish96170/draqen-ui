@@ -27,12 +27,28 @@ export const ATTR_KEYS = new Set([
   'app_version',
 ]);
 
+/** Attributes with a closed set of values; anything else is dropped. */
+const ENUMS = /** @type {Record<string, string[]>} */ ({
+  boundary: ['app', 'route', 'panel'],
+  mode: ['embedded', 'fullscreen', 'standalone'],
+  interaction: ['pointer', 'keyboard'],
+  reason: ['blocked', 'timeout', 'overload', 'closed'],
+});
+
 /** @param {unknown} v @param {RegExp} [re] @returns {string | undefined} */
 const token = (v, re = TOKEN) => (typeof v === 'string' && re.test(v) ? v : undefined);
 
 /** @param {unknown} v @returns {number | undefined} */
 const num = (v) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 1000) / 1000 : undefined;
+
+/** @param {string} key @param {unknown} v */
+function attrValue(key, v) {
+  if (typeof v === 'boolean') return v;
+  if (typeof v !== 'string') return num(v);
+  const t = token(v, SHORT);
+  return ENUMS[key] ? (ENUMS[key].includes(/** @type {string} */ (t)) ? t : undefined) : t;
+}
 
 /** @param {unknown} attrs @returns {Record<string, string | number | boolean> | undefined} */
 function cleanAttrs(attrs) {
@@ -41,7 +57,7 @@ function cleanAttrs(attrs) {
   const out = {};
   for (const [k, v] of Object.entries(attrs)) {
     if (!ATTR_KEYS.has(k) || Object.keys(out).length >= MAX_ATTRS) continue;
-    const clean = typeof v === 'boolean' ? v : typeof v === 'string' ? token(v, SHORT) : num(v);
+    const clean = attrValue(k, v);
     if (clean !== undefined) out[k] = clean;
   }
   return Object.keys(out).length ? out : undefined;

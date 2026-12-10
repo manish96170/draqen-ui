@@ -181,3 +181,30 @@ describe('http abort and token failures', () => {
     expect(transport).not.toHaveBeenCalled();
   });
 });
+
+describe('keepalive', () => {
+  it('reaches the transport only when asked, and the fetch transport passes it on', async () => {
+    /** @type {any[]} */
+    const reqs = [];
+    const transport = async (/** @type {any} */ r) => (
+      reqs.push(r),
+      { status: 202, headers: {}, body: null }
+    );
+    const http = createHttp({ transport });
+    await http.post('/v1/t', { a: 1 }, { keepalive: true });
+    await http.post('/v1/t', { a: 1 });
+    expect(reqs[0].keepalive).toBe(true);
+    expect('keepalive' in reqs[1]).toBe(false);
+    /** @type {any[]} */
+    const inits = [];
+    const fetchImpl = async (/** @type {any} */ _u, /** @type {any} */ init) => (
+      inits.push(init),
+      new Response(null, { status: 202 })
+    );
+    const t = createFetchTransport(/** @type {any} */ (fetchImpl));
+    await t({ url: '/x', method: 'POST', headers: {}, keepalive: true });
+    await t({ url: '/x', method: 'POST', headers: {} });
+    expect(inits[0].keepalive).toBe(true);
+    expect('keepalive' in inits[1]).toBe(false);
+  });
+});

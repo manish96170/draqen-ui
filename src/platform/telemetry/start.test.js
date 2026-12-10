@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { errorEvent, parseSample } from './start.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PRINT_QUEUE, createClient, errorEvent, parseSample } from './start.js';
 import { sanitizeEvent } from './privacy.js';
 
 describe('parseSample', () => {
@@ -45,5 +45,58 @@ describe('errorEvent', () => {
       code: 'outside_base_path',
     });
     expect(sanitizeEvent(errorEvent(undefined, null), 1)).toMatchObject({ name: 'ui_error' });
+  });
+});
+
+describe('createClient', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const services = (/** @type {string} */ status) =>
+    /** @type {any} */ ({
+      store: { getState: () => ({ session: { status } }) },
+      auth: { getToken: async () => 'tok' },
+    });
+
+  it('debug only: prints batches with console.debug, sends nothing and keeps a short queue', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => {});
+    const t = createClient(
+      /** @type {any} */ ({ mode: 'embedded', debug: true, telemetry: null }),
+      services('booting'),
+      () => {},
+    );
+    for (let i = 0; i < 80; i++) t.event({ name: 'e', value: i });
+    expect(t.stats.queued).toBe(PRINT_QUEUE);
+    await t.flush();
+    expect(debug).toHaveBeenCalledTimes(1);
+    expect(debug.mock.calls[0][0]).toBe('[draqen telemetry]');
+    expect(debug.mock.calls[0][1]).toMatchObject({ events: expect.any(Array) });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    t.dispose();
+  });
+
+  it('opted in: waits for a ready session, then posts with keepalive', async () => {
+    const fetchSpy = vi.fn(async () => new Response(null, { status: 202 }));
+    vi.stubGlobal('fetch', fetchSpy);
+    let status = 'booting';
+    const s = /** @type {any} */ ({
+      store: { getState: () => ({ session: { status } }) },
+      auth: { getToken: async () => 'tok' },
+    });
+    const t = createClient(
+      /** @type {any} */ ({ mode: 'embedded', debug: false, telemetry: '100' }),
+      s,
+      () => {},
+    );
+    t.event({ name: 'e' });
+    await t.flush();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    status = 'ready';
+    await t.flush();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = /** @type {any} */ (fetchSpy.mock.calls[0]);
+    expect(url).toBe('/v1/telemetry/ui');
+    expect(init.keepalive).toBe(true);
+    t.dispose();
   });
 });

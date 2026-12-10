@@ -82,3 +82,29 @@ describe('hashTarget', () => {
     expect(hashTarget(null)).toBeUndefined();
   });
 });
+
+describe('closed value sets', () => {
+  it('keeps only known values for boundary, mode, interaction and reason', () => {
+    const ok = sanitizeEvent(
+      {
+        name: 'x',
+        attrs: { boundary: 'route', mode: 'embedded', interaction: 'pointer', reason: 'timeout' },
+      },
+      1,
+    );
+    expect(ok?.attrs).toEqual({
+      boundary: 'route',
+      mode: 'embedded',
+      interaction: 'pointer',
+      reason: 'timeout',
+    });
+    const bad = sanitizeEvent(
+      {
+        name: 'x',
+        attrs: { boundary: 'customer42', mode: 'x1', interaction: 'Fixlogin', reason: 'because' },
+      },
+      1,
+    );
+    expect(bad).not.toHaveProperty('attrs');
+  });
+});

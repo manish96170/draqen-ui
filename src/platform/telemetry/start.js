@@ -5,6 +5,9 @@
 import { createHttp } from '@/platform/api/http.js';
 import { DEFAULT_SAMPLE_PERCENT, ENDPOINT, createTelemetry } from './telemetry.js';
 
+/** Debug-only mode keeps a short queue: it only exists to be printed. */
+export const PRINT_QUEUE = 50;
+
 /** `telemetry` attribute: absent = off, empty = the default rate, a number = that percent (0 turns it off). @param {string | null | undefined} v @returns {number | null} */
 export function parseSample(v) {
   if (v == null) return null;
@@ -32,7 +35,7 @@ export const errorEvent = (d, fallbackRoute) => ({
  * session (no `onAuthError`) and a failed batch is dropped, not retried. Without it (debug only) it prints.
  * @param {import('@/app/boot.jsx').AppProps} props @param {Services} s @param {() => void} collect
  */
-function createClient(props, { store, auth }, collect) {
+export function createClient(props, { store, auth }, collect) {
   const percent = parseSample(props.telemetry);
   const http = createHttp({ getToken: /** @type {any} */ (auth.getToken), retries: 0 });
   return createTelemetry({
@@ -40,11 +43,12 @@ function createClient(props, { store, auth }, collect) {
     appVersion: import.meta.env?.VITE_DRAQEN_VERSION ?? 'dev',
     mode: props.mode,
     samplePercent: percent ?? 100,
-    canSend: () => percent !== null && store.getState().session.status === 'ready',
+    canSend: () => percent === null || store.getState().session.status === 'ready',
+    maxQueue: percent === null ? PRINT_QUEUE : undefined,
     send:
       percent === null
         ? (batch) => void console.debug('[draqen telemetry]', batch)
-        : (batch) => http.post(ENDPOINT, batch),
+        : (batch) => http.post(ENDPOINT, batch, { keepalive: true }),
     page: globalThis.window,
     collect,
   });
