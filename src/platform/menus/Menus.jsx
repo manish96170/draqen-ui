@@ -3,6 +3,7 @@
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
 import { useSelector } from '@/platform/store/react.js';
 import { selectSession } from '@/platform/store/session.js';
+import { HelpMenu } from './HelpMenu.jsx';
 import { LogoutPrompt } from './LogoutPrompt.jsx';
 import { MenusHost } from './MenusHost.jsx';
 import { UserMenu } from './UserMenu.jsx';
@@ -11,11 +12,13 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx';
 import { isStaff } from './model.js';
 import menusCss from './menus.css?dq';
 
-/** @param {{ kind: 'top' | 'bottom', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+/** @param {{ kind: 'top' | 'bottom' | 'help', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
 export default function Menus({ kind, commands, settingsTo }) {
   const session = useSelector(selectSession);
   if (session?.status !== 'ready') return null;
   const staff = isStaff(session.memberType);
+  if (kind === 'help' && commands)
+    return <HelpMenu session={session} staff={staff} commands={commands} />;
   if (kind === 'bottom') return <UserMenu session={session} staff={staff} />;
   return <Top session={session} staff={staff} commands={commands} settingsTo={settingsTo} />;
 }

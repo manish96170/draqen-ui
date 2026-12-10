@@ -78,6 +78,7 @@ export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespace
         onToggleNav={drawer.toggle}
         onSkip={drawer.skip}
         toggleRef={drawer.toggleRef}
+        commands={commands}
       >
         {slots.topBar}
       </TopBar>

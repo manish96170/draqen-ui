@@ -2,7 +2,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 /** @typedef {'booting' | 'ready' | 'blocked_auth' | 'no_access' | 'signed_out'} SessionStatus */
-/** @typedef {{ status: SessionStatus, user: unknown, workspace: unknown, workspaces?: { id: string, name: string }[], memberType: string | null,
+/** @typedef {{ status: SessionStatus, user: unknown, workspace: unknown, workspaces?: { id: string, name: string }[], settings?: Record<string, unknown>, memberType: string | null,
  *   permissions: string[], entitlements: string[] }} SessionState */
 
 /** @type {SessionState} */

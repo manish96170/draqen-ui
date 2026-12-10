@@ -9,16 +9,21 @@ export function useChordLabel(id) {
   return chord ? chordLabels(chord, keymap.platform).join(' ') : null;
 }
 
-/** @param {{ id: string, label: string, shortcut?: string, danger?: boolean, onAction?: () => void }} props */
-export function Item({ id, label, shortcut, danger, onAction }) {
+/** `href` makes the entry an external link (new tab, `noopener noreferrer`); `newTab` is the words a screen reader adds to its name.
+ * @param {{ id: string, label: string, shortcut?: string, danger?: boolean, href?: string, newTab?: string, onAction?: () => void }} props */
+export function Item({ id, label, shortcut, danger, href, newTab, onAction }) {
   const keys = useChordLabel(shortcut ?? '');
   return (
     <MenuItem
       id={id}
       textValue={label}
+      aria-label={href && newTab ? `${label}, ${newTab}` : undefined}
       className="dq-menu-item"
       data-danger={danger ? '' : undefined}
       onAction={onAction}
+      href={href}
+      target={href ? '_blank' : undefined}
+      rel={href ? 'noopener noreferrer' : undefined}
     >
       <span className="dq-menu-label">{label}</span>
       {shortcut && keys ? <kbd className="dq-kbd">{keys}</kbd> : null}
