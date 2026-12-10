@@ -55,6 +55,7 @@ export default [
       'node_modules/**',
       'playwright-report/**',
       'src/features/index.generated.js',
+      'dist-shortcuts/**',
     ],
   },
   js.configs.recommended,

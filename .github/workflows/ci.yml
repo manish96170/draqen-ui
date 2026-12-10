@@ -20,6 +20,8 @@ jobs:
       - run: npm run check:i18n
       - name: feature registry is valid (ids, paths, chords, namespaces; the index itself is generated, not committed)
         run: npm run check:registry
+      - name: shortcuts merge has no duplicate ids or key conflicts (F26-U07)
+        run: npm run check:shortcuts
       - name: schema version is bumped when a store or index changed (F26 8.2.3, compared with the merge-base)
         if: github.event_name == 'pull_request'
         env:
