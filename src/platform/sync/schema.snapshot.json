@@ -1,0 +1,69 @@
+{
+  "databases": {
+    "main": {
+      "version": 1,
+      "stores": {
+        "drafts": {
+          "keyPath": "id",
+          "autoIncrement": false,
+          "indexes": { "kind": { "keyPath": "kind", "unique": false, "multiEntry": false } }
+        },
+        "e_Branding": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Favorite": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_FieldConfig": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_FieldDef": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Issue": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_IssueType": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Issue_seg": { "keyPath": null, "autoIncrement": false, "indexes": {} },
+        "e_Label": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Member": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Notification": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Status": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Team": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Terminology": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Workflow": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "issue_details": {
+          "keyPath": "id",
+          "autoIncrement": false,
+          "indexes": {
+            "accessed_at": { "keyPath": "accessed_at", "unique": false, "multiEntry": false }
+          }
+        },
+        "kv": { "keyPath": null, "autoIncrement": false, "indexes": {} },
+        "meta": { "keyPath": null, "autoIncrement": false, "indexes": {} },
+        "query_cache": {
+          "keyPath": "key",
+          "autoIncrement": false,
+          "indexes": { "at": { "keyPath": "at", "unique": false, "multiEntry": false } }
+        },
+        "tombstones": {
+          "keyPath": "seq",
+          "autoIncrement": true,
+          "indexes": { "at": { "keyPath": "at", "unique": false, "multiEntry": false } }
+        }
+      }
+    },
+    "queue": {
+      "version": 1,
+      "stores": {
+        "blobs": {
+          "keyPath": "id",
+          "autoIncrement": false,
+          "indexes": {
+            "mutation_id": { "keyPath": "mutation_id", "unique": false, "multiEntry": false }
+          }
+        },
+        "mutations": {
+          "keyPath": "seq",
+          "autoIncrement": true,
+          "indexes": {
+            "entity": { "keyPath": ["type", "entityId"], "unique": false, "multiEntry": false },
+            "group": { "keyPath": "group", "unique": false, "multiEntry": false },
+            "state": { "keyPath": "state", "unique": false, "multiEntry": false }
+          }
+        }
+      }
+    }
+  },
+  "shapes": {}
+}

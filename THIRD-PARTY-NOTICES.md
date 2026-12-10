@@ -1,6 +1,6 @@
 # Third-party notices: draqen-ui
 
-Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 27 runtime and 750 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
+Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 27 runtime and 751 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
 
 Each component stays under its own licence; the Draqen Commercial Licence (see LICENSE) does not apply to them. Full licence texts are in each package's own LICENSE file (`node_modules/<name>/`). Copyright lines come from those files for packages listed in scripts/notices-data.json; other entries point to the package LICENSE file.
 
@@ -363,6 +363,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | esutils | 2.0.3 | BSD-2-Clause |
 | expect-type | 1.4.0 | Apache-2.0 |
 | extend | 3.0.2 | MIT |
+| fake-indexeddb | 6.2.9 | Apache-2.0 |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-glob | 3.3.3 | MIT |
 | fast-json-stable-stringify | 2.1.0 | MIT |
