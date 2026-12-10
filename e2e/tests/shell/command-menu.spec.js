@@ -107,7 +107,7 @@ for (const mount of ['shadow', 'light']) {
           const dialogOpen = () => !!root()?.querySelector('[role="dialog"]');
           const frame = () => new Promise((r) => requestAnimationFrame(() => r(undefined)));
           // Dispatch from the deep active element so the event crosses the app root like a real key press.
-          const key = (init) =>
+          const key = (/** @type {KeyboardEventInit} */ init) =>
             (deepActive() ?? document.body).dispatchEvent(
               new KeyboardEvent('keydown', {
                 bubbles: true,
@@ -128,7 +128,9 @@ for (const mount of ['shadow', 'light']) {
             out.push(performance.now() - t0);
             key({ key: 'Escape', code: 'Escape' });
             for (let n = 0; dialogOpen() && n < 120; n++) await frame();
-            root()?.querySelector('[data-testid="probe-open"]')?.focus();
+            /** @type {HTMLElement | null | undefined} */ (
+              root()?.querySelector('[data-testid="probe-open"]')
+            )?.focus();
           }
           return out;
         },
