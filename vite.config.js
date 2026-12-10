@@ -34,6 +34,14 @@ const emitDnd = () => ({
   },
 });
 
+// platform/sanitize (F26-U42) is lazy by design (boot has no headroom): emit it as an entry until a render site imports it.
+const emitSanitize = () => ({
+  name: 'dq-emit-sanitize',
+  buildStart() {
+    this.emitFile({ type: 'chunk', id: 'src/platform/sanitize/index.js', name: 'sanitize' });
+  },
+});
+
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // Modes: default = library build (dist/draqen-ui.js, ES modules, chunk plan in F26 9.15);
@@ -41,7 +49,12 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig(({ mode, command }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [dqCss(), react(), mockApi(), ...(standalone ? [] : [emitEngine(), emitDnd()])],
+    plugins: [
+      dqCss(),
+      react(),
+      mockApi(),
+      ...(standalone ? [] : [emitEngine(), emitDnd(), emitSanitize()]),
+    ],
     resolve: { alias: { '@': src } },
     server: {
       port: 5173,
@@ -71,7 +84,7 @@ export default defineConfig(({ mode, command }) => {
               output: {
                 plugins: [stripWhitespace()],
                 entryFileNames: (chunk) =>
-                  chunk.name === 'engine' || chunk.name === 'reorder-kit'
+                  ['engine', 'reorder-kit', 'sanitize'].includes(chunk.name)
                     ? `chunks/${chunk.name}-[hash].js`
                     : 'draqen-ui.js',
                 // Lazy chunks that carry React Aria code (the shared dialog/list parts and the widgets on top
@@ -88,6 +101,14 @@ export default defineConfig(({ mode, command }) => {
                   )
                     return 'core';
                   if (id.includes('/src/platform/sync/engine/')) return 'engine';
+                  // The DOMPurify fallback is its own lazy chunk; the allow-list and enforcement stay in `sanitize`.
+                  if (
+                    id.includes('/node_modules/dompurify/') ||
+                    id.endsWith('/sanitize/dompurify-lazy.js')
+                  )
+                    return 'dompurify';
+                  if (id.includes('/src/platform/sanitize/') && !id.includes('__tests__'))
+                    return 'sanitize';
                 },
               },
             },
