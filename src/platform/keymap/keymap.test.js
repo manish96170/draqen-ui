@@ -138,9 +138,8 @@ describe('text entry and composition', () => {
   });
   it('recognises editable targets', () => {
     const el = (/** @type {string} */ html) => {
-      const d = document.createElement('div');
-      d.innerHTML = html;
-      return /** @type {Element} */ (d.firstElementChild);
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      return /** @type {Element} */ (doc.body.firstElementChild);
     };
     expect(isEditableTarget(el('<textarea></textarea>'))).toBe(true);
     expect(isEditableTarget(el('<input type="text">'))).toBe(true);

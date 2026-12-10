@@ -5,6 +5,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import imeSafeEnter from './eslint-rules/ime-safe-enter.js';
+import noRawHtml from './eslint-rules/no-raw-html.js';
 
 const lines = (max) => ['error', { max, skipBlankLines: true, skipComments: true }];
 const features = fs
@@ -69,7 +70,7 @@ export default [
       react,
       'react-hooks': reactHooks,
       'jsx-a11y': jsxA11y,
-      draqen: { rules: { 'ime-safe-enter': imeSafeEnter } },
+      draqen: { rules: { 'ime-safe-enter': imeSafeEnter, 'no-raw-html': noRawHtml } },
     },
     settings: { react: { version: '19' } },
     rules: {
@@ -79,6 +80,7 @@ export default [
       ...jsxA11y.flatConfigs.recommended.rules,
       'react/prop-types': 'off',
       'draqen/ime-safe-enter': 'error',
+      'draqen/no-raw-html': 'error',
       'max-lines': lines(150),
       'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true }],
       'max-params': ['error', 4],
@@ -94,6 +96,7 @@ export default [
   },
   { files: ['src/**/use*.js'], rules: { 'max-lines': lines(100) } },
   { files: ['src/ui-kit/ime/**', 'eslint-rules/**'], rules: { 'draqen/ime-safe-enter': 'off' } },
+  { files: ['src/platform/sanitize/**'], rules: { 'draqen/no-raw-html': 'off' } },
   { files: ['src/ui-kit/**'], rules: { 'max-lines': lines(200) } },
   {
     files: [
