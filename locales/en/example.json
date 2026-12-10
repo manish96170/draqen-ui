@@ -1,4 +1,8 @@
 {
   "example.command.open.label": "Open example",
+  "example.context.admin.label": "Example admin action",
+  "example.context.bulk.label": "Example bulk action",
+  "example.context.issue.label": "Example issue action",
+  "example.context.toggle.label": "Toggle example selection",
   "example.nav.home.label": "Example"
 }

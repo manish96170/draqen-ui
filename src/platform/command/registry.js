@@ -14,6 +14,7 @@
  * @typedef {{ id: string, priority?: number, prefix?: string,
  *   items: (query: string, ctx: CommandContext) => Command[] | Promise<Command[]> }} CommandSource
  * @typedef {Command & { score: number, sourceId: string }} Ranked
+ * @typedef {import('../command-context/context.js').CommandContextSpec} ContextSpec
  */
 
 /** @param {Map<string, CommandSource>} sources @param {CommandSource} source */
@@ -30,6 +31,12 @@ function checkSource(sources, source) {
 export function createCommandRegistry() {
   /** @type {Map<string, CommandSource>} */
   const sources = new Map();
+  /** @type {Map<number, ContextSpec>} */
+  const contexts = new Map();
+  /** @type {Set<() => void>} */
+  const listeners = new Set();
+  let seq = 0;
+  const changed = () => listeners.forEach((fn) => fn());
   return {
     /** @param {CommandSource} source @returns {() => void} */
     register(source) {
@@ -38,6 +45,18 @@ export function createCommandRegistry() {
       return () => void sources.delete(source.id);
     },
     sources: () => [...sources.values()],
+    /** Context API (F26-U57). The newest registration of the highest priority is the active context.
+     * @param {ContextSpec} spec @returns {() => void} */
+    registerContext(spec) {
+      if (!spec?.scope) throw new Error('invalid command context');
+      const key = ++seq;
+      contexts.set(key, { ...spec, seq: key });
+      changed();
+      return () => void (contexts.delete(key) && changed());
+    },
+    contexts: () => [...contexts.values()],
+    /** @param {() => void} fn @returns {() => void} */
+    onContextChange: (fn) => (listeners.add(fn), () => void listeners.delete(fn)),
   };
 }
 

@@ -84,6 +84,35 @@ for (const mount of ['shadow', 'light']) {
       await expect(page.getByRole('dialog', { name: 'Command menu' })).toBeHidden();
     });
 
+    test('the context API adds a pill and contextual commands first; selection replaces the issue scope; clearing removes the pill', async ({
+      page,
+    }) => {
+      await page.keyboard.press(`${mod}+k`);
+      await page.getByRole('combobox', { name: 'Search commands' }).fill('Example');
+      await page.getByRole('option', { name: 'Example', exact: true }).click();
+      await expect(page.getByText('Example feature page')).toBeVisible();
+
+      await page.getByTestId('probe-open').focus();
+      await page.keyboard.press(`${mod}+k`);
+      const dialog = page.getByRole('dialog', { name: 'Command menu' });
+      await expect(dialog.locator('.dq-command-pill')).toHaveText('1 item');
+      await expect(dialog).toHaveAccessibleDescription('1 item');
+      await expect(page.getByRole('option').first()).toHaveText('Example issue action');
+      await expect(page.getByRole('option', { name: 'Example admin action' })).toHaveCount(0);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('button', { name: 'Toggle example selection' }).click();
+      await page.keyboard.press(`${mod}+k`);
+      await expect(dialog.locator('.dq-command-pill')).toHaveText('3 items');
+      await expect(page.getByRole('option').first()).toHaveText('Example bulk action');
+      await expect(page.getByRole('option', { name: 'Example issue action' })).toHaveCount(0);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('button', { name: 'Toggle example selection' }).click();
+      await page.keyboard.press(`${mod}+k`);
+      await expect(dialog.locator('.dq-command-pill')).toHaveText('1 item');
+    });
+
     test('reopening the menu takes under 50 ms (the chunk is loaded and the dialog stays mounted)', async ({
       page,
     }) => {

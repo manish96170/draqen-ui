@@ -56,3 +56,4 @@ export {
 } from './keymap/index.js';
 export { KeymapProvider, useKeyScope, useKeymap, useShortcut } from './keymap/react.jsx';
 export { createCommandRegistry, fuzzyScore } from './command/index.js';
+export { useCommandContext } from './command-context/use-command-context.js';

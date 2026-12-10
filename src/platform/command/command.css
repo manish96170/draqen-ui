@@ -36,6 +36,21 @@
   outline: none;
 }
 
+.dq-command-pill {
+  display: block;
+  align-self: flex-start;
+  box-sizing: border-box;
+  margin: var(--dq-space-3) var(--dq-space-3) 0;
+  padding: var(--dq-space-1) var(--dq-space-3);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-xl);
+  background: var(--dq-bg-hover);
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .dq-command-search {
   display: block;
   flex: none;
