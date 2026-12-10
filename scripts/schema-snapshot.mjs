@@ -1,8 +1,10 @@
 // Schema snapshot of the browser databases (F26 8.2.3).
 //   node scripts/schema-snapshot.mjs                     write src/platform/sync/schema.snapshot.json (npm run schema:snapshot)
 //   node scripts/schema-snapshot.mjs --check             fail when the committed snapshot differs from the code (npm run check:schema)
-//   node scripts/schema-snapshot.mjs --check --base REF  also fail when stores, indexes or adapter shapes changed against REF
-//                                                        and the database version in schema-version.js was not raised
+//   node scripts/schema-snapshot.mjs --check --base REF [--head REF]
+//                                                        also fail when stores, indexes or adapter shapes changed against the
+//                                                        merge-base of REF and the head (default HEAD) and the database version
+//                                                        in schema-version.js was not raised
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -76,8 +78,13 @@ async function format(json) {
   });
 }
 
+/** The commit the branch forked from, so changes that landed on the base afterwards are not blamed on the branch. @param {string} base @param {string} head @returns {string} */
+export function mergeBase(base, head) {
+  return execFileSync('git', ['merge-base', base, head], { encoding: 'utf8' }).trim();
+}
+
 /** @param {string} ref @returns {any} */
-function readBase(ref) {
+export function readBase(ref) {
   try {
     return JSON.parse(
       execFileSync('git', ['show', `${ref}:${REL}`], {
@@ -102,11 +109,12 @@ async function main() {
     problems.push(
       `${REL} is stale: run \`npm run schema:snapshot\` and commit it (bump the version first when a store or index changed)`,
     );
-  const at = process.argv.indexOf('--base');
-  if (at > 0) {
-    const base = readBase(process.argv[at + 1]);
+  const arg = (/** @type {string} */ flag) => process.argv[process.argv.indexOf(flag) + 1];
+  if (process.argv.includes('--base')) {
+    const fork = mergeBase(arg('--base'), process.argv.includes('--head') ? arg('--head') : 'HEAD');
+    const base = readBase(fork);
     if (base) problems.push(...compareWithBase(base, JSON.parse(text)));
-    else console.log(`no snapshot at ${process.argv[at + 1]}: nothing to compare`);
+    else console.log(`no snapshot at ${fork}: nothing to compare`);
   }
   if (problems.length) {
     problems.forEach((p) => console.error(p));

@@ -3,8 +3,11 @@
 //   1. create what is missing (stores, indexes), so migrations can see the new layout;
 //   2. run `migrations[v]` for every version in (old, new], in order, over the upgrade transaction;
 //   3. drop stores and indexes the schema no longer has, and recreate stores whose key layout changed
+//      (never the stores of `schema.protect`: those throw an `upgrade` error, so unsynced data is not lost)
 //      incompatibly (a migration that wants to keep such rows recreates the store itself in step 2).
 // Dropped entity stores set `meta.bootstrap_state = 'stale:<Type>[,<Type>]'`, so only those types are re-fetched.
+import { IdbError } from './errors.js';
+
 const keyEq = (/** @type {any} */ a, /** @type {any} */ b) =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -51,8 +54,13 @@ function addMissing(db, tx, stores) {
 /** The entity type a store holds, for `stale:<Type>`. @param {string} store */
 const typeOf = (store) => /^e_(.+?)(?:_seg)?$/.exec(store)?.[1];
 
-/** Step 3. @param {IDBDatabase} db @param {IDBTransaction} tx @param {Record<string, import('./schema.js').StoreDef>} stores @returns {string[]} stale types */
-function settle(db, tx, stores) {
+/** @param {import('./schema.js').SchemaDef} schema @param {string} name */
+const isProtected = (schema, name) =>
+  schema.protect === 'all' || Boolean(schema.protect?.includes(name));
+
+/** Step 3. @param {IDBDatabase} db @param {IDBTransaction} tx @param {import('./schema.js').SchemaDef} schema @returns {string[]} stale types */
+function settle(db, tx, schema) {
+  const { stores } = schema;
   const stale = new Set();
   for (const name of [...db.objectStoreNames]) {
     const def = stores[name];
@@ -61,6 +69,11 @@ function settle(db, tx, stores) {
       for (const ix of [...store.indexNames]) if (!def.indexes?.[ix]) store.deleteIndex(ix);
       continue;
     }
+    if (isProtected(schema, name))
+      throw new IdbError(
+        'upgrade',
+        `${schema.name}: store "${name}" holds unsynced data and its layout changed (or it was removed) without a migration`,
+      );
     db.deleteObjectStore(name);
     if (def) createStore(db, tx, name, def);
     const type = typeOf(name);
@@ -78,7 +91,7 @@ export function upgradeDatabase(ctx, schema) {
   addMissing(db, tx, schema.stores);
   if (oldVersion === 0) schema.onCreate?.(ctx);
   else for (let v = oldVersion + 1; v <= newVersion; v++) schema.migrations?.[v]?.(ctx);
-  const stale = settle(db, tx, schema.stores);
+  const stale = settle(db, tx, schema);
   if (!db.objectStoreNames.contains('meta')) return;
   const meta = tx.objectStore('meta');
   meta.put({ version: newVersion }, 'schema');

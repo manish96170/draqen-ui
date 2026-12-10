@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IdbError } from './errors.js';
 import { openDatabase } from './idb.js';
+import { QUEUE_SCHEMA } from './schema.js';
 import { rewriteRows } from './upgrade.js';
 
 /** @type {IDBFactory} */
@@ -154,6 +155,124 @@ describe('upgrades (F26 8.2.2, N18 c)', () => {
     const db = await open(broken, { resetOnFailure: true });
     expect(db.reset).toBe(true);
     expect(await db.getAll('e_Team')).toEqual([]);
+  });
+});
+
+describe('protected stores (unsynced user data)', () => {
+  const protectedV1 = { ...v1, protect: ['notes'] };
+
+  it('never drops or recreates the queue database stores: the upgrade fails with a typed error and keeps the rows', async () => {
+    const q1 = await open(QUEUE_SCHEMA);
+    await q1.tx('mutations', 'readwrite', (o) =>
+      o.add('mutations', { type: 'Issue', entityId: 'i1', state: 'queued' }),
+    );
+    q1.close();
+    const changed = {
+      ...QUEUE_SCHEMA,
+      version: 2,
+      stores: { ...QUEUE_SCHEMA.stores, mutations: { keyPath: 'id' } },
+    };
+    await expect(open(changed)).rejects.toMatchObject({
+      code: 'upgrade',
+      message: expect.stringContaining('mutations'),
+    });
+    await expect(open(changed, { resetOnFailure: false })).rejects.toMatchObject({
+      code: 'upgrade',
+    });
+    const again = await open(QUEUE_SCHEMA);
+    expect((await again.getAll('mutations')).map((m) => m.entityId)).toEqual(['i1']);
+  });
+
+  it('refuses to drop a protected store that left the schema', async () => {
+    (await open(QUEUE_SCHEMA)).close();
+    const rest = { mutations: QUEUE_SCHEMA.stores.mutations };
+    await expect(open({ ...QUEUE_SCHEMA, version: 2, stores: rest })).rejects.toMatchObject({
+      code: 'upgrade',
+    });
+  });
+
+  it('lets a migration handle the change itself', async () => {
+    (await open(QUEUE_SCHEMA)).close();
+    const next = {
+      ...QUEUE_SCHEMA,
+      version: 2,
+      stores: { ...QUEUE_SCHEMA.stores, blobs: { keyPath: 'uuid' } },
+      migrations: {
+        2: (/** @type {any} */ { db }) => {
+          db.deleteObjectStore('blobs');
+          db.createObjectStore('blobs', { keyPath: 'uuid' });
+        },
+      },
+    };
+    const db = await open(next);
+    await db.put('blobs', { uuid: 'b1' });
+    expect(await db.getAll('blobs')).toEqual([{ uuid: 'b1' }]);
+  });
+
+  it('still adds stores and indexes to a protected database in place', async () => {
+    const q1 = await open(QUEUE_SCHEMA);
+    await q1.tx('mutations', 'readwrite', (o) =>
+      o.add('mutations', { type: 'T', entityId: 'e', state: 'queued' }),
+    );
+    q1.close();
+    const next = {
+      ...QUEUE_SCHEMA,
+      version: 2,
+      stores: { ...QUEUE_SCHEMA.stores, extra: { keyPath: 'id' } },
+    };
+    const db = await open(next);
+    expect(await db.getAll('mutations')).toHaveLength(1);
+    expect(await db.getAll('extra')).toEqual([]);
+  });
+
+  it('a reset keeps the rows of protect: [...] stores and drops the rest', async () => {
+    const newer = await open({ ...protectedV1, version: 3 });
+    await newer.put('notes', { id: 'draft1', kind: 'comment' });
+    await newer.put('e_Team', { id: 'gone' });
+    newer.close();
+    const db = await open(protectedV1, { resetOnFailure: true });
+    expect(db.reset).toBe(true);
+    expect(db.persistence).toBe('idb');
+    expect(await db.getAll('notes')).toEqual([{ id: 'draft1', kind: 'comment' }]);
+    expect(await db.getAll('notes', { index: 'kind', query: 'comment' })).toHaveLength(1);
+    expect(await db.getAll('e_Team')).toEqual([]);
+  });
+
+  it('keeps the protected rows after a failed migration reset too', async () => {
+    const db1 = await open(protectedV1);
+    await db1.put('notes', { id: 'd', kind: 'x' });
+    db1.close();
+    const broken = {
+      ...protectedV1,
+      version: 2,
+      migrations: {
+        2: () => {
+          throw new Error('bad');
+        },
+      },
+    };
+    const db = await open(broken, { resetOnFailure: true });
+    expect([db.reset, await db.getAll('notes')]).toEqual([true, [{ id: 'd', kind: 'x' }]]);
+  });
+
+  it('a blocked delete falls back to memory (event + degraded), seeded with the kept rows; the old database is untouched', async () => {
+    const holder = await new Promise((resolve) => {
+      const r = factory.open('t', 3);
+      r.onupgradeneeded = () => {
+        r.result
+          .createObjectStore('notes', { keyPath: 'id' })
+          .put({ id: 'draft1', kind: 'comment' });
+      };
+      r.onsuccess = () => resolve(r.result);
+    });
+    const onDegraded = vi.fn();
+    const db = await open(protectedV1, { resetOnFailure: true, blockedTimeoutMs: 30, onDegraded });
+    expect(onDegraded).toHaveBeenCalledWith({ reason: 'blocked' });
+    expect([db.persistence, db.degraded, db.durable]).toEqual(['memory', 'blocked', false]);
+    expect(await db.getAll('notes')).toEqual([{ id: 'draft1', kind: 'comment' }]);
+    const count = holder.transaction('notes').objectStore('notes').count();
+    expect(await new Promise((r) => (count.onsuccess = () => r(count.result)))).toBe(1);
+    holder.close();
   });
 });
 

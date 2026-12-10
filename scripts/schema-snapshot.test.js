@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildSnapshot, compareWithBase } from './schema-snapshot.mjs';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { buildSnapshot, compareWithBase, mergeBase, readBase } from './schema-snapshot.mjs';
 
 const committed = () =>
   JSON.parse(fs.readFileSync('src/platform/sync/schema.snapshot.json', 'utf8'));
@@ -67,5 +70,51 @@ describe('schema snapshot', () => {
     expect(compareWithBase(base, next)).toEqual([expect.stringContaining('version went down')]);
     delete (/** @type {any} */ (base).databases.queue);
     expect(compareWithBase(base, clone())).toEqual([]);
+  });
+});
+
+describe('merge-base comparison', () => {
+  it('compares with the fork point, not the tip of the base branch', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dq-schema-'));
+    const git = (/** @type {string[]} */ ...a) =>
+      execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim();
+    const rel = 'src/platform/sync/schema.snapshot.json';
+    const commit = (/** @type {number} */ version, /** @type {string} */ msg) => {
+      fs.mkdirSync(path.join(dir, path.dirname(rel)), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, rel),
+        JSON.stringify({ databases: { main: { version, stores: {} } } }),
+      );
+      git('add', '-A');
+      git('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', msg);
+    };
+    git('init', '-q', '-b', 'main');
+    commit(1, 'fork');
+    const fork = git('rev-parse', 'HEAD');
+    git('checkout', '-q', '-b', 'feature');
+    git(
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.com',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'feature',
+    );
+    git('checkout', '-q', 'main');
+    commit(2, 'base moved on');
+    const cwd = process.cwd();
+    process.chdir(dir);
+    try {
+      expect(mergeBase('main', 'feature')).toBe(fork);
+      expect(readBase(mergeBase('main', 'feature')).databases.main.version).toBe(1);
+      expect(readBase('main').databases.main.version).toBe(2);
+      expect(readBase('nope')).toBeNull();
+    } finally {
+      process.chdir(cwd);
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

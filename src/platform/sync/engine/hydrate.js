@@ -10,6 +10,7 @@ import { ENTITY_STORES, ISSUE_OVERLAY_STORE, ISSUE_SEGMENT_STORE } from './schem
  * @property {Map<string, number>} tombstones `<Type>:<id>` to the highest tombstone `sid` (RULE-14)
  * @property {string[]} stale entity types whose rows must be re-fetched (`meta.bootstrap_state = 'stale:...'`)
  * @property {'idb' | 'memory'} persistence
+ * @property {string | null} degraded why persistence is memory-only (`db.degraded`); an empty result is then not proof of an empty server state
  * @property {number} ms
  */
 
@@ -80,6 +81,7 @@ export async function hydrate(db) {
     tombstones,
     stale: staleTypes(meta.bootstrap_state),
     persistence: db.persistence,
+    degraded: db.degraded,
     ms: performance.now() - t0,
   };
 }

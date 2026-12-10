@@ -22,7 +22,7 @@ function toQuery(q) {
 }
 
 /** @param {IDBTransaction} t @returns {import('./types.js').TxOps} */
-function txOps(t) {
+export function txOps(t) {
   const st = (/** @type {string} */ s) => t.objectStore(s);
   const src = (/** @type {string} */ s, /** @type {import('./types.js').ReadOpts} */ o = {}) =>
     o.index === undefined ? st(s) : st(s).index(o.index);
@@ -113,6 +113,10 @@ function onUpgrade(req, schema, fail) {
   };
 }
 
+/** @param {string} name @param {unknown} cause */
+const asUpgradeError = (name, cause) =>
+  cause instanceof IdbError ? cause : new IdbError('upgrade', `upgrade of ${name} failed`, cause);
+
 /** @param {string} name @param {import('./schema.js').SchemaDef} schema @param {OpenHooks} hooks @returns {Promise<import('./types.js').Backend>} */
 export function openIdbBackend(name, schema, hooks) {
   return new Promise((resolve, reject) => {
@@ -139,11 +143,7 @@ export function openIdbBackend(name, schema, hooks) {
     };
     req.onerror = () => {
       clearTimeout(timer);
-      reject(
-        upgradeError
-          ? new IdbError('upgrade', `upgrade of ${name} failed`, upgradeError)
-          : classify(req.error),
-      );
+      reject(upgradeError ? asUpgradeError(name, upgradeError) : classify(req.error));
     };
     req.onsuccess = () => {
       clearTimeout(timer);

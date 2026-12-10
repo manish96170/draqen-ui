@@ -12,6 +12,8 @@ import { QUEUE_SCHEMA_VERSION, SCHEMA_VERSION } from '../schema-version.js';
  * @property {Record<string, StoreDef>} stores
  * @property {Record<number, (ctx: UpgradeContext) => void>} [migrations] keyed by the version they upgrade TO
  * @property {(ctx: UpgradeContext) => void} [onCreate] runs once, on a brand new database
+ * @property {'all' | string[]} [protect] stores that hold unsynced user data: an upgrade never drops or recreates them
+ *   (it throws unless a migration handled the change), and a reset of the database keeps the rows of the listed stores
  */
 
 /** Synced metadata (RULE-11 priority 0) plus notifications: one `e_<Type>` store each, keyed by `id`.
@@ -68,6 +70,8 @@ export const MAIN_SCHEMA = {
   stores: mainStores(),
   migrations: {},
   onCreate: onCreateMain,
+  // `drafts` holds local-only comment drafts (F26 8.2.1, F05 RULE-23): nothing on the server to re-fetch.
+  protect: ['drafts'],
 };
 
 /** @type {SchemaDef} */
@@ -87,4 +91,6 @@ export const QUEUE_SCHEMA = {
     blobs: { keyPath: 'id', indexes: { mutation_id: { keyPath: 'mutation_id' } } },
   },
   migrations: {},
+  // Queued mutations and attachments exist only here until they are sent.
+  protect: 'all',
 };
