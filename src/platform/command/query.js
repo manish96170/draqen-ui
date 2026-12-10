@@ -1,6 +1,7 @@
 // Command queries (F26 9.9): permission filtering, fuzzy ranking and prefix modes over a registry's sources.
 // Loaded with the command menu, not with the first-load bundle. Pure, no React.
 import { fuzzyScore } from './fuzzy.js';
+import { activeContext, contextSource } from '../command-context/context.js';
 
 /** @typedef {import('./registry.js').Command} Command */
 /** @typedef {import('./registry.js').CommandContext} CommandContext */
@@ -40,11 +41,15 @@ const rank = (list) =>
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 
+/** Source priority breaks ties between matches; it never turns a non-match into a match.
+ * @param {number} n @param {CommandSource} s */
+const boost = (n, s) => (n > 0 ? n + (s.priority ?? 0) / 1e6 : n);
+
 /** @param {CommandSource} s @param {Command[]} cmds @param {string} q @param {CommandContext} ctx @returns {Ranked[]} */
 const take = (s, cmds, q, ctx) =>
   cmds
     .filter((c) => allowed(c, ctx))
-    .map((c) => ({ ...c, sourceId: s.id, score: score(c, q) + (s.priority ?? 0) / 1e6 }));
+    .map((c) => ({ ...c, sourceId: s.id, score: boost(score(c, q), s) }));
 
 /**
  * Synchronous sources answer in `items`; slower ones arrive in `later`, which resolves with the full
@@ -72,4 +77,8 @@ function runQuery(sources, input, ctx) {
 }
 
 /** @param {import('./registry.js').CommandRegistry} registry @param {string} input @param {CommandContext} ctx */
-export const queryCommands = (registry, input, ctx) => runQuery(registry.sources(), input, ctx);
+export const queryCommands = (registry, input, ctx) => {
+  const context = activeContext(registry);
+  const sources = registry.sources();
+  return runQuery(context ? [...sources, contextSource(context)] : sources, input, ctx);
+};

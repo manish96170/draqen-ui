@@ -1,6 +1,7 @@
 import { lazy, Suspense, useId } from 'react';
 import { ChordHint } from '@/platform/keymap/ChordHint.jsx';
 import { ShortcutHelpHost } from '@/platform/chrome/ShortcutHelpHost.jsx';
+import { CommandRegistryContext } from '@/platform/command-context/use-command-context.js';
 import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
 import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useT } from '@/platform/i18n/react.js';
@@ -38,6 +39,15 @@ function ShellFooter({ children }) {
     >
       {children}
     </footer>
+  );
+}
+
+/** The routed page, with the command registry available to its features. @param {{ commands?: import('@/platform/command/registry.js').CommandRegistry }} props */
+function Outlet({ commands }) {
+  return (
+    <CommandRegistryContext.Provider value={commands ?? null}>
+      <RouteOutlet />
+    </CommandRegistryContext.Provider>
   );
 }
 
@@ -89,7 +99,7 @@ export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespace
         commands={commands}
       />
       <main data-dq-slot="main" id="main" ref={drawer.mainRef} tabIndex={-1}>
-        <RouteOutlet />
+        <Outlet commands={commands} />
         <Probe debug={debug} />
       </main>
       <ShellFooter>{slots.footer}</ShellFooter>

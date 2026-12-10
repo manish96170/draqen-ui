@@ -1,5 +1,6 @@
 {
   "shell.chord.hint.label": "{keys} then",
+  "shell.command.context.items": "{count, plural, one {# item} other {# items}}",
   "shell.command.empty.message": "No results",
   "shell.command.input.label": "Search commands",
   "shell.command.input.placeholder": "Type a command or search",

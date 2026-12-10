@@ -61,7 +61,7 @@ async function mount({ commands, permissions = [] }) {
       </PortalProvider>,
     );
   });
-  return { container, root, keymap };
+  return { container, root, keymap, registry };
 }
 
 const press = async (/** @type {Element} */ el, /** @type {KeyboardEventInit} */ init) =>
@@ -168,5 +168,35 @@ describe('command menu', () => {
     });
     await settle();
     expect(document.querySelectorAll('[role=option]')).toHaveLength(2);
+  });
+
+  it('shows the context pill and its commands first; clearing the context removes both', async () => {
+    const run = vi.fn();
+    const { container, registry } = await mount({
+      commands: [{ id: 'g', title: 'Global thing', perform: () => {} }],
+    });
+    const off = registry.registerContext({
+      scope: 'selection',
+      targets: ['A-1', 'A-2', 'A-3'],
+      commands: (targets) => [{ id: 'c', title: 'Close them', perform: () => run(targets) }],
+    });
+    const outside = /** @type {HTMLElement} */ (container.querySelector('[data-testid=outside]'));
+    await press(outside, { key: 'k', ctrlKey: true });
+    await settle();
+    const pill = document.querySelector('.dq-command-pill');
+    expect(pill?.textContent).toBe('3 items');
+    expect(document.querySelector('[role=dialog]')?.getAttribute('aria-describedby')).toBe(
+      pill?.id,
+    );
+    expect([...document.querySelectorAll('[role=option]')].map((o) => o.textContent)).toEqual([
+      'Close them',
+      'Global thing',
+    ]);
+    await act(async () => off());
+    expect(document.querySelector('.dq-command-pill')).toBeNull();
+    expect(document.querySelector('[role=dialog]')?.hasAttribute('aria-describedby')).toBe(false);
+    expect([...document.querySelectorAll('[role=option]')].map((o) => o.textContent)).toEqual([
+      'Global thing',
+    ]);
   });
 });
