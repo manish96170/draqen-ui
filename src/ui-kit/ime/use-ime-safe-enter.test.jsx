@@ -82,6 +82,45 @@ describe('useImeSafeEnter', () => {
   });
 });
 
+describe('useImeSafeEnter recovery and capture', () => {
+  it('blur clears a composition whose compositionend never arrived', () => {
+    const fn = vi.fn();
+    const el = mount(fn);
+    comp(el, 'compositionstart');
+    key(el, {});
+    expect(fn).not.toHaveBeenCalled();
+    act(() => {
+      el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    });
+    key(el, {});
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops an IME Enter from reaching wrapping React handlers, but not a real one', () => {
+    const outer = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() =>
+      root.render(
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+        <div onKeyDown={outer}>
+          <Field onEnter={() => {}} />
+        </div>,
+      ),
+    );
+    cleanup = () => {
+      act(() => root.unmount());
+      host.remove();
+    };
+    const el = /** @type {HTMLInputElement} */ (host.querySelector('input'));
+    key(el, { isComposing: true });
+    expect(outer).not.toHaveBeenCalled();
+    key(el, {});
+    expect(outer).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('isImeEnter', () => {
   it('treats reads of nativeEvent.isComposing as composing', () => {
     expect(isImeEnter({ nativeEvent: { isComposing: true }, timeStamp: 9e9 }, -Infinity)).toBe(

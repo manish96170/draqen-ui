@@ -14,9 +14,9 @@ function Search({ onSubmit }) {
 ```
 
 - Spread the result: it carries `onKeyDown`, `onCompositionStart` and `onCompositionEnd`. Merge with your own handlers if you need both.
-- The handler runs for a real Enter only. It is skipped while `isComposing`, for `keyCode` 229, between `compositionstart` and `compositionend`, and for the Enter that Safari delivers just after `compositionend` (within 50 ms, `isComposing` already false).
+- The handler runs for a real Enter only; the hook also clears a stuck composition on blur or unmount, and stops an IME Enter in the capture phase so wrapping components (React Aria Autocomplete) do not act on it. It is skipped while `isComposing`, for `keyCode` 229, between `compositionstart` and `compositionend`, and for the Enter that Safari delivers just after `compositionend` (within 50 ms, `isComposing` already false).
 - Shift+Enter is ignored unless `useImeSafeEnter(fn, { allowShift: true })`.
 - `isImeEnter(event, endedAt)` is the pure check, for code that cannot use a hook.
 - The kit is tree-shaken: importing it costs nothing for code that does not use it, and it stays out of the boot chunk.
 
-ESLint rule `draqen/ime-safe-enter` (`eslint-rules/ime-safe-enter.js`) reports `e.key === 'Enter'`, `keyCode === 13` and `case 'Enter'` outside `src/ui-kit/ime/`. Where Enter is not text entry (for example a button), disable the rule on that line with a reason.
+ESLint rule `draqen/ime-safe-enter` (`eslint-rules/ime-safe-enter.js`) reports `e.key`, `e.code` (also `NumpadEnter`), `keyCode` or `which` compared with Enter, and `case 'Enter'`, also via `e?.key` outside `src/ui-kit/ime/`. Where Enter is not text entry (for example a button), disable the rule on that line with a reason. It is syntactic: it only checks members read off event-like names (`e`, `ev`, `event`, `*Event`, `nativeEvent`), so `item.key` is ignored but a destructured `{ key }` or an alias is not followed.

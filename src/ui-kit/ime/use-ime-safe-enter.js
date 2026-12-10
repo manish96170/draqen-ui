@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 /** Safari fires compositionend before the keydown that confirmed the composition; that keydown lands within this window. */
 const SAFARI_TAIL_MS = 50;
@@ -20,6 +20,7 @@ export function isImeEnter(e, endedAt) {
  * Enter handling that ignores the Enter which confirms an IME candidate (Japanese, Chinese, Korean input).
  * Spread the result on a text input: `<input {...useImeSafeEnter(submit)} />`.
  * Unrelated keys are untouched; Shift+Enter is ignored unless `allowShift` is set.
+ * An IME Enter is also stopped in the capture phase, so wrapped components do not act on it.
  * @param {(e: import('react').KeyboardEvent<any>) => void} onEnter called for a real Enter only
  * @param {{ allowShift?: boolean }} [options]
  */
@@ -28,8 +29,16 @@ export function useImeSafeEnter(onEnter, options = {}) {
   const composing = useRef(false);
   const latest = useRef({ onEnter, options });
   latest.current = { onEnter, options };
-  return useMemo(
-    () => ({
+  const reset = () => {
+    endedAt.current = -Infinity;
+    composing.current = false;
+  };
+  // A missed compositionend (focus moved away mid-composition) must not block Enter for good.
+  useEffect(() => reset, []);
+  return useMemo(() => {
+    const imeEnter = (/** @type {import('react').KeyboardEvent<any>} */ e) =>
+      e.key === 'Enter' && (composing.current || isImeEnter(e, endedAt.current));
+    return {
       onCompositionStart() {
         endedAt.current = -Infinity;
         composing.current = true;
@@ -38,12 +47,16 @@ export function useImeSafeEnter(onEnter, options = {}) {
         endedAt.current = e.timeStamp;
         composing.current = false;
       },
+      onBlur: reset,
+      // Capture phase: stops an IME Enter before a wrapping component (React Aria Autocomplete) acts on it.
+      onKeyDownCapture(/** @type {import('react').KeyboardEvent<any>} */ e) {
+        if (imeEnter(e)) e.stopPropagation();
+      },
       onKeyDown(/** @type {import('react').KeyboardEvent<any>} */ e) {
-        if (e.key !== 'Enter' || composing.current || isImeEnter(e, endedAt.current)) return;
+        if (e.key !== 'Enter' || imeEnter(e)) return;
         if (e.shiftKey && !latest.current.options.allowShift) return;
         latest.current.onEnter(e);
       },
-    }),
-    [],
-  );
+    };
+  }, []);
 }
