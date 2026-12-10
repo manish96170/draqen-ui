@@ -145,10 +145,19 @@ jobs:
     permissions: { id-token: write, contents: read }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      # Skip cleanly (green) until AWS_REGION is configured; trust policy is an owner item.
+      - id: aws
+        env:
+          AWS_REGION_VAR: ${{ vars.AWS_REGION }}
+        run: |
+          if [ -n "$AWS_REGION_VAR" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "AWS_REGION not set, skipping publish-dev"; fi
+      - if: steps.aws.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
-      - uses: aws-actions/configure-aws-credentials@v4
+      - if: steps.aws.outputs.enabled == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_CI_DEPLOY_ROLE_ARN }} # placeholder: draqen-ci-deploy-dev
           aws-region: ${{ vars.AWS_REGION }}
-      - run: echo "TODO aws s3 sync dist s3://${{ vars.UI_ASSETS_BUCKET }} and CloudFront invalidation (F27)"
+      - if: steps.aws.outputs.enabled == 'true'
+        run: echo "TODO aws s3 sync dist s3://${{ vars.UI_ASSETS_BUCKET }} and CloudFront invalidation (F27)"
