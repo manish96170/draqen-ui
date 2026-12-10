@@ -98,6 +98,9 @@ test('i18n: the locale switches at runtime (dir, lang) without reloading @smoke'
 }) => {
   await page.goto('/e2e/fixtures/i18n-host.html');
   await page.waitForFunction(() => /** @type {any} */ (window).__ready === true);
+  // The app's own runtime still loads its `auth` namespace after binding the root, and that publish re-applies
+  // its locale (en). The shell rendering means that publish has happened, so the host's switch cannot be undone.
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   const read = () =>
     page.evaluate(() => {
       const root = document.querySelector('draqen-app')?.shadowRoot?.querySelector('.dq-root');
@@ -105,7 +108,7 @@ test('i18n: the locale switches at runtime (dir, lang) without reloading @smoke'
     });
   expect(await read()).toEqual({ lang: 'en', dir: 'ltr' });
   await page.evaluate(() => /** @type {any} */ (window).__i18n.setLocale('ar'));
-  expect(await read()).toEqual({ lang: 'ar', dir: 'rtl' });
+  await expect.poll(read).toEqual({ lang: 'ar', dir: 'rtl' });
   await page.evaluate(() => /** @type {any} */ (window).__i18n.setLocale('fr'));
-  expect(await read()).toEqual({ lang: 'fr', dir: 'ltr' });
+  await expect.poll(read).toEqual({ lang: 'fr', dir: 'ltr' });
 });
