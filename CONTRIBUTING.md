@@ -18,6 +18,7 @@ Binding docs live in the `docs` repo: `ci-cd.md`, `features/F26-ui-shell-sync-en
 - Reuse ui-kit components and platform hooks; do not add a second picker, toast or fetch layer. No moment/lodash/Axios.
 - Every string is an i18n key; no `document.body` portals; no host storage keys (Shadow DOM rules).
 - Bundle: first load <= 180 KB gz (`.size-limit.json`); dependencies > 5 KB gz need a PR note and a size entry.
+- Boot chunk limit is 32 KB gz. Everything new in the shell must be lazy-loaded. Re-review the limit when headroom drops under 3 KB.
 
 ## Decisions
 
