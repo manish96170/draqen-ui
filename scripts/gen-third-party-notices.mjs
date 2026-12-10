@@ -43,7 +43,7 @@ export function buildNotices(lock, data) {
     '',
     "Each component stays under its own licence; the Draqen Commercial Licence (see LICENSE) does not apply to them. Full licence texts are in each package's own LICENSE file (`node_modules/<name>/`). Copyright lines come from those files for packages listed in scripts/notices-data.json; other entries point to the package LICENSE file.",
     '',
-    'Attributions required (permissive licences): MIT and ISC (keep the copyright and permission notice), BSD-2/3-Clause (reproduce the notice and conditions in documentation for binary or bundled redistribution), Apache-2.0 (keep the licence and any NOTICE), Unlicense (none), 0BSD (none). Weak copyleft: none at runtime; axe-core (MPL-2.0) is dev only and not shipped.',
+    'Attributions required (permissive licences): MIT and ISC (keep the copyright and permission notice), BSD-2/3-Clause (reproduce the notice and conditions in documentation for binary or bundled redistribution), Apache-2.0 (keep the licence and any NOTICE), Unlicense (none), 0BSD (none). Weak copyleft: none at runtime (dompurify is offered under MPL-2.0 OR Apache-2.0 and is used under Apache-2.0); axe-core (MPL-2.0) is dev only and not shipped.',
     '',
     '## Runtime dependencies (shipped)',
     '',

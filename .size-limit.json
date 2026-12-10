@@ -59,6 +59,18 @@
     "limit": "2.1 kB"
   },
   {
+    "name": "sanitize module (lazy: allow-list, native Sanitizer API path, enforcement pass; F26-U42)",
+    "path": "dist/chunks/sanitize-*.js",
+    "gzip": true,
+    "limit": "2.4 kB"
+  },
+  {
+    "name": "DOMPurify fallback chunk (lazy, only where Element.setHTML is absent; F26-U42 target 8 KB, DOMPurify 3.5.1 alone is 12.4 KB gz minified)",
+    "path": "dist/chunks/dompurify-*.js",
+    "gzip": true,
+    "limit": "13 kB"
+  },
+  {
     "name": "i18n runtime + locale set (lazy, ICU parser, formatters, fallback chain)",
     "path": ["dist-i18n/i18n-runtime.js", "dist-i18n/chunks/locale-set-*.js"],
     "gzip": true,

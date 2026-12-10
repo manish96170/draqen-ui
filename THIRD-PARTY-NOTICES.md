@@ -1,10 +1,10 @@
 # Third-party notices: draqen-ui
 
-Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 27 runtime and 751 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
+Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 29 runtime and 751 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
 
 Each component stays under its own licence; the Draqen Commercial Licence (see LICENSE) does not apply to them. Full licence texts are in each package's own LICENSE file (`node_modules/<name>/`). Copyright lines come from those files for packages listed in scripts/notices-data.json; other entries point to the package LICENSE file.
 
-Attributions required (permissive licences): MIT and ISC (keep the copyright and permission notice), BSD-2/3-Clause (reproduce the notice and conditions in documentation for binary or bundled redistribution), Apache-2.0 (keep the licence and any NOTICE), Unlicense (none), 0BSD (none). Weak copyleft: none at runtime; axe-core (MPL-2.0) is dev only and not shipped.
+Attributions required (permissive licences): MIT and ISC (keep the copyright and permission notice), BSD-2/3-Clause (reproduce the notice and conditions in documentation for binary or bundled redistribution), Apache-2.0 (keep the licence and any NOTICE), Unlicense (none), 0BSD (none). Weak copyleft: none at runtime (dompurify is offered under MPL-2.0 OR Apache-2.0 and is used under Apache-2.0); axe-core (MPL-2.0) is dev only and not shipped.
 
 ## Runtime dependencies (shipped)
 
@@ -19,11 +19,13 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @standard-schema/utils | 0.3.0 | MIT | Copyright (c) 2024 Fabian Hiller |
 | @swc/helpers | 0.5.24 | Apache-2.0 | Copyright 2024 SWC contributors. |
 | @types/react | 19.3.3 | MIT | Copyright (c) Microsoft Corporation. |
+| @types/trusted-types | 2.0.7 | MIT | see LICENSE in the package |
 | @types/use-sync-external-store | 0.0.6 | MIT | Copyright (c) Microsoft Corporation. |
 | aria-hidden | 1.2.6 | MIT | Copyright (c) 2017 Anton Korzunov |
 | client-only | 0.0.1 | MIT | none stated (the package ships no LICENSE file) |
 | clsx | 2.1.1 | MIT | Copyright (c) Luke Edwards |
 | csstype | 3.2.4 | MIT | Copyright (c) 2017-2018 Fredrik Nicol |
+| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) | see LICENSE in the package |
 | immer | 11.2.14 | MIT | Copyright (c) 2017 Michel Weststrate |
 | react | 19.3.1 | MIT | Copyright (c) Meta Platforms, Inc. and affiliates. |
 | react-aria | 3.54.0 | Apache-2.0 | Copyright 2019 Adobe |
