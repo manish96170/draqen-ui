@@ -27,7 +27,7 @@
     "name": "lazy React Aria chunks (dialog and list parts shared by the command menu and dialogs, plus the command query engine)",
     "path": "dist/chunks/rac-*.js",
     "gzip": true,
-    "limit": "56.2 kB"
+    "limit": "56.4 kB"
   },
   {
     "name": "shortcut help dialog chunk (lazy, opened with ? or from the command menu)",

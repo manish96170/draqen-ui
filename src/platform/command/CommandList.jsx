@@ -10,6 +10,7 @@ import {
 } from 'react-aria-components';
 import { useT } from '@/platform/i18n/react.js';
 import { useKeymap } from '@/platform/keymap/react.jsx';
+import { useImeSafeEnter } from '@/ui-kit';
 
 /** Section ids the platform labels itself; anything else shows its own text. */
 const SECTION_LABELS = /** @type {Record<string, string>} */ ({
@@ -89,7 +90,7 @@ export function CommandList({ items, onRun }) {
  */
 function enterInShadowRoot(e) {
   const id = e.currentTarget.getAttribute('aria-activedescendant');
-  if (e.key !== 'Enter' || !id || document.getElementById(id)) return;
+  if (!id || document.getElementById(id)) return;
   const root = /** @type {Document | ShadowRoot} */ (e.currentTarget.getRootNode());
   const item = root.getElementById?.(id);
   if (item) {
@@ -101,6 +102,7 @@ function enterInShadowRoot(e) {
 /** The field the dialog exists for: it takes focus when the menu opens. */
 export function CommandSearch() {
   const t = useT();
+  const ime = useImeSafeEnter(enterInShadowRoot);
   return (
     <SearchField
       // eslint-disable-next-line jsx-a11y/no-autofocus
@@ -111,7 +113,7 @@ export function CommandSearch() {
       <Input
         className="dq-command-input"
         role="combobox"
-        onKeyDown={enterInShadowRoot}
+        {...ime}
         aria-expanded="true"
         placeholder={t('shell.command.input.placeholder')}
       />
