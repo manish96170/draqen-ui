@@ -1,0 +1,34 @@
+// The lazy chunk of the shell menus (F26-U54). `top` is the workspace menu plus everything that has no place of
+// its own (shortcuts, command entries, dialogs); `bottom` is the user menu.
+import { useInstallStyles } from '@/platform/shell/styles-context.js';
+import { useSelector } from '@/platform/store/react.js';
+import { selectSession } from '@/platform/store/session.js';
+import { LogoutPrompt } from './LogoutPrompt.jsx';
+import { MenusHost } from './MenusHost.jsx';
+import { UserMenu } from './UserMenu.jsx';
+import { WorkspaceMenu } from './WorkspaceMenu.jsx';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx';
+import { isStaff } from './model.js';
+import menusCss from './menus.css?dq';
+
+/** @param {{ kind: 'top' | 'bottom', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+export default function Menus({ kind, commands, settingsTo }) {
+  const session = useSelector(selectSession);
+  if (session?.status !== 'ready') return null;
+  const staff = isStaff(session.memberType);
+  if (kind === 'bottom') return <UserMenu session={session} staff={staff} />;
+  return <Top session={session} staff={staff} commands={commands} settingsTo={settingsTo} />;
+}
+
+/** Owns the stylesheet of both menus (installed once). @param {{ session: any, staff: boolean, commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+function Top({ session, staff, commands, settingsTo }) {
+  useInstallStyles('menus', menusCss);
+  return (
+    <>
+      <MenusHost session={session} staff={staff} commands={commands} settingsTo={settingsTo} />
+      {staff ? <WorkspaceMenu session={session} settingsTo={settingsTo} /> : null}
+      <WorkspaceSwitcher session={session} />
+      <LogoutPrompt />
+    </>
+  );
+}

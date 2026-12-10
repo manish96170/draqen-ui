@@ -19,6 +19,14 @@ const ProbeDialog = lazy(() => import('./ProbeDialog.jsx'));
  * settings page of the registry), `footer` the footer (the footer is hidden while the slot is empty).
  */
 
+/** @param {{ debug: boolean }} props */
+const Probe = ({ debug }) =>
+  debug ? (
+    <Suspense fallback={null}>
+      <ProbeDialog />
+    </Suspense>
+  ) : null;
+
 /** @param {{ children?: import('react').ReactNode }} props */
 function ShellFooter({ children }) {
   const t = useT();
@@ -73,14 +81,16 @@ export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespace
       >
         {slots.topBar}
       </TopBar>
-      <Sidebar nav={nav ?? own} id={navId} open={drawer.open} settings={slots.settings} />
+      <Sidebar
+        nav={nav ?? own}
+        id={navId}
+        open={drawer.open}
+        settings={slots.settings}
+        commands={commands}
+      />
       <main data-dq-slot="main" id="main" ref={drawer.mainRef} tabIndex={-1}>
         <RouteOutlet />
-        {debug ? (
-          <Suspense fallback={null}>
-            <ProbeDialog />
-          </Suspense>
-        ) : null}
+        <Probe debug={debug} />
       </main>
       <ShellFooter>{slots.footer}</ShellFooter>
       {commands ? (
