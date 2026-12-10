@@ -6,8 +6,13 @@
     "limit": "6 kB"
   },
   {
-    "name": "first load: entry + core + boot (hard budget 180 KB, F26 9.15)",
-    "path": ["dist/draqen-ui.js", "dist/chunks/core-*.js", "dist/chunks/boot-*.js"],
+    "name": "first load: entry + core + boot + i18n bindings (hard budget 180 KB, F26 9.15)",
+    "path": [
+      "dist/draqen-ui.js",
+      "dist/chunks/core-*.js",
+      "dist/chunks/boot-*.js",
+      "dist/chunks/react-*.js"
+    ],
     "gzip": true,
     "limit": "180 kB"
   },
@@ -40,6 +45,12 @@
     "path": "dist/chunks/*ShortcutHelp-*.js",
     "gzip": true,
     "limit": "2.4 kB"
+  },
+  {
+    "name": "reorder kit chunk (lazy: keyboard reorder hook, live region, move helpers; F26-U45)",
+    "path": "dist/chunks/reorder-kit-*.js",
+    "gzip": true,
+    "limit": "2.1 kB"
   },
   {
     "name": "i18n runtime + locale set (lazy, ICU parser, formatters, fallback chain)",
