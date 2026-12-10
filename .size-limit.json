@@ -35,10 +35,10 @@
     "limit": "68.5 kB"
   },
   {
-    "name": "shell menus chunk (lazy: workspace menu, user menu, switcher and log out dialogs, F26-U54)",
+    "name": "shell menus chunk (lazy: workspace menu, user menu, help menu, switcher and log out dialogs, F26-U54, F26-U53)",
     "path": "dist/chunks/Menus-*.js",
     "gzip": true,
-    "limit": "5.6 kB"
+    "limit": "6.6 kB"
   },
   {
     "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate; allocation 10 KB, F26 9.15)",

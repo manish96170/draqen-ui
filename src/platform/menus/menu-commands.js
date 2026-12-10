@@ -1,6 +1,10 @@
 // Command menu twins of the menu entries (F26-U54): Settings, Switch workspace, Log out. Log out has no key binding
 // (Alt+Shift+letter is forbidden), only this entry and the two menus.
-import { SETTINGS_ACTION, SWITCH_WORKSPACE_ACTION } from '@/platform/keymap/core-shortcuts.js';
+import {
+  SETTINGS_ACTION,
+  SHORTCUT_HELP_ACTION,
+  SWITCH_WORKSPACE_ACTION,
+} from '@/platform/keymap/core-shortcuts.js';
 
 /** @typedef {{ close: () => void }} Helpers */
 
@@ -54,3 +58,15 @@ export const menuCommands = ({ t, controller, live }) => [
     perform: (_c, h) => later(() => void controller.logout(), h),
   },
 ];
+
+/**
+ * Opens the keyboard shortcut dialog through the command the shortcut help host registered, so the Help menu does
+ * not own the dialog. A no-op when that source is not registered.
+ * @param {import('@/platform/command/registry.js').CommandRegistry} commands @param {(key: string) => string} t
+ */
+export async function openShortcutHelp(commands, t) {
+  const source = commands.sources().find((s) => s.id === 'shortcut-help');
+  const ctx = { t, can: () => true, entitled: () => true };
+  const item = (await source?.items('', ctx))?.find((c) => c.id === SHORTCUT_HELP_ACTION);
+  await item?.perform(ctx, { close: () => undefined });
+}

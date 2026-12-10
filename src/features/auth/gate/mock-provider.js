@@ -55,9 +55,9 @@ function create() {
       email = null;
       token = null;
     },
-    /** Who is signed in. An opaque host token adopts the default member; `mock:<email>` adopts that identity. @param {string} [hostToken] @returns {Promise<Profile | null>} */
+    /** Who is signed in. An opaque host token adopts the default member; in dev, test and e2e builds `mock:<email>` adopts that identity (a production build treats it as opaque). @param {string} [hostToken] @returns {Promise<Profile | null>} */
     async me(hostToken) {
-      if (hostToken?.startsWith('mock:') && isEmail(hostToken.slice(5)))
+      if (import.meta.env.DEV && hostToken?.startsWith('mock:') && isEmail(hostToken.slice(5)))
         return profileOf(hostToken.slice(5));
       if (hostToken) return profileOf(DEFAULT_EMAIL);
       return email ? profileOf(email) : null;

@@ -274,3 +274,42 @@
     outline: var(--dq-focus-width) solid;
   }
 }
+
+/* Help button (top bar) (F26-U53). The popover and menu rules above are shared; this sheet is installed by the top part of the chunk. */
+.dq-help-slot {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: var(--dq-control-h);
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: 0;
+  border: var(--dq-border-width) solid transparent;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-help-btn[data-hovered],
+.dq-help-btn[data-pressed] {
+  background: var(--dq-bg-hover);
+  color: var(--dq-text-primary);
+}
+
+.dq-help-btn[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}

@@ -1,5 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { useRoute } from '@/platform/router/react.jsx';
 import { useT } from '@/platform/i18n/react.js';
+
+// Same lazy chunk as the sidebar menus (one import, one chunk): the help button appears after the first render.
+const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
 
 const MenuIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" role="presentation" focusable="false">
@@ -11,9 +15,10 @@ const MenuIcon = () => (
  * Top bar (banner landmark): skip link, navigation toggle (narrow screens only), page title and the
  * trailing slot for later controls such as search and notifications.
  * @param {{ navId: string, navOpen: boolean, onToggleNav: () => void, onSkip: () => void,
- *   toggleRef?: import('react').Ref<HTMLButtonElement>, children?: import('react').ReactNode }} props
+ *   toggleRef?: import('react').Ref<HTMLButtonElement>,
+ *   commands?: import('@/platform/command/registry.js').CommandRegistry, children?: import('react').ReactNode }} props
  */
-export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, children }) {
+export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, commands, children }) {
   const t = useT();
   const { title } = useRoute();
   return (
@@ -43,6 +48,11 @@ export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, childre
       </button>
       <p className="dq-topbar-title">{title || t('shell.topbar.title.default')}</p>
       <div className="dq-topbar-end" data-dq-slot-content="topbar">
+        {commands ? (
+          <Suspense fallback={null}>
+            <Menus kind="help" commands={commands} />
+          </Suspense>
+        ) : null}
         {children}
       </div>
     </header>

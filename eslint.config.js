@@ -98,6 +98,7 @@ export default [
   {
     files: [
       '**/*.test.{js,jsx}',
+      '**/*.testkit.{js,jsx}',
       '**/*.stories.jsx',
       'e2e/**',
       'scripts/**',
