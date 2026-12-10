@@ -59,6 +59,12 @@
     "limit": "2.1 kB"
   },
   {
+    "name": "observability chunks (lazy, opt-in: telemetry client, vitals collectors, debug HUD; F26-U25)",
+    "path": ["dist/chunks/start-*.js", "dist/chunks/collectors-*.js", "dist/chunks/hud-*.js"],
+    "gzip": true,
+    "limit": "5.8 kB"
+  },
+  {
     "name": "sanitize module (lazy: allow-list, native Sanitizer API path, enforcement pass; F26-U42)",
     "path": "dist/chunks/sanitize-*.js",
     "gzip": true,

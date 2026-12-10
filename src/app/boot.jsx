@@ -16,7 +16,7 @@ import { emit, startI18n } from './boot-services.js';
 
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
- *   route?: string | null, basePath?: string | null }} AppProps
+ *   route?: string | null, basePath?: string | null, telemetry?: string | null }} AppProps
  * @typedef {{ rootEl: HTMLElement, appEl: HTMLElement, layerEl: HTMLElement,
  *   getTokenProvider?: () => import('@/platform/host/host-token.js').TokenProvider | null | undefined,
  *   styleTarget: ShadowRoot | HTMLElement, mount: 'shadow' | 'light', props: AppProps,
@@ -96,6 +96,11 @@ function createView(ctx, d) {
   d.add(() => root.unmount());
   const services = createAppServices(rootEl, ctx.props, d.add, ctx.getTokenProvider);
   const { router, auth } = services;
+  // Telemetry (host opt-in) and the debug HUD live in one lazy chunk; a failure there never reaches the app.
+  if (ctx.props.debug || ctx.props.telemetry != null)
+    import('@/platform/telemetry/start.js')
+      .then((m) => m.startObservability(ctx, services, d.add, () => d.done))
+      .catch(() => {});
   /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
   let i18n = null;
   let current = ctx.props;

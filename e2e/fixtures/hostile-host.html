@@ -65,6 +65,9 @@
       app.setAttribute('embedded', '');
       app.setAttribute('debug', '');
       if (light) app.setAttribute('mount', 'light');
+      // ?telemetry=<percent>: the host opts in to telemetry (empty value = the default sample rate).
+      const telemetry = new URLSearchParams(location.search).get('telemetry');
+      if (telemetry !== null) app.setAttribute('telemetry', telemetry);
       document.getElementById('slot').append(app);
     </script>
   </body>

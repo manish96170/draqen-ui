@@ -1,0 +1,41 @@
+/* Debug HUD (F26 9.14). Dev and opt-in only. Positioning is set from script (see hud.js): component CSS never
+   positions (ADR-016). Every rule declares its full set so a host reset cannot reshape it. */
+.dq-hud {
+  display: flex;
+  gap: var(--dq-space-3);
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--dq-space-1) var(--dq-space-3);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-mono);
+  font-size: var(--dq-text-xs);
+  line-height: 1.4;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  direction: ltr;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dq-hud[data-flash] {
+  border-color: var(--dq-warning-solid);
+  background: var(--dq-warning-subtle);
+}
+
+.dq-hud__item {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.dq-hud__item[data-bad] {
+  color: var(--dq-danger-text);
+}

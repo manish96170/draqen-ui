@@ -90,6 +90,61 @@ function issuesRoute(s, req) {
 
 const UNAUTH = () => problem(401, 'unauthenticated');
 
+const TELEMETRY_KINDS = ['error', 'vital', 'timing', 'event'];
+const TELEMETRY_MAX_BYTES = 64 * 1024;
+const EVENT_KEYS = ['t', 'kind', 'name', 'value', 'route_id', 'request_id', 'code', 'attrs'];
+
+/** @param {unknown} v @param {number} max */
+const text = (v, max) => typeof v === 'string' && v.length <= max;
+
+/** @param {Record<string, any>} e @returns {string | null} */
+function badFields(e) {
+  const stray = Object.keys(e).find((k) => !EVENT_KEYS.includes(k));
+  if (stray) return `field ${stray} is not allowed`;
+  if (!Number.isInteger(e.t)) return 't must be an integer';
+  if (!text(e.name, 64) || !e.name) return 'name is required (max 64)';
+  if (e.kind !== undefined && !TELEMETRY_KINDS.includes(e.kind)) return 'unknown kind';
+  if (e.value !== undefined && !Number.isFinite(e.value)) return 'value must be a number';
+  const long = ['route_id', 'request_id', 'code'].find(
+    (k) => e[k] !== undefined && !text(e[k], 64),
+  );
+  return long ? `${long} must be a string (max 64)` : null;
+}
+
+/** @param {any} attrs @returns {string | null} */
+function badAttrs(attrs) {
+  if (attrs === undefined) return null;
+  if (!attrs || typeof attrs !== 'object' || Object.keys(attrs).length > 12)
+    return 'attrs must be an object of at most 12 entries';
+  const nested = Object.values(attrs).some(
+    (v) => !['string', 'number', 'boolean'].includes(typeof v),
+  );
+  return nested ? 'attrs values must be strings, numbers or booleans' : null;
+}
+
+/** @param {any} e @returns {string | null} the first problem with one event (contract `UiTelemetryBatch`) */
+const badEvent = (e) =>
+  !e || typeof e !== 'object' ? 'event must be an object' : (badFields(e) ?? badAttrs(e.attrs));
+
+/** Validates like the real sink (<= 100 events, <= 64 KB, allow-listed fields) and keeps what it accepted. @param {MockState} s @param {MockRequest} req */
+function postTelemetry(s, req) {
+  if (!/^Bearer .+/i.test(req.headers.authorization ?? '')) return UNAUTH();
+  const b = req.body;
+  const size = JSON.stringify(b ?? null).length;
+  const bad =
+    size > TELEMETRY_MAX_BYTES
+      ? 'body is over 64 KB'
+      : !b || !text(b.session_id, 36) || !text(b.app_version, 32)
+        ? 'session_id and app_version are required'
+        : !Array.isArray(b.events) || b.events.length > 100
+          ? 'events must be an array of at most 100'
+          : b.events.map(badEvent).find(Boolean);
+  if (bad) return problem(400, 'validation_failed', bad);
+  s.telemetry.batches += 1;
+  s.telemetry.events.push(...b.events);
+  return { status: 202, body: null };
+}
+
 /** @type {Record<string, (s: MockState, req: MockRequest) => MockResponse>} */
 const API = {
   'GET /ping': () => json({ ok: true }),
@@ -106,6 +161,7 @@ const API = {
     authorized(s, req)
       ? json({ items: [{ id: 'example.nav', route: '/_example', group: 'dev' }] })
       : UNAUTH(),
+  'POST /telemetry/ui': postTelemetry,
   'GET /teams': (s, req) => (authorized(s, req) ? json({ items: s.teams }) : UNAUTH()),
 };
 
@@ -148,5 +204,10 @@ export function handleControl(s, req) {
   else if (op === 'expire-token') s.tokens.clear();
   else if (op === 'reset') Object.assign(s, createState());
   else if (op !== 'state') return problem(404, 'not_found', `unknown control op ${op}`);
-  return json({ counters: s.counters, knobs: s.knobs, tokens: s.tokens.size });
+  return json({
+    counters: s.counters,
+    knobs: s.knobs,
+    tokens: s.tokens.size,
+    telemetry: s.telemetry,
+  });
 }

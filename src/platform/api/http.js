@@ -4,17 +4,24 @@
 import { DraqenError, fromProblem, isDraqenError, networkError } from './errors.js';
 
 /** @typedef {{ url: string, method: string, headers: Record<string, string>, body?: string,
- *   signal?: AbortSignal }} TransportRequest */
+ *   signal?: AbortSignal, keepalive?: boolean }} TransportRequest */
 /** @typedef {{ status: number, headers: Record<string, string>, body: unknown }} TransportResponse
  * `headers` keys are lower case; `body` is the parsed JSON, or the text when it is not JSON. */
 /** @typedef {(req: TransportRequest) => Promise<TransportResponse>} Transport */
 /** @typedef {{ method?: string, query?: Record<string, unknown>, body?: unknown,
- *   headers?: Record<string, string>, signal?: AbortSignal, silent?: boolean }} RequestOptions */
+ *   headers?: Record<string, string>, signal?: AbortSignal, silent?: boolean,
+ *   keepalive?: boolean }} RequestOptions `keepalive` lets the request outlive the page (body <= 64 KB). */
 
 /** @param {typeof fetch} [fetchImpl] @returns {Transport} */
 export function createFetchTransport(fetchImpl) {
-  return async ({ url, method, headers, body, signal }) => {
-    const res = await (fetchImpl ?? globalThis.fetch)(url, { method, headers, body, signal });
+  return async ({ url, method, headers, body, signal, keepalive }) => {
+    const res = await (fetchImpl ?? globalThis.fetch)(url, {
+      method,
+      headers,
+      body,
+      signal,
+      ...(keepalive && { keepalive }),
+    });
     /** @type {Record<string, string>} */
     const out = {};
     res.headers.forEach((v, k) => (out[k.toLowerCase()] = v));
@@ -88,6 +95,7 @@ function buildRequest(base, path, opts, extra) {
     headers,
     body: hasBody ? JSON.stringify(opts.body) : undefined,
     signal: opts.signal,
+    ...(opts.keepalive && { keepalive: true }),
   };
 }
 
