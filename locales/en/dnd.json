@@ -1,0 +1,9 @@
+{
+  "dnd.reorder.cancelled.message": "Cancelled. {name} is back at position {position} of {total}.",
+  "dnd.reorder.dropped.message": "Dropped {name} at position {position} of {total}.",
+  "dnd.reorder.limit.message": "{name} cannot move further. Position {position} of {total}.",
+  "dnd.reorder.move_down.label": "Move {name} down",
+  "dnd.reorder.move_up.label": "Move {name} up",
+  "dnd.reorder.moved.message": "Moved {name} to position {position} of {total}",
+  "dnd.reorder.picked_up.message": "Picked up {name}. Position {position} of {total}. Use the arrow keys to move, Space to drop, Escape to cancel."
+}

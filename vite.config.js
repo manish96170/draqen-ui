@@ -26,6 +26,14 @@ const emitEngine = () => ({
   },
 });
 
+// The reorder kit (F26-U45) is consumed by later features only: emit it as a lazy entry until a feature imports it.
+const emitDnd = () => ({
+  name: 'dq-emit-dnd',
+  buildStart() {
+    this.emitFile({ type: 'chunk', id: 'src/platform/dnd/index.js', name: 'reorder-kit' });
+  },
+});
+
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // Modes: default = library build (dist/draqen-ui.js, ES modules, chunk plan in F26 9.15);
@@ -33,7 +41,7 @@ const src = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig(({ mode, command }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [dqCss(), react(), mockApi(), ...(standalone ? [] : [emitEngine()])],
+    plugins: [dqCss(), react(), mockApi(), ...(standalone ? [] : [emitEngine(), emitDnd()])],
     resolve: { alias: { '@': src } },
     server: {
       port: 5173,
@@ -63,7 +71,9 @@ export default defineConfig(({ mode, command }) => {
               output: {
                 plugins: [stripWhitespace()],
                 entryFileNames: (chunk) =>
-                  chunk.name === 'engine' ? 'chunks/engine-[hash].js' : 'draqen-ui.js',
+                  chunk.name === 'engine' || chunk.name === 'reorder-kit'
+                    ? `chunks/${chunk.name}-[hash].js`
+                    : 'draqen-ui.js',
                 // Lazy chunks that carry React Aria code (the shared dialog/list parts and the widgets on top
                 // of them) get an `rac-` prefix, so the size budget can name them without guessing.
                 chunkFileNames: (chunk) =>
