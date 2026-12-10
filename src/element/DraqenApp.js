@@ -6,7 +6,7 @@ export const TAG_NAME = 'draqen-app';
 
 /**
  * @typedef {{ mode: string, debug: boolean, theme: string | null, density: string | null,
- *   route: string | null, basePath: string | null }} AppProps
+ *   route: string | null, basePath: string | null, telemetry: string | null }} AppProps
  * @typedef {{ update(props: AppProps): void, refreshAuth(): void, setRoute(route: string | null): void,
  *   navigate(to: string, opts?: { replace?: boolean }): Promise<boolean>, readonly route: string,
  *   unmount(): void }} AppHandle
@@ -103,6 +103,7 @@ export class DraqenApp extends HTMLElement {
       density: this.getAttribute('density'),
       route: this.getAttribute('route'),
       basePath: this.getAttribute('base-path'),
+      telemetry: this.getAttribute('telemetry'),
     };
   }
 

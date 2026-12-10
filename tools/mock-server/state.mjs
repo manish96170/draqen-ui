@@ -24,6 +24,7 @@ export function createState() {
     issues: seedIssues(12),
     tokens: /** @type {Set<string>} */ (new Set()),
     issued: 0,
+    telemetry: { batches: 0, events: /** @type {object[]} */ ([]) },
     counters: { requests: 0, refreshes: 0, sessions: 0 },
     knobs: {
       latencyMs: 0,

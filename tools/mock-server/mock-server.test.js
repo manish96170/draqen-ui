@@ -90,3 +90,36 @@ test('fail-next fails the next N requests, then recovers; reset restores the see
   await call('/__mock/reset', { method: 'POST' });
   expect((await call('/__mock/state')).body.knobs.latencyMs).toBe(0);
 });
+
+test('telemetry: needs a token, validates the batch like the real sink and keeps what it accepted', async () => {
+  const call = scoped();
+  const batch = {
+    session_id: 's-1',
+    app_version: 'dev',
+    events: [
+      { t: 1, kind: 'vital', name: 'inp_ms', value: 120, route_id: 'home', attrs: { p: 98 } },
+      { t: 2, kind: 'error', name: 'ui_error', code: 'render_failed' },
+    ],
+  };
+  const post = (/** @type {unknown} */ body, token = 'any') =>
+    call('/v1/telemetry/ui', { method: 'POST', body, token });
+  expect((await call('/v1/telemetry/ui', { method: 'POST', body: batch })).status).toBe(401);
+  expect((await post(batch)).status).toBe(202);
+  const bad = (/** @type {object} */ patch) => post({ ...batch, ...patch });
+  expect((await bad({ events: [{ t: 1, name: 'x', title: 'Fix login' }] })).status).toBe(400);
+  expect((await bad({ events: [{ t: 1, name: 'x', attrs: { a: { b: 1 } } }] })).status).toBe(400);
+  expect(
+    (await bad({ events: Array.from({ length: 101 }, () => ({ t: 1, name: 'x' })) })).status,
+  ).toBe(400);
+  expect((await bad({ events: [{ t: 1, name: 'x'.repeat(65) }] })).status).toBe(400);
+  expect((await bad({ session_id: undefined })).status).toBe(400);
+  const big = {
+    t: 1,
+    name: 'x',
+    attrs: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`k${i}`, 'y'.repeat(900)])),
+  };
+  expect((await bad({ events: Array.from({ length: 8 }, () => big) })).status).toBe(400);
+  const { telemetry } = (await call('/__mock/state')).body;
+  expect(telemetry.batches).toBe(1);
+  expect(telemetry.events).toEqual(batch.events);
+});
