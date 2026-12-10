@@ -1,9 +1,9 @@
 // Mock identity provider (F01-U20): an in-memory stand-in for the real auth API until F01-U21 lands.
 // No storage and no network. The email picks the outcome so tests and demos can reach every screen:
-// `noaccess@...` has no workspace, `admin@...` holds the admin atom, anything else is a plain member.
+// `noaccess@...` has no workspace, `admin@...` holds the admin atoms, `multi@...` is an admin in two workspaces, `customer@...` is a customer, anything else is a plain member.
 
 /** @typedef {{ user: { id: string, email: string, name: string },
- *   workspace: { id: string, name: string } | null, memberType: string | null,
+ *   workspace: { id: string, name: string } | null, workspaces?: { id: string, name: string }[], memberType: string | null,
  *   permissions: string[], entitlements: string[] }} Profile */
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,8 +18,15 @@ export function profileOf(email) {
   return {
     user,
     workspace: { id: 'wsp_demo', name: 'Demo workspace' },
-    memberType: name === 'admin' ? 'admin' : 'member',
-    permissions: name === 'admin' ? ['workspace.admin'] : [],
+    workspaces:
+      name === 'multi'
+        ? [
+            { id: 'wsp_demo', name: 'Demo workspace' },
+            { id: 'wsp_second', name: 'Second workspace' },
+          ]
+        : [{ id: 'wsp_demo', name: 'Demo workspace' }],
+    memberType: name === 'customer' ? 'customer' : name === 'admin' ? 'admin' : 'member',
+    permissions: name === 'admin' || name === 'multi' ? ['workspace.admin', 'admin.access'] : [],
     entitlements: [],
   };
 }
@@ -48,8 +55,10 @@ function create() {
       email = null;
       token = null;
     },
-    /** Who is signed in. An opaque host token adopts the default member. @param {string} [hostToken] @returns {Promise<Profile | null>} */
+    /** Who is signed in. An opaque host token adopts the default member; `mock:<email>` adopts that identity. @param {string} [hostToken] @returns {Promise<Profile | null>} */
     async me(hostToken) {
+      if (hostToken?.startsWith('mock:') && isEmail(hostToken.slice(5)))
+        return profileOf(hostToken.slice(5));
       if (hostToken) return profileOf(DEFAULT_EMAIL);
       return email ? profileOf(email) : null;
     },

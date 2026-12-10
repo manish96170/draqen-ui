@@ -18,10 +18,24 @@ export const CORE_ACTIONS = Object.freeze([
     group: 'general',
     labelKey: 'shell.shortcut.help.label',
   },
+  {
+    id: 'nav.settings',
+    keys: ['g s'],
+    scope: 'global',
+    labelKey: 'shell.menu.workspace.settings',
+  },
+  {
+    id: 'workspace.switch',
+    keys: ['o w'],
+    scope: 'global',
+    labelKey: 'shell.menu.workspace.switch',
+  },
 ]);
 
 export const COMMAND_MENU_ACTION = 'app.command_menu';
 export const SHORTCUT_HELP_ACTION = 'app.shortcut_help';
+export const SETTINGS_ACTION = 'nav.settings';
+export const SWITCH_WORKSPACE_ACTION = 'workspace.switch';
 
 /**
  * Feature manifest shortcuts (`{ id, chord, scope }`) as keymap actions.

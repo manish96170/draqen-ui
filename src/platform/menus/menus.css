@@ -1,0 +1,276 @@
+/* Workspace menu, user menu and their dialogs (F26-U54). Colours, sizes and motion come from --dq-* tokens. Every
+   rule declares its complete property set because a host reset (`button { all: unset }`) wipes anything left unset
+   in light-DOM mode. No position/top/left: React Aria places popovers and overlays with inline styles. */
+.dq-menu-slot {
+  display: block;
+  margin: 0 0 var(--dq-space-5);
+  padding: 0;
+}
+
+.dq-menu-slot--user {
+  margin: var(--dq-space-5) 0 0;
+}
+
+.dq-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--dq-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-pad-x);
+  border: var(--dq-border-width) solid transparent;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-menu-btn[data-hovered],
+.dq-menu-btn[data-pressed] {
+  background: var(--dq-bg-hover);
+}
+
+.dq-menu-btn[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-menu-btn-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--dq-control-h-sm);
+  height: var(--dq-control-h-sm);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-accent-subtle);
+  color: var(--dq-accent-text);
+  font-size: var(--dq-text-xs);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dq-menu-pop {
+  display: block;
+  box-sizing: border-box;
+  min-width: max(var(--trigger-width, 0px), 14rem);
+  max-height: var(--dq-menu-max, 70vh);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-lg);
+  box-shadow: var(--dq-shadow-3);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  z-index: var(--dq-z-popover);
+}
+
+.dq-menu {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--dq-space-2);
+  outline: none;
+}
+
+.dq-menu-head {
+  display: block;
+  margin: 0;
+  padding: var(--dq-space-3) var(--dq-pad-x) var(--dq-space-1);
+  color: var(--dq-text-tertiary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dq-menu-sep {
+  display: block;
+  height: 0;
+  margin: var(--dq-space-2) 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--dq-border-width) solid var(--dq-border-subtle);
+}
+
+.dq-menu-item,
+.dq-dlg-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dq-space-4);
+  box-sizing: border-box;
+  min-height: var(--dq-row-h-sm);
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-pad-x);
+  border: 0;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-menu-item[data-focused],
+.dq-menu-item[data-hovered],
+.dq-dlg-item[data-focused],
+.dq-dlg-item[data-hovered] {
+  background: var(--dq-bg-hover);
+}
+
+.dq-menu-item[data-focus-visible],
+.dq-dlg-item[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
+.dq-menu-item[data-selected] {
+  color: var(--dq-accent-text);
+  font-weight: 500;
+}
+
+.dq-menu-item[data-selected]::after {
+  content: '\2713';
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-menu-item[data-danger] {
+  color: var(--dq-danger-text);
+}
+
+.dq-menu-label {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-dlg-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--dq-space-6);
+  background: var(--dq-bg-scrim);
+  z-index: var(--dq-z-dialog);
+}
+
+.dq-dlg-modal {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-dlg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-space-4);
+  box-sizing: border-box;
+  max-height: 70vh;
+  margin: 0;
+  padding: var(--dq-space-6);
+  overflow: auto;
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-xl);
+  box-shadow: var(--dq-shadow-4);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  outline: none;
+}
+
+.dq-dlg-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dq-dlg-text {
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-size: var(--dq-text-body);
+  line-height: 1.5;
+}
+
+.dq-dlg-list {
+  display: block;
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+.dq-dlg-current {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-tertiary);
+  font-size: var(--dq-text-xs);
+}
+
+.dq-dlg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--dq-space-3);
+  margin: 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dq-menu-btn,
+  .dq-menu-item {
+    transition: background-color var(--dq-dur-fast) var(--dq-ease-standard);
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-menu-item[data-focused],
+  .dq-dlg-item[data-focused] {
+    outline: var(--dq-focus-width) solid;
+  }
+}

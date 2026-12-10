@@ -207,9 +207,9 @@ describe('theme, density and CSP nonce', () => {
     const el = document.body.appendChild(make({ mode: 'standalone', nonce: 'abc123' }));
     await booted(el);
     const styles = [...el.querySelectorAll('style[data-dq-styles]')];
-    // `auth-screens` arrives with the lazy gate chunk, so it may or may not be there yet.
+    // `auth-screens` and `menus` arrive with lazy chunks, so they may or may not be there yet.
     const ids = styles.map((x) => x.getAttribute('data-dq-styles'));
-    expect(ids.filter((id) => id !== 'auth-screens').sort()).toEqual([
+    expect(ids.filter((id) => id !== 'auth-screens' && id !== 'menus').sort()).toEqual([
       'auth',
       'errors',
       'host',

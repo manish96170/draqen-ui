@@ -6,6 +6,8 @@ import { buildShortcutHelp } from './shortcut-help-model.js';
 const text = /** @type {Record<string, string>} */ ({
   'shell.shortcut.command_menu.label': 'Open command menu',
   'shell.shortcut.help.label': 'Show keyboard shortcuts',
+  'shell.menu.workspace.settings': 'Settings',
+  'shell.menu.workspace.switch': 'Switch workspace',
   'shell.shortcut.scope.global': 'General',
   'shell.shortcut.scope.dialog': 'Dialogs',
   'a.go': 'Go to alpha',
@@ -45,7 +47,9 @@ describe('buildShortcutHelp', () => {
       'Admin tools',
       'Go to alpha',
       'Open command menu',
+      'Settings',
       'Show keyboard shortcuts',
+      'Switch workspace',
     ]);
     expect(groups[1].rows.map((r) => r.label)).toEqual(['a.unlabelled', 'Zoom list']);
   });

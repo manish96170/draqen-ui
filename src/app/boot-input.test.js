@@ -30,6 +30,8 @@ describe('createAppInput', () => {
     expect(input.keymap.actions().map((a) => a.id)).toEqual([
       'app.command_menu',
       'app.shortcut_help',
+      'nav.settings',
+      'workspace.switch',
       'alpha.go',
       'beta.go',
     ]);
@@ -67,14 +69,14 @@ describe('createAppInput', () => {
   it('keeps working when two features clash among themselves', () => {
     const { input, onConflict } = make([feature('alpha', 'g a'), feature('beta', 'g a')]);
     expect(onConflict).toHaveBeenCalledWith(expect.stringContaining('alpha.go'));
-    expect(input.keymap.actions()).toHaveLength(4);
+    expect(input.keymap.actions()).toHaveLength(6);
   });
 
   it('drops a shortcut whose id is already taken', () => {
     const { input, onConflict } = make([feature('alpha', 'g a')]);
     input.setFeatures([feature('alpha', 'g a'), feature('alpha', 'g z')]);
     expect(onConflict).toHaveBeenCalledWith(expect.stringContaining('duplicate shortcut id'));
-    expect(input.keymap.actions()).toHaveLength(3);
+    expect(input.keymap.actions()).toHaveLength(5);
   });
 
   it('setFeatures swaps commands and shortcuts, dispose removes them', () => {
@@ -83,6 +85,8 @@ describe('createAppInput', () => {
     expect(input.keymap.actions().map((a) => a.id)).toEqual([
       'app.command_menu',
       'app.shortcut_help',
+      'nav.settings',
+      'workspace.switch',
       'beta.go',
     ]);
     const ctx = /** @type {any} */ ({

@@ -21,7 +21,7 @@ describe('mock session', () => {
     expect(await auth.signIn('not an email')).toBe(false);
     expect(await auth.signIn('Admin@Example.test')).toBe(true);
     expect(status()).toBe('ready');
-    expect(store.getState().session.permissions).toEqual(['workspace.admin']);
+    expect(store.getState().session.permissions).toEqual(['workspace.admin', 'admin.access']);
     expect(await auth.getToken()).toMatch(/^mock-token-/);
     await auth.signOut();
     expect(status()).toBe('signed_out');

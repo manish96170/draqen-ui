@@ -26,13 +26,19 @@
     "name": "boot chunk (shell, providers, CSS, router, store, http, i18n bindings)",
     "path": "dist/chunks/boot-*.js",
     "gzip": true,
-    "limit": "26.3 kB"
+    "limit": "26.4 kB"
   },
   {
-    "name": "lazy React Aria chunks (dialog and list parts shared by the command menu and dialogs, plus the command query engine)",
+    "name": "lazy React Aria chunks (dialog, list, menu and popover parts shared by the command menu, the shell menus and dialogs, plus the command query engine)",
     "path": "dist/chunks/rac-*.js",
     "gzip": true,
-    "limit": "56.4 kB"
+    "limit": "68 kB"
+  },
+  {
+    "name": "shell menus chunk (lazy: workspace menu, user menu, switcher and log out dialogs, F26-U54)",
+    "path": "dist/chunks/Menus-*.js",
+    "gzip": true,
+    "limit": "5.6 kB"
   },
   {
     "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate; allocation 10 KB, F26 9.15)",
