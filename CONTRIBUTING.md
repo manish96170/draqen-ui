@@ -39,3 +39,15 @@ ADR index: `docs/ADR.md`.
 - Browser support: evergreen Chromium, Firefox, Safari 16.4+. Baseline Widely available features need no fallback; Newly available features only with a guide-backed fallback; Limited availability (anchor positioning, Sanitizer API, Temporal, `closedby`) is progressive enhancement only. Never load a polyfill unconditionally. Details: `docs/design-system.md` 6.9.
 - For any UI, CSS or client-side JS work, search `modern-web-guidance` first (`npx -y modern-web-guidance@latest search "<query>"`), then follow the retrieved guide and its fallbacks.
 - HTML goes through `platform/sanitize` only; font sizes are `rem` tokens; Enter-submit uses `useImeSafeEnter`.
+
+## Code intelligence (GitNexus)
+
+Phase A, advisory.
+
+- GitNexus is advisory: callers, execution flows and file-import blast radius for Go and JS. It never decides which tests run.
+- It does not see SQL, YAML, contract or build-tag couplings. Those stay with `tools/ci/impact` and the CI selector.
+- Index only in your own worktree or clone, never in the shared main checkout. The index (`.gitnexus/`) is local and never committed.
+- (Re)index with: `gitnexus clean --force && gitnexus analyze --index-only`. Re-index fresh after the commit changes; incremental re-index across commits gave wrong results.
+- Never run plain `gitnexus analyze`: it rewrites CLAUDE.md/AGENTS.md and creates `.claude/skills`.
+- Before deleting a worktree run `gitnexus clean --force` to drop its registry entry.
+- Do NOT write index statistics or counts (nodes, edges, symbols, flows, clusters, sizes, timings) into CLAUDE.md, docs or PR text as facts: they differ per developer machine, branch and moment. Query the live index instead.
