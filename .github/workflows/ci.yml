@@ -4,6 +4,13 @@ on:
   merge_group:
   push: { branches: [main] }
   workflow_dispatch:
+    inputs:
+      update-vrt-baselines:
+        {
+          description: 'stories-vrt: write new baselines and upload them as an artifact',
+          type: boolean,
+          default: false,
+        }
   # the scheduled FULL run (report-only, see full-scheduled.yml): 03:00 and 18:00 UTC, never more than 15 h apart
   schedule: [{ cron: '0 3,18 * * *' }]
 
@@ -180,7 +187,7 @@ jobs:
         with: { name: playwright-report-browsers, path: playwright-report }
 
   stories-vrt: # design-system 7.4 visual regression (Ladle build + Playwright screenshots)
-    if: github.event_name == 'merge_group' || github.event_name == 'schedule'
+    if: github.event_name == 'merge_group' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-24.04
     steps:
@@ -188,7 +195,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .tool-versions, cache: npm }
       - run: npm ci
-      - run: npm run stories:build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:vrt
+        env: { UPDATE_VRT: "${{ inputs.update-vrt-baselines && '1' || '' }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stories-vrt-report
+          path: |
+            playwright-report
+            e2e/vrt/baselines
+            test-results
+          if-no-files-found: ignore
 
   security: # stage 9
     needs: lint

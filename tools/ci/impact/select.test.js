@@ -1,7 +1,7 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
 import { plan, list } from './fixture.mjs';
-import { MAX_UNIT_FILES, PATH_TESTS, REGISTRY_TESTS } from './rules.mjs';
+import { I18N_REPO_TESTS, MAX_UNIT_FILES, PATH_TESTS, REGISTRY_TESTS } from './rules.mjs';
 
 describe('selection rules', () => {
   it('docs and markdown only: lint only', () => {
@@ -97,6 +97,12 @@ describe('selection rules', () => {
   it('a changed feature.js adds the registry tests', () => {
     expect(plan(['src/features/home/feature.js']).unitScope).toContain(
       'scripts/registry-bundle.test.js',
+    );
+  });
+
+  it('a changed feature.js also runs the i18n checker test (it derives owners from manifests)', () => {
+    expect(list(plan(['src/features/home/feature.js']).unitScope)).toEqual(
+      expect.arrayContaining(I18N_REPO_TESTS),
     );
   });
 
@@ -241,7 +247,7 @@ describe('tests that read files by path', () => {
     ],
     ['src/platform/sync/schema.snapshot.json', ['scripts/schema-snapshot.test.js']],
     ['src/platform/i18n/runtime.js', ['src/platform/i18n/react.test.jsx']],
-    ['src/features/home/feature.js', REGISTRY_TESTS],
+    ['src/features/home/feature.js', [...REGISTRY_TESTS, ...I18N_REPO_TESTS]],
     ['locales/en/shell.json', REGISTRY_TESTS],
   ])('%s selects its path-scanning tests', (changed, tests) => {
     expect(list(plan([changed]).unitScope)).toEqual(expect.arrayContaining(tests));
