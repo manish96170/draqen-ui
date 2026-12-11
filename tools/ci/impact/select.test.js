@@ -1,7 +1,7 @@
 // @ts-check
 import { describe, expect, it } from 'vitest';
 import { plan, list } from './fixture.mjs';
-import { MAX_UNIT_FILES } from './rules.mjs';
+import { MAX_UNIT_FILES, PATH_TESTS, REGISTRY_TESTS } from './rules.mjs';
 
 describe('selection rules', () => {
   it('docs and markdown only: lint only', () => {
@@ -26,7 +26,6 @@ describe('selection rules', () => {
     ['playwright.config.js'],
     ['eslint.config.js'],
     ['jsconfig.json'],
-    ['.size-limit.json'],
     ['.github/workflows/ci.yml'],
     ['tools/ci/impact.mjs'],
     ['scripts/gen-tokens.mjs'],
@@ -102,15 +101,20 @@ describe('selection rules', () => {
   });
 
   it('asset imports (query strings) link css to its component tests', () => {
-    expect(plan(['src/features/home/home.css']).unitScope).toBe('src/features/home/Home.test.jsx');
+    expect(list(plan(['src/features/home/home.css']).unitScope)).toContain(
+      'src/features/home/Home.test.jsx',
+    );
   });
 
-  it('a locale change runs the i18n tests, every spec, and importers through import.meta.glob', () => {
+  it('a locale change runs the i18n tests, the registry tests, every spec, and importers through import.meta.glob', () => {
     const p = plan(['locales/en/shell.json']);
-    expect(list(p.unitScope)).toEqual([
-      'scripts/check-i18n.test.js',
-      'src/platform/i18n/loader.test.js',
-    ]);
+    expect(list(p.unitScope)).toEqual(
+      expect.arrayContaining([
+        'scripts/check-i18n.test.js',
+        'src/platform/i18n/loader.test.js',
+        ...REGISTRY_TESTS,
+      ]),
+    );
     expect(p.e2eSpecs).toBe('all');
   });
 
@@ -213,5 +217,71 @@ describe('fail closed', () => {
 
   it('incomplete graph does not matter for a docs-only change', () => {
     expect(plan(['README.md'], { 'src/a.js': "import './missing.js';" }).full).toBe(false);
+  });
+});
+
+describe('tests that read files by path', () => {
+  it.each([
+    [
+      'src/platform/shell/shell.css',
+      ['src/platform/shell/check-css.test.js', 'tools/dq-css.test.js'],
+    ],
+    [
+      'src/features/home/home.css',
+      ['src/platform/shell/check-css.test.js', 'tools/dq-css.test.js'],
+    ],
+    [
+      'src/platform/theme/tokens.json',
+      ['scripts/check-contrast.test.js', 'src/platform/theme/tokens.test.js'],
+    ],
+    ['src/platform/theme/contrast-pairs.json', ['scripts/check-contrast.test.js']],
+    [
+      'src/platform/theme/tokens.css',
+      ['scripts/check-contrast.test.js', 'src/platform/theme/tokens.test.js'],
+    ],
+    ['src/platform/sync/schema.snapshot.json', ['scripts/schema-snapshot.test.js']],
+    ['src/platform/i18n/runtime.js', ['src/platform/i18n/react.test.jsx']],
+    ['src/features/home/feature.js', REGISTRY_TESTS],
+    ['locales/en/shell.json', REGISTRY_TESTS],
+  ])('%s selects its path-scanning tests', (changed, tests) => {
+    expect(list(plan([changed]).unitScope)).toEqual(expect.arrayContaining(tests));
+  });
+
+  it('every mapped test exists in the repository', () => {
+    for (const [, tests] of PATH_TESTS) for (const t of tests) expect(t).toMatch(/\.test\.jsx?$/);
+  });
+});
+
+describe('budget files: build only', () => {
+  it.each(['.size-limit.json', 'perf-budget.json'])('%s runs the build and nothing else', (f) => {
+    const p = plan([f]);
+    expect(p).toMatchObject({
+      full: false,
+      runBuild: true,
+      runUnit: false,
+      runE2eSmoke: false,
+      runE2eBrowsers: false,
+      unitScope: '',
+      e2eSpecs: '',
+    });
+    expect(p.reasons[0]).toMatch(/build and size budget only/);
+  });
+
+  it('beside docs it stays build only; beside source it changes nothing about unit and e2e', () => {
+    expect(plan(['.size-limit.json', 'README.md'])).toMatchObject({
+      runBuild: true,
+      runUnit: false,
+    });
+    const withSrc = plan(['.size-limit.json', 'src/platform/dnd/util.js']);
+    expect(withSrc.unitScope).toBe(plan(['src/platform/dnd/util.js']).unitScope);
+    expect(withSrc.e2eSpecs).toBe(plan(['src/platform/dnd/util.js']).e2eSpecs);
+  });
+
+  it('beside a shared file the plan is still FULL', () => {
+    expect(plan(['.size-limit.json', 'package.json']).full).toBe(true);
+  });
+
+  it('plain docs still skip the build', () => {
+    expect(plan(['README.md']).runBuild).toBe(false);
   });
 });

@@ -4,9 +4,10 @@ import path from 'node:path';
 import { buildGraph, impactedBy } from './graph.mjs';
 import {
   AREA_SPECS,
+  BUILD_ONLY,
   LOCALE_TESTS,
+  PATH_TESTS,
   MAX_UNIT_FILES,
-  REGISTRY_TESTS,
   SAFE_PATH,
   SHARED,
   SMOKE_SPECS,
@@ -49,6 +50,8 @@ function unitTests({ files, src, impacted }) {
 
 /** @param {{f: string, files: string[], unit: Set<string>, universe: Set<string>}} c */
 function addDirectoryTests({ f, files, unit, universe }) {
+  for (const [re, tests] of PATH_TESTS)
+    if (re.test(f)) tests.filter((t) => universe.has(t)).forEach((t) => unit.add(t));
   if (f.startsWith('locales/')) {
     for (const t of files) if (isTest(t) && LOCALE_TESTS.some((p) => t.startsWith(p))) unit.add(t);
   } else if (isTest(f)) {
@@ -57,8 +60,6 @@ function addDirectoryTests({ f, files, unit, universe }) {
     const dir = path.posix.dirname(f);
     for (const t of files)
       if (isTest(t) && t.startsWith('src/') && t.startsWith(dir + '/')) unit.add(t);
-    if (/^src\/features\/[^/]+\/feature\.js$/.test(f))
-      REGISTRY_TESTS.filter((t) => universe.has(t)).forEach((t) => unit.add(t));
   }
 }
 
@@ -105,6 +106,14 @@ function e2eSpecsOf({ files, changed, impacted, reasons }) {
   };
 }
 
+/** Lint only, or lint plus build for a budget file. @param {string[]} docs @param {string[]} budget */
+function docsPlan(docs, budget) {
+  if (!budget.length)
+    return lintOnlyPlan(`docs or markdown only (${plural(docs.length, 'file')}): lint only`);
+  const reason = `size or perf budget changed (${budget.join(', ')}): build and size budget only, no unit or e2e selection change`;
+  return { ...lintOnlyPlan(reason), runBuild: true };
+}
+
 /** Source, e2e and other files; markdown nobody imports is documentation. @param {string[]} changed @param {Map<string, Set<string>>} importers */
 function partition(changed, importers) {
   const doc = (/** @type {string} */ f) => isDoc(f) && !importers.get(f)?.size;
@@ -139,15 +148,16 @@ function e2eReason(e) {
  * @param {{files: string[], changed: string[], read: (p: string) => string}} input files = every tracked file
  * @returns {import('./rules.mjs').Plan}
  */
-export function selectPlan({ files, changed, read }) {
-  if (changed.length === 0) return fullPlan('no changed files found: running everything');
+export function selectPlan({ files, changed: all, read }) {
+  const budget = all.filter((f) => BUILD_ONLY.test(f));
+  const changed = all.filter((f) => !BUILD_ONLY.test(f));
+  if (all.length === 0) return fullPlan('no changed files found: running everything');
   const why = pathReason(changed);
   if (why) return fullPlan(why);
   const { importers, incomplete } = buildGraph(files, read);
   const { src, e2e, rest } = partition(changed, importers);
   if (rest.length) return fullPlan(`unmapped path \`${rest[0]}\`: running everything`);
-  if (!src.length && !e2e.length)
-    return lintOnlyPlan(`docs or markdown only (${plural(changed.length, 'file')}): lint only`);
+  if (!src.length && !e2e.length) return docsPlan(changed, budget);
   if (incomplete.length)
     return fullPlan(`import graph incomplete (${incomplete[0]}): running everything`);
 

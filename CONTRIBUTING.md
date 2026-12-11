@@ -24,7 +24,8 @@ Binding docs live in the `docs` repo: `ci-cd.md`, `features/F26-ui-shell-sync-en
 
 A pull request runs only the unit tests and Playwright specs its change can affect (lint, typecheck, build and the size budget always run). Pushes to `main`, the merge queue, `workflow_dispatch` and the scheduled run (03:00 and 18:00 UTC) run everything in all three browsers, and a red scheduled run opens the issue `Scheduled full pipeline failing` (label `scheduled-full`, report-only). Shared files (`package.json`, lockfile, tool configs, `.github/**`, `tools/**`, `scripts/**`, `src/app/**`, `src/element/**`, tokens) and anything the selector cannot map run everything.
 
-- Force a full run with the label `ci:full` or the token `[ci full]` in the PR title or a commit message. Use it when a change reaches further than imports show (a test that reads a file by path, environment-driven behaviour).
+- Force a full run with the label `ci:full` or the token `[ci full]` in the PR title or a commit message. Editing the title alone does not re-run CI: push a commit or use the label. Use it when a change reaches further than imports show (a test that reads a file by path, environment-driven behaviour).
+- A test that reads files by path must be mapped in `PATH_TESTS` (or allowlisted) in `tools/ci/impact/rules.mjs`; a guard test enforces it.
 - Never add path based skips to the workflow by hand: change `tools/ci/impact.mjs` or `tools/ci/impact/` and add a test.
 - The artifact `impact-plan-ci` of each run is the miss log. If a selected PR later breaks something on `main`, compare it with the failure and add a rule or a mapping.
 - Details, rules table and rollback (`CI_IMPACT_MODE`): [.github/workflows/README.md](.github/workflows/README.md).

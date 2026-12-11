@@ -25,12 +25,42 @@ export const REGISTRY_TESTS = [
 /** Tests that read the catalogues: they run when a file under `locales/` changes. Prefix match. */
 export const LOCALE_TESTS = ['src/platform/i18n/', 'scripts/check-i18n'];
 
+/** Budget files: only the build job (`npm run size`) reads them, so a change runs the build and nothing else. */
+export const BUILD_ONLY = /^(\.size-limit|perf-budget)\.json$/;
+
+/**
+ * Tests that read files by path (fs, glob) instead of importing them: the import graph cannot see the link. A changed
+ * file that matches runs these tests. Every test that reads repository files must be here or in FS_ALLOWLIST
+ * (tools/ci/impact/guard.test.js enforces it).
+ */
+export const PATH_TESTS = /** @type {Array<[RegExp, string[]]>} */ ([
+  [/^src\/.*\.css$/, ['src/platform/shell/check-css.test.js', 'tools/dq-css.test.js']],
+  [
+    /^src\/platform\/theme\/[^/]+\.(json|css)$/,
+    ['scripts/check-contrast.test.js', 'src/platform/theme/tokens.test.js'],
+  ],
+  [/^src\/platform\/sync\/schema\.snapshot\.json$/, ['scripts/schema-snapshot.test.js']],
+  [/^src\/platform\/i18n\/[^/]+\.jsx?$/, ['src/platform/i18n/react.test.jsx']],
+  [/^src\/features\/[^/]+\/feature\.js$/, REGISTRY_TESTS],
+  [/^locales\//, [...REGISTRY_TESTS]],
+]);
+
+/** Tests that read repository files but need no mapping, with the reason. */
+export const FS_ALLOWLIST = /** @type {Record<string, string>} */ ({
+  'src/platform/shell/rac-shadow.test.js': 'reads package.json, which is a FULL path',
+  'scripts/build-shortcuts.test.js':
+    'runs the script on temporary files; scripts/** is a FULL path',
+  'scripts/check-i18n-icu.test.js': 'builds a temporary locales tree; scripts/** is a FULL path',
+  'scripts/check-i18n.test.js': 'builds a temporary locales tree; scripts/** is a FULL path',
+  'scripts/gen-third-party-notices.test.js': 'works on in-memory data; scripts/** is a FULL path',
+  'scripts/check-token-usage.test.js': 'works on in-memory css; scripts/** is a FULL path',
+});
+
 /** Paths whose change can alter every suite: FULL. [pattern, why] */
 export const SHARED = /** @type {Array<[RegExp, string]>} */ ([
   [/^package(-lock)?\.json$/, 'dependencies'],
   [/^(vite|vitest|playwright|eslint)\.config\.[cm]?js$/, 'tool configuration'],
   [/^(js|ts)config[^/]*\.json$/, 'type configuration'],
-  [/^(\.size-limit|perf-budget)\.json$/, 'size or perf budget'],
   [/^\.(tool-versions|prettierrc[^/]*|prettierignore|editorconfig|gitignore)$/, 'tooling files'],
   [/^\.github\//, 'CI configuration'],
   [/^(tools|scripts|eslint-rules)\//, 'build, lint and CI tooling'],
