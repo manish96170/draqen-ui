@@ -1,0 +1,78 @@
+name: select
+description: >-
+  Decides which CI suites a pull request runs (tools/ci/impact.mjs). Every other event runs everything. Needs a checkout
+  with full history (fetch-depth 0). Never fails the job: any error is answered with a full run.
+inputs:
+  event: { description: github.event_name, required: true }
+  base: { description: pull request base commit, required: false, default: '' }
+  head: { description: pull request head commit, required: false, default: 'HEAD' }
+  labels: { description: comma separated pull request labels, required: false, default: '' }
+  title: { description: pull request title, required: false, default: '' }
+  mode:
+    {
+      description: 'select (enforce), shadow (compute and report, run everything) or full; anything else runs everything',
+      required: false,
+      default: '',
+    }
+outputs:
+  full: { description: everything runs, value: '${{ steps.impact.outputs.full }}' }
+  run_unit: { description: unit job, value: '${{ steps.impact.outputs.run_unit }}' }
+  run_e2e_smoke:
+    { description: Playwright on Chromium, value: '${{ steps.impact.outputs.run_e2e_smoke }}' }
+  run_e2e_browsers:
+    {
+      description: Playwright on Firefox and WebKit,
+      value: '${{ steps.impact.outputs.run_e2e_browsers }}',
+    }
+  run_build: { description: build and size budget, value: '${{ steps.impact.outputs.run_build }}' }
+  unit_scope:
+    {
+      description: 'all, empty (none) or the test files of the unit job',
+      value: '${{ steps.impact.outputs.unit_scope }}',
+    }
+  e2e_specs:
+    {
+      description: 'all, empty (none) or the spec files of the Chromium e2e job',
+      value: '${{ steps.impact.outputs.e2e_specs }}',
+    }
+  mode: { description: the mode in effect, value: '${{ steps.impact.outputs.mode }}' }
+  computed:
+    {
+      description: the computed plan as one line of JSON (what select mode would enforce),
+      value: '${{ steps.impact.outputs.computed }}',
+    }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version-file: .tool-versions }
+    - name: select (record the decision in the job summary)
+      id: impact
+      shell: bash
+      env:
+        EVENT: ${{ inputs.event }}
+        BASE: ${{ inputs.base }}
+        HEAD_SHA: ${{ inputs.head }}
+        LABELS: ${{ inputs.labels }}
+        PR_TITLE: ${{ inputs.title }}
+        MODE: ${{ inputs.mode }}
+        PLAN: ${{ runner.temp }}/impact-plan.json
+      run: |
+        if ! node tools/ci/impact.mjs --event "$EVENT" --base "$BASE" --head "$HEAD_SHA" --labels "$LABELS" --title "$PR_TITLE" \
+            --mode "$MODE" --plan "$PLAN" --output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"; then
+          echo "::warning::tools/ci/impact.mjs failed: running everything"
+          {
+            echo "full=true"; echo "run_unit=true"; echo "run_e2e_smoke=true"; echo "run_e2e_browsers=true"
+            echo "run_build=true"; echo "unit_scope=all"; echo "e2e_specs=all"; echo "mode=full"
+          } >> "$GITHUB_OUTPUT"
+          echo "### Test selection: impact tool failed, FULL run" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: miss log (the computed plan, to compare with what the PR needed)
+      if: always()
+      continue-on-error: true
+      uses: actions/upload-artifact@v4
+      with:
+        name: impact-plan-${{ github.workflow }}
+        path: ${{ runner.temp }}/impact-plan.json
+        if-no-files-found: ignore
+        retention-days: 30

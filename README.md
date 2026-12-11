@@ -26,6 +26,7 @@ Work is split by path so that lanes rarely touch the same files. Ownership is in
 - **Shared files** (`package.json`, `package-lock.json`, `locales/**`, `.github/**`) have a single owner, so keep changes to them small and separate from feature work. Add dependencies in their own PR.
 - **Strings:** a feature writes only keys in its own namespace, `locales/en/<ns>.json` first. `npm run check:i18n` checks key shape and parity with `en`.
 - **Before a PR:** run `npm ci`, `npm run lint`, `npm test`, `npm run build` and `npm run size`. CI runs the same, plus `npm run test:e2e`. Node is pinned in `.tool-versions`.
+- **CI selection:** a PR runs only the tests its change can affect; `main`, the merge queue and the 03:00/18:00 UTC schedule run everything. Label `ci:full` or `[ci full]` forces a full run. See [.github/workflows/README.md](.github/workflows/README.md).
 
 ## `<draqen-app>`: mount modes, browsers and host side effects
 
