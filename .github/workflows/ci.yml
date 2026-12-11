@@ -93,7 +93,7 @@ jobs:
         run: npm ci
       - if: env.RUN != 'false'
         run: |
-          if [ -z "$UNIT_SCOPE" ] || [ "$UNIT_SCOPE" = all ]; then npm test; else npm test -- $UNIT_SCOPE; fi
+          if [ -z "$UNIT_SCOPE" ] || [ "$UNIT_SCOPE" = all ]; then npm test; else read -ra files <<< "$UNIT_SCOPE"; npm test -- "${files[@]}"; fi
 
   build: # stage 6: library + standalone, bundle budget 180 KB gz (warn 160)
     needs: [lint, select]
@@ -150,7 +150,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - if: env.RUN != 'false'
         run: |
-          if [ -z "$E2E_SPECS" ] || [ "$E2E_SPECS" = all ]; then npm run test:e2e; else npm run test:e2e -- $E2E_SPECS; fi
+          if [ -z "$E2E_SPECS" ] || [ "$E2E_SPECS" = all ]; then npm run test:e2e; else read -ra specs <<< "$E2E_SPECS"; npm run test:e2e -- "${specs[@]}"; fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright-report, path: playwright-report }
