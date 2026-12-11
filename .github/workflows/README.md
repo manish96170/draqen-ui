@@ -31,6 +31,10 @@ Firefox and WebKit (`e2e-browsers`) run on full runs only. A full run is a push 
 
 FULL happens for: a path no rule maps (a new top-level directory or root file), no changed files, a path with unusual characters, an import the scanner cannot resolve or a computed `import()` inside `src/` (the graph would be incomplete), any error of the selector (it never fails the job), an unknown `CI_IMPACT_MODE`, and a failed `select` job (the gates compare with `'false'`, so an empty output runs the suite). A new unmapped path costs time, never coverage. Add a rule with a test in `tools/ci/impact/` when a path should be selective.
 
+### Why `dev/` is not scanned
+
+`dev/` holds the manual host demo (`vite --mode dev` opens `dev/host-demo.html`). No unit test or Playwright spec loads it, and it reaches the app only through `src/main.js`, which is FULL. A change to `dev/**` is FULL, and a `src` change needs no mapping to `dev/`. `guard.test.js` fails if `dev/` gains other `src` imports or a test starts using it; add `dev` to `SCANNED` in `rules.mjs` then.
+
 ### Tests that read files by path
 
 The import graph cannot see a test that reads a file with `fs`. Such a test must be selected explicitly: add the files it reads to `PATH_TESTS` in `tools/ci/impact/rules.mjs`, or list the test in `FS_ALLOWLIST` with the reason (for example it only reads FULL paths or temporary files). `tools/ci/impact/guard.test.js` scans every test for `readFileSync`, `readdirSync`, `existsSync`, `import.meta.glob` and similar, and fails when a test is in neither place.

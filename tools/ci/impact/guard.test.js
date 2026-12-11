@@ -36,4 +36,28 @@ describe('path-scanning tests are covered', () => {
     for (const t of Object.keys(FS_ALLOWLIST))
       expect(files, `FS_ALLOWLIST names a missing test ${t}`).toContain(t);
   });
+
+  // dev/ is a manual dev-server demo (`vite --mode dev` opens dev/host-demo.html). No test loads it and it is not
+  // scanned (SCANNED); a change to dev/ is FULL. This holds only while dev/ reaches platform code solely through
+  // src/main.js, which is FULL by rule. If dev/ grows its own imports or a test starts using it, scan it instead.
+  it('dev/ stays an untested demo that only reaches src through src/main.js', () => {
+    const dev = files.filter((f) => f.startsWith('dev/') && /\.(m?jsx?|html)$/.test(f));
+    expect(dev.length).toBeGreaterThan(0);
+    const imp = /(?:from\s*|import\s*\(?\s*)['"]([^'"]+)['"]|src=["']([^"']+)["']/g;
+    for (const f of dev) {
+      for (const m of readFileSync(f, 'utf8').matchAll(imp)) {
+        const spec = m[1] ?? m[2];
+        if (/^(https?:)?\/\//.test(spec) || !/src\//.test(spec)) continue;
+        expect(spec, `${f} imports ${spec}: scan dev/ in rules.mjs SCANNED`).toMatch(
+          /^\/src\/main\.js$/,
+        );
+      }
+    }
+    const users = files
+      .filter((f) => isTest(f) || f.startsWith('e2e/'))
+      .filter(
+        (f) => /\bdev\/|host-demo/.test(readFileSync(f, 'utf8')) && !f.startsWith('tools/ci/'),
+      );
+    expect(users, 'a test uses dev/: add dev/ to SCANNED').toEqual([]);
+  });
 });
