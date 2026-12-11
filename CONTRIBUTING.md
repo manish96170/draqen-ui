@@ -41,7 +41,9 @@ ADR index: `docs/ADR.md`.
 - HTML goes through `platform/sanitize` only; font sizes are `rem` tokens; Enter-submit uses `useImeSafeEnter`.
 
 ## Code intelligence (GitNexus)
+
 Phase A, advisory.
+
 - GitNexus is advisory: callers, execution flows and file-import blast radius for Go and JS. It never decides which tests run.
 - It does not see SQL, YAML, contract or build-tag couplings. Those stay with `tools/ci/impact` and the CI selector.
 - Index only in your own worktree or clone, never in the shared main checkout. The index (`.gitnexus/`) is local and never committed.
