@@ -22,6 +22,8 @@ export const REGISTRY_TESTS = [
   'scripts/gen-feature-registry.test.js',
   'scripts/registry-bundle.test.js',
 ];
+/** Tests that run the i18n checker on the real repo; it derives namespace owners from the feature manifests. */
+export const I18N_REPO_TESTS = ['scripts/check-i18n.test.js'];
 /** Tests that read the catalogues: they run when a file under `locales/` changes. Prefix match. */
 export const LOCALE_TESTS = ['src/platform/i18n/', 'scripts/check-i18n'];
 
@@ -41,7 +43,7 @@ export const PATH_TESTS = /** @type {Array<[RegExp, string[]]>} */ ([
   ],
   [/^src\/platform\/sync\/schema\.snapshot\.json$/, ['scripts/schema-snapshot.test.js']],
   [/^src\/platform\/i18n\/[^/]+\.jsx?$/, ['src/platform/i18n/react.test.jsx']],
-  [/^src\/features\/[^/]+\/feature\.js$/, REGISTRY_TESTS],
+  [/^src\/features\/[^/]+\/feature\.js$/, [...REGISTRY_TESTS, ...I18N_REPO_TESTS]],
   [/^locales\//, [...REGISTRY_TESTS]],
 ]);
 
@@ -53,13 +55,14 @@ export const FS_ALLOWLIST = /** @type {Record<string, string>} */ ({
   'scripts/check-i18n-icu.test.js': 'builds a temporary locales tree; scripts/** is a FULL path',
   'scripts/check-i18n.test.js': 'builds a temporary locales tree; scripts/** is a FULL path',
   'scripts/gen-third-party-notices.test.js': 'works on in-memory data; scripts/** is a FULL path',
-  'scripts/check-token-usage.test.js': 'works on in-memory css; scripts/** is a FULL path',
+  'scripts/check-token-usage.test.js':
+    "also runs the CLI on the repository's css; safe because `npm run lint` always runs check:token-usage; scripts/** is a FULL path",
 });
 
 /** Paths whose change can alter every suite: FULL. [pattern, why] */
 export const SHARED = /** @type {Array<[RegExp, string]>} */ ([
   [/^package(-lock)?\.json$/, 'dependencies'],
-  [/^(vite|vitest|playwright|eslint)\.config\.[cm]?js$/, 'tool configuration'],
+  [/^(vite|vitest|playwright|playwright\.vrt|eslint)\.config\.[cm]?js$/, 'tool configuration'],
   [/^(js|ts)config[^/]*\.json$/, 'type configuration'],
   [/^\.(tool-versions|prettierrc[^/]*|prettierignore|editorconfig|gitignore)$/, 'tooling files'],
   [/^\.github\//, 'CI configuration'],
