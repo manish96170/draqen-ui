@@ -29,7 +29,7 @@ const setLocale = async (page, locale) => {
     const r = await /** @type {any} */ (window).__i18n.setLocale(l);
     return { ok: r.ok, locale: /** @type {any} */ (window).__i18n.locale };
   }, locale);
-  // setLocale resolves before React commits the new dir/lang (seen in webkit): wait for the DOM.
+  // Wait until the root shows the new locale, so a late write by another binding cannot go unnoticed here.
   await page.waitForFunction((l) => {
     const app = document.querySelector('draqen-app');
     return (app?.shadowRoot ?? app)?.querySelector('.dq-root')?.getAttribute('lang') === l;
