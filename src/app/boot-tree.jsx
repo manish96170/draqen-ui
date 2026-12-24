@@ -2,7 +2,16 @@ import { AuthGate } from '@/features/auth/gate/AuthGate.jsx';
 import { RootBoundary } from '@/platform/errors/RootBoundary.jsx';
 import { Providers } from '@/platform/shell/Providers.jsx';
 import { Shell } from '@/platform/shell/Shell.jsx';
+import { useSelector } from '@/platform/store/react.js';
+import { selectSession } from '@/platform/store/session.js';
+import { isStaff } from '@/platform/menus/model.js';
 import { emit } from './boot-services.js';
+
+/** The shell with the layout of the signed-in member type. @param {import('react').ComponentProps<typeof Shell>} props */
+function ConnectedShell(props) {
+  const memberType = useSelector(selectSession)?.memberType;
+  return <Shell layout={isStaff(memberType) ? 'staff' : 'customer'} {...props} />;
+}
 
 // The React tree of one app element: providers, root error boundary, auth gate, shell.
 /** @param {{ p: import('./boot.jsx').AppProps, ctx: import('./boot.jsx').BootContext, services: ReturnType<typeof import('./boot-input.js').createAppServices>,
@@ -22,7 +31,7 @@ export function Tree({ p, ctx, services, i18n, installStyle }) {
     >
       <RootBoundary onError={(detail) => emit(ctx.rootEl, 'draqen:error', detail)}>
         <AuthGate service={auth}>
-          <Shell
+          <ConnectedShell
             mode={p.mode}
             mount={ctx.mount}
             debug={p.debug}

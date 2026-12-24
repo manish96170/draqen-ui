@@ -5,6 +5,7 @@ import { CommandRegistryContext } from '@/platform/command-context/use-command-c
 import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
 import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useT } from '@/platform/i18n/react.js';
+import { HistoryProvider } from './history-context.jsx';
 import { Sidebar } from './Sidebar/Sidebar.jsx';
 import { TopBar } from './TopBar/TopBar.jsx';
 import { useNavDrawer } from './use-nav-drawer.js';
@@ -12,11 +13,13 @@ import { useShellNav } from './use-shell-nav.js';
 
 // React Aria widgets are lazy: the shell chunk stays small and widgets load on first use.
 const ProbeDialog = lazy(() => import('./ProbeDialog.jsx'));
+// The customer frame only loads for customers and guests.
+const CustomerLayout = lazy(() => import('./layouts/CustomerLayout.jsx'));
 
 /**
  * @typedef {{ topBar?: import('react').ReactNode, settings?: import('react').ReactNode,
- *   footer?: import('react').ReactNode }} ShellSlots
- * `topBar` fills the end of the top bar, `settings` the bottom of the sidebar (default: a link to the first
+ *   footer?: import('react').ReactNode, bottom?: import('react').ReactNode }} ShellSlots
+ * `bottom` is the place of the phone bottom bar of the customer layout (F26-U23). `topBar` fills the end of the top bar, `settings` the bottom of the sidebar (default: a link to the first
  * settings page of the registry), `footer` the footer (the footer is hidden while the slot is empty).
  */
 
@@ -64,14 +67,13 @@ function Overlays({ commands, namespaces, describe }) {
 }
 
 /**
- * App frame: top bar, sidebar fed by the registry nav items, main outlet and footer slot.
- * `debug` renders a probe dialog used by the e2e suite (overlay and focus-trap check).
+ * Staff frame: top bar, sidebar fed by the registry nav items, main outlet and footer slot.
  * @param {{ mode: string, mount: string, debug: boolean, slots?: ShellSlots,
  *   nav?: import('./nav.js').ShellNav, commands?: import('@/platform/command/registry.js').CommandRegistry,
  *   namespaces?: () => string[], layoutStore?: import('./Sidebar/layout-store.js').LayoutStore,
  *   describe?: (id: string) => import('@/platform/chrome/shortcut-help-model.js').ActionInfo | undefined }} props
  */
-export function Shell({
+function StaffShell({
   mode,
   mount,
   debug,
@@ -120,5 +122,39 @@ export function Shell({
         <Overlays commands={commands} namespaces={namespaces} describe={describe} />
       ) : null}
     </div>
+  );
+}
+
+/**
+ * App frame. `layout` picks the staff frame (default) or the customer frame (F26 9.8.4); both record the
+ * navigation history. `debug` renders a probe dialog used by the e2e suite (overlay and focus-trap check).
+ * @param {import('react').ComponentProps<typeof StaffShell> & { layout?: 'staff' | 'customer',
+ *   historyKv?: import('./history-store.js').Kv }} props
+ */
+export function Shell({ layout = 'staff', historyKv, ...props }) {
+  return (
+    <HistoryProvider kv={historyKv}>
+      {layout === 'customer' ? <CustomerShell {...props} /> : <StaffShell {...props} />}
+    </HistoryProvider>
+  );
+}
+
+/** @param {import('react').ComponentProps<typeof StaffShell>} props */
+function CustomerShell({ mode, mount, slots, commands, namespaces, describe }) {
+  return (
+    <Suspense fallback={null}>
+      <CustomerLayout
+        mode={mode}
+        mount={mount}
+        slots={slots}
+        commands={commands}
+        footer={<ShellFooter>{slots?.footer}</ShellFooter>}
+        overlays={(limited) => (
+          <Overlays commands={limited} namespaces={namespaces} describe={describe} />
+        )}
+      >
+        <Outlet commands={commands} />
+      </CustomerLayout>
+    </Suspense>
   );
 }

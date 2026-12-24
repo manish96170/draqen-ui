@@ -12,7 +12,7 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx';
 import { isStaff } from './model.js';
 import menusCss from './menus.css?dq';
 
-/** @param {{ kind: 'top' | 'bottom' | 'help', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+/** @param {{ kind: 'top' | 'bottom' | 'help' | 'customer', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
 export default function Menus({ kind, commands, settingsTo }) {
   const session = useSelector(selectSession);
   if (session?.status !== 'ready') return null;
@@ -20,6 +20,7 @@ export default function Menus({ kind, commands, settingsTo }) {
   if (kind === 'help' && commands)
     return <HelpMenu session={session} staff={staff} commands={commands} />;
   if (kind === 'bottom') return <UserMenu session={session} staff={staff} />;
+  if (kind === 'customer' && commands) return <Customer session={session} commands={commands} />;
   return <Top session={session} staff={staff} commands={commands} settingsTo={settingsTo} />;
 }
 
@@ -31,6 +32,20 @@ function Top({ session, staff, commands, settingsTo }) {
       <MenusHost session={session} staff={staff} commands={commands} settingsTo={settingsTo} />
       {staff ? <WorkspaceMenu session={session} settingsTo={settingsTo} /> : null}
       <WorkspaceSwitcher session={session} />
+      <LogoutPrompt />
+    </>
+  );
+}
+
+/** Help and profile menus of the customer top bar, with the host and dialogs they need (no sidebar renders `Top`).
+ * @param {{ session: any, commands: import('@/platform/command/registry.js').CommandRegistry }} props */
+function Customer({ session, commands }) {
+  useInstallStyles('menus', menusCss);
+  return (
+    <>
+      <MenusHost session={session} staff={false} commands={commands} />
+      <HelpMenu session={session} staff={false} commands={commands} />
+      <UserMenu session={session} staff={false} placement="bottom end" />
       <LogoutPrompt />
     </>
   );
