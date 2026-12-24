@@ -1,0 +1,62 @@
+.dq-popover {
+  box-sizing: border-box;
+  min-width: 10rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-lg);
+  box-shadow: var(--dq-shadow-2);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  z-index: var(--dq-z-popover);
+}
+
+.dq-popover[data-match-width] {
+  min-width: var(--trigger-width);
+}
+
+.dq-popover[data-entering] {
+  animation: dq-popover-in var(--dq-dur-base) var(--dq-ease-out);
+}
+
+.dq-popover[data-exiting] {
+  opacity: 0;
+  animation: dq-popover-out var(--dq-dur-fast) var(--dq-ease-in);
+}
+
+.dq-popover__dialog {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+@keyframes dq-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes dq-popover-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-popover[data-entering],
+  .dq-popover[data-exiting] {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-popover {
+    border-color: CanvasText;
+  }
+}

@@ -2,5 +2,6 @@
   "a11y.avatar.aria": "{name}",
   "a11y.avatar.stack.aria": "{count, plural, one {# person} other {# people}}: {names}",
   "a11y.chip.remove.aria": "Remove {label}",
+  "a11y.overlay.close.aria": "Close",
   "a11y.shortcut.aria": "Shortcut: {keys}"
 }
