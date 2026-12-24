@@ -1,11 +1,30 @@
 /** @typedef {{ id: string, title: string, parentId?: string | null, icon?: string }} TreeNode */
 
+const cache = new WeakMap();
+
+/** Parent and id indexes of a node list, built once per array identity. @param {TreeNode[]} nodes @returns {{ byId: Map<string, TreeNode>, kids: Map<string | null, TreeNode[]> }} */
+export function indexOf(nodes) {
+  let hit = cache.get(nodes);
+  if (!hit) {
+    hit = { byId: new Map(), kids: new Map() };
+    for (const n of nodes) {
+      hit.byId.set(n.id, n);
+      const p = n.parentId ?? null;
+      const list = hit.kids.get(p);
+      if (list) list.push(n);
+      else hit.kids.set(p, [n]);
+    }
+    cache.set(nodes, hit);
+  }
+  return hit;
+}
+
 /** Children of `parent` (null = roots), in array order. @param {TreeNode[]} nodes @param {string | null} parent */
-export const childrenOf = (nodes, parent) => nodes.filter((n) => (n.parentId ?? null) === parent);
+export const childrenOf = (nodes, parent) => indexOf(nodes).kids.get(parent) ?? [];
 
 /** True when `id` is `ancestor` or sits under it. @param {TreeNode[]} nodes @param {string} id @param {string} ancestor */
 export function isWithin(nodes, id, ancestor) {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const { byId } = indexOf(nodes);
   for (let n = byId.get(id), guard = nodes.length; n && guard >= 0; guard -= 1) {
     if (n.id === ancestor) return true;
     n = n.parentId ? byId.get(n.parentId) : undefined;
@@ -40,7 +59,8 @@ export function indentTarget(nodes, n) {
 /** New parent for an outdent: the grandparent node (null = root), `undefined` when already at the root. @param {TreeNode[]} nodes @param {TreeNode} n @returns {TreeNode | null | undefined} */
 export function outdentTarget(nodes, n) {
   if (!n.parentId) return undefined;
-  const parent = nodes.find((x) => x.id === n.parentId);
+  const { byId } = indexOf(nodes);
+  const parent = byId.get(n.parentId);
   if (!parent) return undefined;
-  return nodes.find((x) => x.id === parent.parentId) ?? null;
+  return (parent.parentId && byId.get(parent.parentId)) || null;
 }

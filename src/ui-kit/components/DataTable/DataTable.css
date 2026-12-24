@@ -65,7 +65,7 @@
   box-sizing: border-box;
   align-items: center;
   gap: var(--dq-space-3);
-  min-width: 0;
+  min-width: var(--dq-hit-min);
   min-height: var(--dq-hit-min);
   margin: 0;
   padding: 0;

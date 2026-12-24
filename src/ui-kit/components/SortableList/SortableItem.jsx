@@ -5,7 +5,7 @@ import { Icon } from '../Icon/index.jsx';
  * keyboard users move rows with the item itself or the up/down buttons.
  * @param {{ id: string, index: number, total: number, drag: { from: number, over: number } | null,
  *   itemProps: Record<string, unknown>, buttons: import('react').ReactNode,
- *   onDrag: { start: (i: number) => void, track: (y: number) => void, end: (commit: boolean) => void },
+ *   onDrag: { start: (i: number, y: number) => void, track: (y: number) => void, end: (commit: boolean) => void },
  *   children?: import('react').ReactNode }} p
  */
 export function SortableItem({ index, total, drag, itemProps, buttons, onDrag, children }) {
@@ -28,7 +28,7 @@ export function SortableItem({ index, total, drag, itemProps, buttons, onDrag, c
           if (e.button > 0) return;
           e.preventDefault();
           e.currentTarget.setPointerCapture?.(e.pointerId);
-          onDrag.start(index);
+          onDrag.start(index, e.clientY);
         }}
         onPointerMove={(e) => onDrag.track(e.clientY)}
         onPointerUp={() => onDrag.end(true)}

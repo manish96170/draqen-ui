@@ -4,14 +4,25 @@ import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './TreeView.css?dq';
 import { TreeRow } from './TreeRow.jsx';
-import { childrenOf } from './tree-model.js';
+import { childrenOf, indentTarget, indexOf, outdentTarget } from './tree-model.js';
 import { treeKey } from './useTreeKeys.js';
 import { useTreeDrag } from './useTreeDrag.js';
 import { useTreeState } from './useTreeState.js';
 
 /** Per-row state and handlers for TreeRow. @param {string} id @param {any} c */
-function rowState(id, { st, drag, selectedId, readOnly, onSelect }) {
+function rowState(id, { st, drag, selectedId, readOnly, onSelect, nodes }) {
+  const n = indexOf(nodes).byId.get(id);
   return {
+    moves:
+      readOnly || !n
+        ? null
+        : {
+            name: n.title,
+            canIndent: indentTarget(nodes, n) !== undefined,
+            canOutdent: outdentTarget(nodes, n) !== undefined,
+            onIndent: () => st.indent(n),
+            onOutdent: () => st.outdent(n),
+          },
     open: st.open.has(id),
     selected: id === selectedId,
     over: drag.drag?.over === id,
@@ -72,7 +83,7 @@ export function TreeView(props) {
             row={row}
             hasKids={childrenOf(nodes, row.node.id).length > 0}
             active={row.node.id === stop}
-            {...rowState(row.node.id, { st, drag, selectedId, readOnly, onSelect })}
+            {...rowState(row.node.id, { st, drag, selectedId, readOnly, onSelect, nodes })}
           />
         ))}
       </div>

@@ -1,4 +1,5 @@
 import { useT } from '@/platform/i18n/react.js';
+import { TreeMoves } from './TreeMoves.jsx';
 import { Icon } from '../Icon/index.jsx';
 
 /**
@@ -6,7 +7,7 @@ import { Icon } from '../Icon/index.jsx';
  * convenience (`tabIndex` -1): keyboard users expand with Right and collapse with Left.
  * @param {{ row: { node: any, level: number, index: number, size: number }, open: boolean, hasKids: boolean,
  *   active: boolean, selected: boolean, over: boolean, dragging: boolean, draggable: boolean,
- *   onToggle: () => void, onSelect: () => void, dragProps: Record<string, unknown> }} p
+ *   onToggle: () => void, onSelect: () => void, dragProps: Record<string, unknown>, moves?: import('react').ComponentProps<typeof TreeMoves> | null }} p
  */
 export function TreeRow({
   row,
@@ -20,6 +21,7 @@ export function TreeRow({
   onToggle,
   onSelect,
   dragProps,
+  moves,
 }) {
   const t = useT();
   const { node, level, index, size } = row;
@@ -66,6 +68,7 @@ export function TreeRow({
       )}
       <Icon name={node.icon ?? (hasKids ? 'folder' : 'book')} size={14} />
       <span className="dq-tree__label">{node.title}</span>
+      {moves && <TreeMoves {...moves} />}
     </div>
   );
 }

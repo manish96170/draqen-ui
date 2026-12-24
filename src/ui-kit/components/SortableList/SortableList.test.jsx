@@ -76,3 +76,41 @@ describe('SortableList', () => {
     expect(host.textContent).toBe('Nothing to show');
   });
 });
+
+describe('SortableList pointer drag', () => {
+  it('measures rows once per drag, not on every pointermove, and picks the drop slot', async () => {
+    const host = await mountKit(<Demo />);
+    const lis = [...host.querySelectorAll('li')];
+    const spies = lis.map((li, i) => {
+      const fn = vi.fn(() => /** @type {any} */ ({ top: i * 40, bottom: i * 40 + 40, height: 40 }));
+      li.getBoundingClientRect = fn;
+      return fn;
+    });
+    const grip = /** @type {HTMLElement} */ (lis[0].querySelector('.dq-sortable__grip'));
+    const fire = (/** @type {string} */ t, /** @type {number} */ y) =>
+      act(() => {
+        grip.dispatchEvent(
+          Object.assign(new MouseEvent(t, { bubbles: true, clientY: y, button: 0 }), {
+            pointerId: 1,
+          }),
+        );
+      });
+    fire('pointerdown', 20);
+    const after = spies.map((s) => s.mock.calls.length);
+    for (const y of [30, 50, 70, 90]) fire('pointermove', y);
+    expect(spies.map((s) => s.mock.calls.length)).toEqual(after);
+    fire('pointerup', 90);
+    expect(order(host)).toBe('BCA');
+  });
+});
+
+describe('edge autoscroll', () => {
+  it('ramps the speed inside the 48 px band and is 0 elsewhere', async () => {
+    const { edgeSpeed } = await import('./autoscroll.js');
+    const box = { top: 100, bottom: 500 };
+    expect(edgeSpeed(300, box)).toBe(0);
+    expect(edgeSpeed(100, box)).toBeLessThan(0);
+    expect(edgeSpeed(500, box)).toBeGreaterThan(0);
+    expect(Math.abs(edgeSpeed(104, box))).toBeGreaterThan(Math.abs(edgeSpeed(140, box)));
+  });
+});

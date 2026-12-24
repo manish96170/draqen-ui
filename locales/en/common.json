@@ -8,5 +8,7 @@
   "common.table.empty.label": "No rows",
   "common.table.resize.label": "Resize column {name}",
   "common.tree.collapse.label": "Collapse {name}",
-  "common.tree.expand.label": "Expand {name}"
+  "common.tree.expand.label": "Expand {name}",
+  "common.tree.indent.label": "Indent {name}",
+  "common.tree.outdent.label": "Outdent {name}"
 }

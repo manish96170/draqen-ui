@@ -4,11 +4,11 @@ import { KEY_STEP, MIN_WIDTH } from './useColumnWidths.js';
 
 /**
  * Column resize handle: a focusable separator (`aria-valuenow` is the width in px). Left and Right arrows resize
- * by 8 px (mirrored in RTL), Home resets to the minimum; pointer drag uses pointer capture, so it works inside
+ * by 8 px (mirrored in RTL), Home resets to the minimum; Up, Down and End bubble to the header's roving focus; pointer drag uses pointer capture, so it works inside
  * a shadow root. The hit area is `--dq-hit-min` wide with a thin visible line.
- * @param {{ name: string, width: number, min?: number, onResize: (w: number) => void }} props
+ * @param {{ name: string, width: number, min?: number, onResize: (w: number) => void, tabIndex?: number, hctl?: string }} props
  */
-export function ResizeHandle({ name, width, min = MIN_WIDTH, onResize }) {
+export function ResizeHandle({ name, width, min = MIN_WIDTH, onResize, tabIndex = 0, hctl }) {
   const t = useT();
   const drag = useRef(/** @type {{ x: number, w: number, dir: number } | null} */ (null));
   const onKeyDown = (/** @type {import('react').KeyboardEvent<HTMLElement>} */ e) => {
@@ -26,7 +26,8 @@ export function ResizeHandle({ name, width, min = MIN_WIDTH, onResize }) {
     // biome-ignore lint/a11y/useSemanticElements: a focusable separator is the ARIA window-splitter pattern
     <div
       role="separator"
-      tabIndex={0}
+      tabIndex={tabIndex}
+      data-hctl={hctl}
       aria-orientation="vertical"
       aria-label={t('common.table.resize.label', { name })}
       aria-valuenow={width}

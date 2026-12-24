@@ -1,6 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { useReorderAnnouncer } from '@/platform/dnd/useReorderAnnouncer.js';
-import { childrenOf, flatten, isWithin } from './tree-model.js';
+import {
+  childrenOf,
+  flatten,
+  indentTarget,
+  indexOf,
+  isWithin,
+  outdentTarget,
+} from './tree-model.js';
 
 /** Open node ids and a toggle. @param {import('./tree-model.js').TreeNode[]} nodes @param {string[]} collapsed */
 function useOpen(nodes, collapsed) {
@@ -20,6 +27,22 @@ function useOpen(nodes, collapsed) {
       return next;
     });
   return { open, toggle };
+}
+
+/** Indent and outdent of one node, shared by keys and buttons. @param {{ nodes: any[], toggle: (id: string, v: boolean) => void, move: (n: any, p: any) => void }} o */
+function useReparent({ nodes, toggle, move }) {
+  return {
+    indent: (/** @type {any} */ n) => {
+      const target = indentTarget(nodes, n);
+      if (!target) return;
+      toggle(target.id, true);
+      move(n, target);
+    },
+    outdent: (/** @type {any} */ n) => {
+      const target = outdentTarget(nodes, n);
+      if (target !== undefined) move(n, target);
+    },
+  };
 }
 
 /**
@@ -50,13 +73,16 @@ export function useTreeState({ nodes, collapsed, readOnly, onMove }) {
     requestAnimationFrame(() => focusRow(n.id));
   };
   const nest = (/** @type {string} */ id, /** @type {string} */ targetId) => {
-    const n = nodes.find((x) => x.id === id);
-    const target = nodes.find((x) => x.id === targetId);
+    const n = indexOf(nodes).byId.get(id);
+    const target = indexOf(nodes).byId.get(targetId);
     if (!n || !target || isWithin(nodes, targetId, id) || n.parentId === targetId) return;
     toggle(targetId, true);
     move(n, target);
   };
+  const { indent, outdent } = useReparent({ nodes, toggle, move });
   return {
+    indent,
+    outdent,
     root,
     open: /** @type {Set<string>} */ (open),
     rows,

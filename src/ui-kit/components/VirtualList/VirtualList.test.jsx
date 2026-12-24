@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import css from './VirtualList.css?dq';
 import { axeViolations } from '../../test/axe.js';
@@ -66,5 +67,48 @@ describe('VirtualList', () => {
     expect(css.shadow).not.toMatch(/(^|[;{\s])(position|top|left|inset)\s*:/m);
     expect(css.shadow).toMatch(/\.dq-vl__row:focus-visible/);
     expect(css.shadow).toMatch(/forced-colors/);
+  });
+
+  it('tracks the active row by key and keeps focus when data is inserted above it', async () => {
+    /** @type {(fn: (l: string[]) => string[]) => void} */
+    let change = () => {};
+    const Keyed = () => {
+      const [ids, setIds] = useState(Array.from({ length: 300 }, (_, i) => `id${i}`));
+      change = setIds;
+      return (
+        <VirtualList
+          label="Rows"
+          count={ids.length}
+          rowHeight={32}
+          rowKey={(i) => ids[i]}
+          renderRow={(i) => ids[i]}
+        />
+      );
+    };
+    const host = await mountKit(<Keyed />);
+    focus(/** @type {HTMLElement} */ (host.querySelector('[data-row="2"]')));
+    expect(document.activeElement?.textContent).toBe('id2');
+    act(() => change((l) => ['new0', 'new1', ...l]));
+    expect(document.activeElement?.textContent).toBe('id2');
+    expect(document.activeElement?.getAttribute('data-row')).toBe('4');
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+    act(() => change((l) => l.filter((x) => x !== 'id0' && x !== 'new0')));
+    expect(document.activeElement?.textContent).toBe('id2');
+  });
+
+  it('scrolls the window and keeps the active row mounted and focusable', async () => {
+    const host = await mountKit(<List />);
+    const box = /** @type {HTMLElement} */ (host.querySelector('.dq-vl'));
+    focus(/** @type {HTMLElement} */ (host.querySelector('[data-row="0"]')));
+    Object.defineProperty(box, 'clientHeight', { configurable: true, value: 320 });
+    box.scrollTop = 32 * 400;
+    await act(async () => {
+      box.dispatchEvent(new Event('scroll'));
+      await new Promise((r) => requestAnimationFrame(r));
+    });
+    expect(host.querySelector('[data-row="400"]')).not.toBeNull();
+    const kept = host.querySelector('[data-row="0"]');
+    expect(kept?.getAttribute('tabindex')).toBe('0');
+    expect(rows(host).length).toBeLessThan(60);
   });
 });

@@ -82,6 +82,26 @@ describe('TreeView', () => {
     expect(document.activeElement).toBe(item(host, 'd'));
   });
 
+  it('offers Indent and Outdent buttons as a single-pointer alternative to drag', async () => {
+    onMove.mockClear();
+    const host = await mountKit(<Demo />);
+    const btn = (/** @type {string} */ l) =>
+      /** @type {HTMLElement} */ (host.querySelector(`button[aria-label="${l}"]`));
+    expect(btn('Indent Handbook').hasAttribute('disabled')).toBe(true);
+    expect(btn('Outdent Release').hasAttribute('disabled')).toBe(false);
+    expect(btn('Indent Release').hasAttribute('disabled')).toBe(true);
+    act(() => btn('Indent Design').click());
+    expect(onMove).toHaveBeenLastCalledWith('d', 'a');
+    await tick();
+    act(() => btn('Outdent Design').click());
+    expect(onMove).toHaveBeenLastCalledWith('d', null);
+  });
+
+  it('has no move buttons in readOnly', async () => {
+    const host = await mountKit(<Demo readOnly />);
+    expect(host.querySelector('button[aria-label^="Indent"]')).toBeNull();
+  });
+
   it('does not move in readOnly', async () => {
     onMove.mockClear();
     const host = await mountKit(<Demo readOnly />);
@@ -124,6 +144,17 @@ describe('TreeView', () => {
     const host = await mountKit(<Demo />);
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe('Collapse Handbook');
     expect(await axeViolations(host)).toEqual([]);
+  });
+
+  it('handles a large tree without repeated full scans', async () => {
+    const big = Array.from({ length: 3000 }, (_, i) => ({
+      id: `n${i}`,
+      title: `N${i}`,
+      parentId: i % 10 === 0 ? null : `n${i - (i % 10)}`,
+    }));
+    const t0 = performance.now();
+    await mountKit(<TreeView label="Big" nodes={big} />);
+    expect(performance.now() - t0).toBeLessThan(1500);
   });
 
   it('shows the empty text', async () => {

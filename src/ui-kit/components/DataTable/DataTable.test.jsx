@@ -78,6 +78,31 @@ describe('DataTable', () => {
     ).not.toBeNull();
   });
 
+  it('gives the header one tab stop and moves between its controls with arrows', async () => {
+    const host = await mountKit(
+      <T columns={[...columns, { id: 'x', header: 'X', sortable: true }]} />,
+    );
+    const ctl = () => [
+      ...host.querySelectorAll('.dq-table__head button, .dq-table__head [role="separator"]'),
+    ];
+    expect(ctl().filter((c) => c.getAttribute('tabindex') !== '-1')).toHaveLength(1);
+    const first = /** @type {HTMLElement} */ (ctl()[0]);
+    focus(first);
+    press('ArrowRight');
+    expect(document.activeElement).toBe(ctl()[1]);
+    expect(ctl()[1].getAttribute('tabindex')).toBe('0');
+    expect(ctl()[0].getAttribute('tabindex')).toBe('-1');
+    press('ArrowDown');
+    expect(document.activeElement).toBe(ctl()[2]);
+    press('End');
+    expect(document.activeElement).toBe(ctl().at(-1));
+    press('ArrowUp');
+    expect(document.activeElement).toBe(ctl().at(-2));
+    focus(/** @type {HTMLElement} */ (ctl()[3]));
+    press('Home');
+    expect(document.activeElement).toBe(ctl()[0]);
+  });
+
   it('has no axe violations', async () => {
     const host = await mountKit(<T selectedId="r1" sort={{ id: 'name', dir: 'asc' }} />);
     expect(await axeViolations(host)).toEqual([]);
@@ -85,6 +110,9 @@ describe('DataTable', () => {
 
   it('sizes the handle and sort button from --dq-hit-min and sets no positioning', () => {
     expect(/\.dq-table__grip\s*\{[^}]*width:\s*var\(--dq-hit-min\)/.test(css.shadow)).toBe(true);
+    expect(/\.dq-table__sort\s*\{[^}]*min-width:\s*var\(--dq-hit-min\)/.test(css.shadow)).toBe(
+      true,
+    );
     expect(/\.dq-table__sort\s*\{[^}]*min-height:\s*var\(--dq-hit-min\)/.test(css.shadow)).toBe(
       true,
     );

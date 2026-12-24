@@ -1,8 +1,15 @@
+import { useHeaderRoving } from './useHeaderRoving.js';
 import { Icon } from '../Icon/index.jsx';
 import { ResizeHandle } from './ResizeHandle.jsx';
 
 /** @param {'asc' | 'desc' | undefined} dir */
 const ariaSort = (dir) => (dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined);
+
+/** Id of the first header control, which holds the tab stop. @param {any[]} columns */
+const firstControl = (columns) => {
+  const c = columns.find((x) => x.sortable || x.resizable !== false);
+  return c && (c.sortable ? `s:${c.id}` : `r:${c.id}`);
+};
 
 /** @typedef {{ id: string, dir: 'asc' | 'desc' }} Sort */
 
@@ -19,10 +26,17 @@ export const nextSort = (sort, id) => {
  *   onSort?: (s: { id: string, dir: 'asc' | 'desc' } | null) => void, onResize: (id: string, w: number) => void }} props
  */
 export function Header({ columns, widths, sort, onSort, onResize }) {
+  const { tab, onKeyDown, onFocus } = useHeaderRoving(firstControl(columns));
   return (
     // biome-ignore lint/a11y/useFocusableInteractive: header rows are not interactive; the sort button and handle are
     // biome-ignore lint/a11y/useSemanticElements: div grid, see DataTable
-    <div role="row" aria-rowindex={1} className="dq-table__head">
+    <div
+      role="row"
+      aria-rowindex={1}
+      className="dq-table__head"
+      onKeyDown={onKeyDown}
+      onFocus={onFocus}
+    >
       {columns.map((c, i) => {
         const dir = sort && sort.id === c.id ? sort.dir : undefined;
         return (
@@ -39,6 +53,8 @@ export function Header({ columns, widths, sort, onSort, onResize }) {
               <button
                 type="button"
                 className="dq-table__sort"
+                data-hctl={`s:${c.id}`}
+                tabIndex={tab(`s:${c.id}`)}
                 onClick={() => onSort?.(nextSort(sort, c.id))}
               >
                 <span className="dq-table__th-text">{c.header}</span>
@@ -52,6 +68,8 @@ export function Header({ columns, widths, sort, onSort, onResize }) {
                 name={c.label ?? (typeof c.header === 'string' ? c.header : c.id)}
                 width={widths[c.id]}
                 min={c.minWidth}
+                hctl={`r:${c.id}`}
+                tabIndex={tab(`r:${c.id}`)}
                 onResize={(w) => onResize(c.id, w)}
               />
             )}

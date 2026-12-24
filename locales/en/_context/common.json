@@ -46,5 +46,17 @@
     "args": {
       "name": "node title"
     }
+  },
+  "common.tree.indent.label": {
+    "note": "Accessible name of the button that makes a tree node a child of the node above it (the non-drag way to nest).",
+    "args": {
+      "name": "node title"
+    }
+  },
+  "common.tree.outdent.label": {
+    "note": "Accessible name of the button that moves a tree node up one level, out of its parent.",
+    "args": {
+      "name": "node title"
+    }
   }
 }

@@ -55,3 +55,13 @@ The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (al
 - `SortableList`: built on the reorder kit (`@/platform/dnd`): Space lifts, arrows move, Space or Enter drops, Esc cancels, Alt+Arrow moves directly, all announced through `ReorderLiveRegion`. Up and down buttons per row use the same path; a grip handles pointer drag (hit-tested on row midpoints). Not built: virtualised sortable rows.
 - `TreeView`: `role="tree"`, `aria-level/posinset/setsize/expanded/selected`, roving focus. Arrows, Home/End, Right and Left (mirrored in RTL), Alt+Right indents under the previous sibling, Alt+Left outdents; a pointer drag onto a row nests. Moves go to `onMove(id, parentId)` and are announced as "Moved X to position n of m" (the kit's `dnd` message, which does not name the new parent yet).
 - New strings: `common.list.*`, `common.table.*`, `common.tree.*` (with `_context` notes). New contrast pairs: `focus-ring` and `accent-solid` on `bg-selected`.
+
+### Group 4: updates and Deferred
+
+- `VirtualList` tracks the active row by `rowKey` (when given), so inserts, removals and sorts keep the tab stop and DOM focus on the same entity, and the active row stays mounted. Without `rowKey` it falls back to the index.
+- `DataTable` header: sort buttons and resize handles share one tab stop (roving). On a sort button Left/Right (writing direction), Up/Down move between controls; on a handle Up/Down move; Home/End jump to the first/last control (Home on a handle resets its width). Sort buttons are at least `--dq-hit-min` wide.
+- `TreeView` has Indent and Outdent buttons per row (same move and announcement as Alt+Right/Left), the single-pointer alternative to dragging (WCAG 2.5.7); the tree index is built once per `nodes` array, so no repeated full scans.
+- `SortableList` measures row midpoints once per drag and auto-scrolls the nearest scrollable ancestor in a 48 px edge band.
+- **Deferred, `DataTable`:** cell-level grid navigation (arrows across cells, `F2`, `Mod+Home/End`) and inline editing; the body keeps one row-level tab stop. Pinned columns and column reorder.
+- **Deferred, `TreeView`:** virtualisation for trees over 100 visible rows (needs a flat `VirtualList` with `role="tree"` rows and key-based focus; the model already yields a flat row list). Pointer-drag hit-testing still reads row rects per move.
+- **Deferred, `SortableList`:** virtualised rows (pinned dragged item) and Board-style cross-container moves.
