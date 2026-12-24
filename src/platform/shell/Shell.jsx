@@ -46,11 +46,11 @@ function ShellFooter({ children }) {
   );
 }
 
-/** The routed page, with the command registry available to its features. @param {{ commands?: import('@/platform/command/registry.js').CommandRegistry }} props */
-function Outlet({ commands }) {
+/** The routed page, with the command registry available to its features. `slots` fill the outlet's status screens. @param {{ commands?: import('@/platform/command/registry.js').CommandRegistry, slots?: import('react').ComponentProps<typeof RouteOutlet>['slots'] }} props */
+function Outlet({ commands, slots }) {
   return (
     <CommandRegistryContext.Provider value={commands ?? null}>
-      <RouteOutlet />
+      <RouteOutlet slots={slots} />
     </CommandRegistryContext.Provider>
   );
 }
@@ -139,6 +139,18 @@ export function Shell({ layout = 'staff', historyKv, ...props }) {
   );
 }
 
+// The portal routes belong to the portal features; until one registers a tab's route the tab shows Not found.
+const NotFound = lazy(() => import('./layouts/NotFound.jsx'));
+const CUSTOMER_SLOTS = {
+  notfound: (
+    <Suspense fallback={null}>
+      <NotFound />
+    </Suspense>
+  ),
+};
+
+/** @param {import('react').ComponentProps<typeof StaffShell>} props */
+
 /** @param {import('react').ComponentProps<typeof StaffShell>} props */
 function CustomerShell({ mode, mount, slots, commands, namespaces, describe }) {
   return (
@@ -153,7 +165,7 @@ function CustomerShell({ mode, mount, slots, commands, namespaces, describe }) {
           <Overlays commands={limited} namespaces={namespaces} describe={describe} />
         )}
       >
-        <Outlet commands={commands} />
+        <Outlet commands={commands} slots={CUSTOMER_SLOTS} />
       </CustomerLayout>
     </Suspense>
   );

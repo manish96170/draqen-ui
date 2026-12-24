@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Link, useRoute } from '@/platform/router/react.jsx';
 import { useFormat, useT } from '@/platform/i18n/react.js';
 import { TabPanel, Tabs } from '@/ui-kit';
+import { POPOVER_RECENTS } from '../history-store.js';
 import { moveFocus } from './roving.js';
 
 /** @param {{ at: number }} p */
@@ -27,7 +28,7 @@ function Recents({ entries, close }) {
   const { path } = useRoute();
   return (
     <List label={t('shell.history.recent.list.aria')} empty={t('shell.history.recent.empty')}>
-      {entries.map((e, i) => (
+      {entries.slice(0, POPOVER_RECENTS).map((e, i) => (
         <li key={e.path}>
           <Link
             to={e.path}
@@ -36,7 +37,7 @@ function Recents({ entries, close }) {
             tabIndex={i === 0 ? 0 : -1}
             onClick={close}
           >
-            <span className="dq-history__title">{e.title}</span>
+            <span className="dq-history__title">{e.title || e.path}</span>
             <When at={e.at} />
           </Link>
         </li>

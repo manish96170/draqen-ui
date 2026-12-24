@@ -15,7 +15,9 @@ import { StoreProvider } from '@/platform/store/react.js';
 import { sessionReady } from '@/platform/store/session.js';
 import { createKeymap } from '@/platform/keymap/keymap.js';
 import { KeymapProvider } from '@/platform/keymap/react.jsx';
+import common from '../../../../locales/en/common.json';
 import shell from '../../../../locales/en/shell.json';
+import { features } from '@/features/index.generated.js';
 import { Shell } from '../Shell.jsx';
 import { limitedRegistry, tabOfPath } from './customer-nav.js';
 
@@ -33,14 +35,15 @@ const routes = ['/portal/tickets', '/portal/new', '/portal/kb', '/portal/tickets
   }),
 );
 
-async function mount() {
+/** @param {readonly any[]} [table] */
+async function mount(table = routes) {
   const i18n = createI18n({
     locale: 'en',
-    loaders: async (_l, ns) => (ns === 'shell' ? shell : null),
+    loaders: async (_l, ns) => (ns === 'shell' ? shell : ns === 'common' ? common : null),
   });
-  await i18n.load(['shell']);
+  await i18n.load(['shell', 'common']);
   const router = createRouter({
-    routes,
+    routes: table,
     history: createMemoryHistory('/portal/tickets'),
     basePath: '',
   });
@@ -177,5 +180,52 @@ describe('customer navigation helpers', () => {
     const out = queryCommands(limitedRegistry(registry), '', ctx);
     expect(out.items.map((i) => i.id).sort()).toEqual(['k1', 't1']);
     expect((await out.later)?.map((i) => i.id).sort()).toEqual(['k1', 't1', 't2']);
+  });
+
+  it('never offers staff commands or contexts to a customer', async () => {
+    const registry = createCommandRegistry();
+    const cmd = (/** @type {string} */ id, /** @type {any} */ extra = {}) => ({
+      id,
+      title: id,
+      perform() {},
+      ...extra,
+    });
+    registry.register({
+      id: 'staff',
+      items: () => [
+        cmd('nav.settings', { kind: 'nav' }),
+        cmd('admin.members', { kind: 'nav' }),
+        cmd('pref.theme', { kind: 'pref' }),
+        cmd('issue.create'),
+        cmd('session.logout'),
+        cmd('app.shortcut_help'),
+        cmd('k1', { kind: 'entity', entityType: 'kb' }),
+      ],
+    });
+    registry.registerContext({
+      scope: 'issue',
+      targets: [1],
+      commands: () => [cmd('issue.assign'), cmd('issue.close')],
+    });
+    const ctx = /** @type {any} */ ({
+      t: (/** @type {string} */ k) => k,
+      can: () => true,
+      entitled: () => true,
+    });
+    const limited = limitedRegistry(registry);
+    expect(limited.contexts()).toEqual([]);
+    const ids = queryCommands(limited, '', ctx)
+      .items.map((i) => i.id)
+      .sort();
+    expect(ids).toEqual(['app.shortcut_help', 'k1', 'session.logout']);
+    expect(queryCommands(registry, '', ctx).items.map((i) => i.id)).toContain('issue.assign');
+  });
+
+  it('with the production route table (no portal feature registers its routes yet) the tabs show the Not found screen', async () => {
+    const { host, router } = await mount(features.flatMap((f) => f.routes));
+    expect(router.getState().status).toBe('notfound');
+    expect(host.querySelector('[role=tab][aria-selected=true]')?.textContent).toBe('My tickets');
+    await vi.waitFor(() => expect(host.querySelector('h1')?.textContent).toBe('Page not found'));
+    expect(host.querySelector('[data-dq-outlet]')?.getAttribute('data-dq-status')).toBe('notfound');
   });
 });

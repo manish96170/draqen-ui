@@ -1,8 +1,11 @@
 // Navigation history of the shell (F26 9.8.3). A stack of the locations visited in this session (max 100) with an
 // index, back/forward that navigate without pushing, and the recently opened issues (kv.recents: 50, deduped,
-// newest first). Pure, no React. A failing kv never breaks navigation: recents stay in memory.
+// newest first; only path and time are stored, titles stay in memory: no title of an issue reaches storage until
+// the sign-out wipe of the browser database is wired, F26-U11/U18). Pure, no React. A failing kv never breaks navigation: recents stay in memory.
 export const MAX_STACK = 100;
 export const MAX_RECENTS = 50;
+/** What the clock popover lists (9.8.1 "last 20 visited"); 9.8.3 keeps 50 for the command menu. */
+export const POPOVER_RECENTS = 20;
 export const ISSUE_ROUTE_ID = 'issue.detail';
 export const RECENTS_KEY = 'recents';
 
@@ -46,8 +49,11 @@ export class HistoryStore {
   #index = -1;
   /** @type {Entry[]} */ #recents = [];
   #last = '';
-  /** @type {string | null} location a back/forward in flight is heading for */
-  #target = null;
+  /** @type {{ id: number, path: string, from: number } | null} the back/forward step in flight */
+  #pending = null;
+  #steps = 0;
+  /** @type {Promise<void>} */ #loaded = Promise.resolve();
+  /** @type {Promise<void>} */ #writes = Promise.resolve();
   #listeners = new Set(/** @type {(() => void)[]} */ ([]));
   /** @type {HistorySnapshot} */ #snap = {
     stack: [],
@@ -83,8 +89,8 @@ export class HistoryStore {
   /** Starts recording; returns the stop function. */
   start() {
     const off = this.#router.subscribe(this.#onState);
+    this.#loaded = this.#load();
     this.#onState();
-    void this.#load();
     return off;
   }
 
@@ -104,8 +110,16 @@ export class HistoryStore {
     const s = this.#router.getState();
     if (s.status === 'idle') return;
     const path = s.path + s.search + s.hash;
-    if (this.#target !== null && path !== this.#target) return;
+    // A commit that is not the step's target is a newer navigation: it wins, the step is dropped and the
+    // stack position goes back to where the step started before the visit is recorded.
+    // The router re-publishes the page being left (loading indicator, failed chunk): not a commit.
+    if (this.#pending && path === this.#stack[this.#pending.from]?.path) return;
+    if (this.#pending && path !== this.#pending.path) {
+      this.#index = this.#pending.from;
+      this.#pending = null;
+    }
     const title = s.title || s.path;
+    if (this.#pending) this.#pending = null;
     if (this.#stack[this.#index]?.path === path)
       this.#stack = this.#stack.map((e, i) => (i === this.#index ? { ...e, title } : e));
     else {
@@ -127,12 +141,19 @@ export class HistoryStore {
     void this.#save();
   }
 
-  async #save() {
-    try {
-      await this.#kv.set(RECENTS_KEY, this.#recents);
-    } catch {
-      // kv unavailable: recents live on in memory
-    }
+  /** Writes in the order of the changes, and never before the saved recents were read (they would be lost). Titles stay out of storage. */
+  #save() {
+    this.#writes = this.#writes.then(async () => {
+      await this.#loaded;
+      try {
+        await this.#kv.set(
+          RECENTS_KEY,
+          this.#recents.map(({ path, at }) => ({ path, at })),
+        );
+      } catch {
+        // kv unavailable: recents live on in memory
+      }
+    });
   }
 
   async #load() {
@@ -145,24 +166,21 @@ export class HistoryStore {
     }
   }
 
-  /** Moves along the stack without adding an entry. @param {number} delta @returns {Promise<boolean>} */
+  /** Moves along the stack without adding an entry. A newer step or navigation cancels this one. @param {number} delta @returns {Promise<boolean>} */
   async #go(delta) {
     const target = this.#stack[this.#index + delta];
     if (!target || delta === 0) return false;
-    const [from, to] = [this.#index, this.#index + delta];
-    this.#index = to;
-    this.#target = target.path;
+    const step = { id: ++this.#steps, path: target.path, from: this.#pending?.from ?? this.#index };
+    this.#index += delta;
+    this.#pending = step;
     this.#publish();
-    let ok = false;
-    try {
-      ok = await this.#router.navigate(target.path, { replace: false });
-    } finally {
-      this.#target = null;
-    }
+    const ok = await this.#router.navigate(target.path, { replace: false });
+    if (this.#pending?.id !== step.id) return ok;
+    this.#pending = null;
     const s = this.#router.getState();
-    // A page whose chunk failed is still the committed location; only a superseded or refused navigation reverts.
-    if (!ok && this.#index === to && s.path + s.search + s.hash !== target.path) {
-      this.#index = from;
+    // A page whose chunk failed is still the committed location; only a refused navigation reverts.
+    if (!ok && s.path + s.search + s.hash !== target.path) {
+      this.#index = step.from;
       this.#publish();
     }
     return ok;

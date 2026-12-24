@@ -112,3 +112,14 @@ describe('NavHistory', () => {
     expect(layer.textContent).toContain('No recent issues yet');
   });
 });
+
+describe('NavHistory recents', () => {
+  it('lists the last 20 in the popover while 50 are kept', async () => {
+    const { router, layer } = await mountBar();
+    for (let i = 0; i < 25; i++) await act(() => router.navigate(`/issues/DQ-${i}`));
+    await settle();
+    await click(labelled(document.body, 'Recently viewed'));
+    await settle();
+    expect(layer.querySelectorAll('a.dq-history__item')).toHaveLength(20);
+  });
+});

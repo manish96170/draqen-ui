@@ -207,15 +207,11 @@ describe('theme, density and CSP nonce', () => {
     const el = document.body.appendChild(make({ mode: 'standalone', nonce: 'abc123' }));
     await booted(el);
     const styles = [...el.querySelectorAll('style[data-dq-styles]')];
-    // `auth-screens` and `menus` arrive with lazy chunks, so they may or may not be there yet.
+    // `auth-screens`, `menus` and `history` arrive with lazy chunks, so they may or may not be there yet.
     const ids = styles.map((x) => x.getAttribute('data-dq-styles'));
-    expect(ids.filter((id) => id !== 'auth-screens' && id !== 'menus').sort()).toEqual([
-      'auth',
-      'errors',
-      'host',
-      'shell',
-      'tokens',
-    ]);
+    expect(
+      ids.filter((id) => !['auth-screens', 'menus', 'history'].includes(String(id))).sort(),
+    ).toEqual(['auth', 'errors', 'host', 'shell', 'tokens']);
     for (const style of styles) expect(style.getAttribute('nonce')).toBe('abc123');
   });
 

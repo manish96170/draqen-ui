@@ -79,7 +79,10 @@ describe('history store', () => {
     await flush();
     expect(store.getSnapshot().recents.map((e) => e.path)).toEqual(['/issues/a', '/issues/b']);
     expect(saved.at(-1)[0]).toBe('recents');
-    expect(saved.at(-1)[1].map((/** @type {any} */ e) => e.title)).toEqual(['a', 'b']);
+    expect(saved.at(-1)[1].map((/** @type {any} */ e) => e.path)).toEqual([
+      '/issues/a',
+      '/issues/b',
+    ]);
   });
 
   it('does not add a recent when going back to an issue it already lists, and loads saved recents', async () => {
@@ -142,5 +145,69 @@ describe('history store', () => {
     await router.navigate('/other');
     expect(await guarded.back()).toBe(false);
     expect(guarded.getSnapshot().index).toBe(guarded.getSnapshot().stack.length - 1);
+  });
+
+  it('a competing commit during a pending back wins and the history stays in sync', async () => {
+    const { router, store } = await setup();
+    await router.navigate('/other');
+    await router.navigate('/issues/a');
+    const pending = store.back();
+    await router.navigate('/issues/b');
+    await pending;
+    const snap = store.getSnapshot();
+    expect(router.getState().path).toBe('/issues/b');
+    expect(snap.stack[snap.index].path).toBe('/issues/b');
+    expect(snap.stack.map((e) => e.path)).toEqual(['/', '/other', '/issues/a', '/issues/b']);
+    expect(snap.canForward).toBe(false);
+  });
+
+  it('overlapping steps each have their own target: the last one wins', async () => {
+    const { router, store } = await setup();
+    for (const p of ['/other', '/issues/a', '/issues/b']) await router.navigate(p);
+    const first = store.back();
+    const second = store.goTo(0);
+    await Promise.all([first, second]);
+    expect(router.getState().path).toBe('/');
+    const snap = store.getSnapshot();
+    expect(snap.index).toBe(0);
+    expect(snap.stack).toHaveLength(4);
+  });
+
+  it('saves recents only after the saved ones were loaded, and writes in order', async () => {
+    /** @type {string[]} */
+    const log = [];
+    /** @type {(v: unknown) => void} */
+    let release = () => {};
+    const slowGet = new Promise((r) => (release = r));
+    let n = 0;
+    const kv = {
+      get: () => slowGet,
+      set: async (/** @type {string} */ _k, /** @type {any} */ v) => {
+        const mine = ++n;
+        await new Promise((r) => setTimeout(r, mine === 1 ? 20 : 0));
+        log.push(v.map((/** @type {any} */ e) => e.path).join(','));
+      },
+    };
+    const { router } = await setup(kv);
+    await router.navigate('/issues/a');
+    await router.navigate('/issues/b');
+    expect(log).toEqual([]);
+    release([{ path: '/issues/old', at: 1 }]);
+    await new Promise((r) => setTimeout(r, 60));
+    expect(log.at(-1)).toBe('/issues/b,/issues/a,/issues/old');
+    expect(log.every((l) => l.includes('/issues/old'))).toBe(true);
+  });
+
+  it('persists paths and times only, never titles', async () => {
+    /** @type {any[]} */
+    const saved = [];
+    const kv = {
+      get: async () => [],
+      set: async (/** @type {string} */ _k, /** @type {any} */ v) => void saved.push(v),
+    };
+    const { router } = await setup(kv);
+    await router.navigate('/issues/a');
+    await flush();
+    expect(Object.keys(saved.at(-1)[0]).sort()).toEqual(['at', 'path']);
   });
 });
