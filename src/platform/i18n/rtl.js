@@ -15,11 +15,18 @@ export function applyDirection(el, locale) {
 }
 
 /**
- * Keeps `el` in sync with the runtime locale. Call the returned function on unmount.
+ * Keeps `el` in sync with the runtime locale. It writes only when the locale changes: a runtime also publishes
+ * after a namespace load or a format change, and rewriting then would undo what another binding set on the same
+ * root in the meantime. Call the returned function on unmount.
  * @param {{ locale: string, subscribe(fn: () => void): () => void }} i18n @param {HTMLElement} el
  * @returns {() => void}
  */
 export function bindRoot(i18n, el) {
-  applyDirection(el, i18n.locale);
-  return i18n.subscribe(() => applyDirection(el, i18n.locale));
+  let applied = i18n.locale;
+  applyDirection(el, applied);
+  return i18n.subscribe(() => {
+    if (i18n.locale === applied) return;
+    applied = i18n.locale;
+    applyDirection(el, applied);
+  });
 }

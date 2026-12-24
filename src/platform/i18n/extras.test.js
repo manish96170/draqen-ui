@@ -47,6 +47,22 @@ describe('rtl', () => {
   });
 });
 
+describe('bindRoot only reacts to locale changes', () => {
+  it('a namespace load (publish without a locale change) does not rewrite the root', async () => {
+    const el = document.createElement('div');
+    const i18n = createI18n({ locale: 'en', loaders: async () => null });
+    const unbind = bindRoot(i18n, el);
+    applyDirection(el, 'ar');
+    await i18n.load([]);
+    i18n.setFormat({ timeZone: 'UTC' });
+    expect(el.getAttribute('dir')).toBe('rtl');
+    expect(el.getAttribute('lang')).toBe('ar');
+    await i18n.setLocale('fr');
+    expect(el.getAttribute('lang')).toBe('fr');
+    unbind();
+  });
+});
+
 describe('pseudo-locales', () => {
   const SRC =
     '{count, plural, one {# <b>file</b> for {name}} other {# files for {name}}} {term.issue.one|lower} {d, date, ::yMMMd}';
