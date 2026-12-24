@@ -46,7 +46,7 @@ test('persists across reopen and keeps the schema record', async ({ page }) => {
     degraded: null,
     teams: ['a', 'b'],
     lastSync: 7,
-    schema: { version: 1 },
+    schema: { version: 2 },
   });
 });
 

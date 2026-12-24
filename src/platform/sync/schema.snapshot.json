@@ -1,7 +1,7 @@
 {
   "databases": {
     "main": {
-      "version": 1,
+      "version": 2,
       "stores": {
         "drafts": {
           "keyPath": "id",
@@ -9,18 +9,27 @@
           "indexes": { "kind": { "keyPath": "kind", "unique": false, "multiEntry": false } }
         },
         "e_Branding": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Component": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_CustomFieldDef": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Cycle": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Favorite": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_FieldConfig": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
-        "e_FieldDef": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Group": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Issue": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_IssueType": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Issue_seg": { "keyPath": null, "autoIncrement": false, "indexes": {} },
         "e_Label": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Member": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Milestone": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Notification": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Prefs": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Project": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Release": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_Setting": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Status": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Team": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Terminology": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
+        "e_View": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "e_Workflow": { "keyPath": "id", "autoIncrement": false, "indexes": {} },
         "issue_details": {
           "keyPath": "id",
@@ -65,5 +74,27 @@
       }
     }
   },
-  "shapes": {}
+  "shapes": {
+    "Branding": 1,
+    "Component": 1,
+    "CustomFieldDef": 1,
+    "Cycle": 1,
+    "Favorite": 1,
+    "FieldConfig": 1,
+    "Group": 1,
+    "IssueType": 1,
+    "Label": 1,
+    "Member": 1,
+    "Milestone": 1,
+    "Notification": 1,
+    "Prefs": 1,
+    "Project": 1,
+    "Release": 1,
+    "Setting": 1,
+    "Status": 1,
+    "Team": 1,
+    "Terminology": 1,
+    "View": 1,
+    "Workflow": 1
+  }
 }

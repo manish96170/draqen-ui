@@ -290,3 +290,30 @@ async function indexedDbStoreNames(db) {
   }
   return present;
 }
+
+describe('main schema v1 to v2 (adapter registry)', () => {
+  it('drops the old FieldDef store, keeps other rows and marks the new types stale', async () => {
+    const { MAIN_SCHEMA } = await import('./schema.js');
+    const { V2_STALE_TYPES } = await import('./migrations.js');
+    const old = {
+      ...MAIN_SCHEMA,
+      version: 1,
+      migrations: {},
+      stores: Object.fromEntries(
+        Object.entries(MAIN_SCHEMA.stores)
+          .filter(([n]) => !V2_STALE_TYPES.map((t) => `e_${t}`).includes(n))
+          .concat([['e_FieldDef', { keyPath: 'id' }]]),
+      ),
+    };
+    const db = await open(old);
+    await db.put('e_FieldDef', { id: 'cf1', name: 'Impact' });
+    await db.put('e_Team', { id: 't1' });
+    db.close();
+    const up = await open(MAIN_SCHEMA);
+    expect(up.reset).toBe(false);
+    expect(await up.getAll('e_CustomFieldDef')).toEqual([]);
+    expect(await up.get('e_Team', 't1')).toEqual({ id: 't1' });
+    expect(await up.getAll('e_Project')).toEqual([]);
+    expect(await up.get('meta', 'bootstrap_state')).toBe(`stale:${V2_STALE_TYPES.join(',')}`);
+  });
+});
