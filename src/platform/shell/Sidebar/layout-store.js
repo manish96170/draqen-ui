@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react';
 /** @typedef {{ get(): Layout, set(layout: Layout): void | Promise<void> }} LayoutAdapter */
 export const SAVE_DELAY_MS = 600;
 
+// TODO(F26-U22/U27): memory-only on purpose. No prefs store or `PATCH /v1/me/prefs` client exists yet, so edits
+// last until reload. Replace with an adapter that writes `shell_layout` when the prefs units land.
 /** @param {Layout} [initial] @returns {LayoutAdapter} */
 export function createMemoryLayoutAdapter(initial = null) {
   /** @type {Layout} */
@@ -35,17 +37,28 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
   const emit = () => {
     for (const l of listeners) l();
   };
-  const flush = async () => {
+  let version = 0;
+  /** @type {Promise<void>} */
+  let chain = Promise.resolve();
+  // Saves run one after another. A failure rolls back only when no newer edit exists; otherwise the newer
+  // edit (already queued) supersedes it.
+  const flush = () => {
     timer = undefined;
     const sending = current;
-    try {
-      await adapter.set(sending);
-      saved = sending;
-    } catch (e) {
-      current = saved;
-      emit();
-      onError?.(e);
-    }
+    const sent = version;
+    chain = chain.then(async () => {
+      try {
+        await adapter.set(sending);
+        saved = sending;
+      } catch (e) {
+        if (sent === version) {
+          current = saved;
+          emit();
+        }
+        onError?.(e);
+      }
+    });
+    return chain;
   };
   return {
     get: () => current,
@@ -57,6 +70,7 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
     set(next) {
       if (next === current) return;
       current = next;
+      version += 1;
       emit();
       clearTimeout(timer);
       timer = setTimeout(flush, delay);

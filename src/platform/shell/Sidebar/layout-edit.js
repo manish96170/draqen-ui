@@ -5,9 +5,10 @@ import { orderWithLocks } from './order.js';
 /** @typedef {import('./resolve.js').Layout} Layout */
 /** @typedef {import('./resolve.js').ResolvedSection} ResolvedSection */
 
-/** @param {Layout} layout @param {string} id @param {Record<string, unknown>} patch @returns {NonNullable<Layout>} */
-function withSection(layout, id, patch) {
+/** First write seeds the section order from `peers` so editing one section does not move it. @param {Layout} layout @param {string} id @param {Record<string, unknown>} patch @param {readonly string[]} [peers] @returns {NonNullable<Layout>} */
+function withSection(layout, id, patch, peers = []) {
   const sections = [...(layout?.sidebar?.sections ?? [])];
+  if (!sections.length) for (const p of peers) sections.push({ id: p });
   const at = sections.findIndex((s) => s?.id === id);
   if (at < 0) sections.push({ id, ...patch });
   else sections[at] = { ...sections[at], ...patch };
@@ -32,7 +33,7 @@ export function moveInSection(layout, section, id, to) {
     moveItem(free, from, to),
     locked,
   );
-  return withSection(layout, section.id, { items: order });
+  return withSection(layout, section.id, { items: order }, section.peers);
 }
 
 /** Hide or show one item. Locked items cannot be hidden. @param {Layout} layout @param {ResolvedSection} section @param {string} id @param {boolean} hidden @returns {Layout} */
@@ -40,7 +41,12 @@ export function setItemHidden(layout, section, id, hidden) {
   const item = section.items.find((i) => i.id === id);
   if (!item || item.locked) return layout;
   const rest = section.items.filter((i) => i.hidden && i.id !== id).map((i) => i.id);
-  return withSection(layout, section.id, { hidden_items: hidden ? [...rest, id] : rest });
+  return withSection(
+    layout,
+    section.id,
+    { hidden_items: hidden ? [...rest, id] : rest },
+    section.peers,
+  );
 }
 
 /** "Reset to default" sends `shell_layout: null`. @returns {null} */

@@ -2,6 +2,7 @@ import { StrictMode, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import shell from '../../../locales/en/shell.json';
+import dnd from '../../../locales/en/dnd.json';
 import { createI18n } from '@/platform/i18n/runtime.js';
 import { I18nProvider } from '@/platform/i18n/react.js';
 import { createMemoryHistory } from '@/platform/router/history.js';
@@ -13,6 +14,7 @@ import { Shell } from './Shell.jsx';
 
 const CATALOGS = /** @type {Record<string, Record<string, string>>} */ ({
   shell,
+  dnd,
   demo: { 'demo.nav.home.label': 'Demo home', 'demo.nav.other.label': 'Demo other' },
 });
 const loaders = async (/** @type {string} */ lang, /** @type {string} */ ns) =>
@@ -215,5 +217,31 @@ describe('Shell sidebar customise', () => {
     expect(store.get()).toMatchObject({ v: 1 });
     await click(start);
     expect([...host.querySelectorAll('nav ul a')].map((a) => a.textContent)).toEqual(['Demo home']);
+  });
+});
+
+describe('Shell sidebar customise a11y', () => {
+  it('labels a hidden item Show, and a moved item keeps focus', async () => {
+    const { createLayoutStore, createMemoryLayoutAdapter } = await import(
+      './Sidebar/layout-store.js'
+    );
+    const store = createLayoutStore(createMemoryLayoutAdapter(), { delay: 0 });
+    const { host } = await mount({ layoutStore: store });
+    await click(
+      /** @type {Element} */ (
+        [...host.querySelectorAll('nav button')].find((b) => b.textContent === 'Customize sidebar')
+      ),
+    );
+    const find = (/** @type {string} */ q) => host.querySelector(q);
+    for (let i = 0; i < 50 && !find('button[aria-label="Hide Demo other"]'); i++)
+      await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+    await click(/** @type {Element} */ (find('button[aria-label="Hide Demo other"]')));
+    expect(find('button[aria-label="Show Demo other"]')).not.toBeNull();
+    expect(find('button[aria-label="Hide Demo other"]')).toBeNull();
+    for (let i = 0; i < 50 && !find('button[aria-label="Move Demo home down"]'); i++)
+      await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+    await click(/** @type {Element} */ (find('button[aria-label="Move Demo home down"]')));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+    expect(/** @type {HTMLElement} */ (document.activeElement).dataset.reorderId).toBe('demo.home');
   });
 });

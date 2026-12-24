@@ -3,6 +3,7 @@
 export function toSidebarNav(nav) {
   return {
     items: Object.fromEntries(nav.groups.map((g) => [g.group, g.items.map((i) => ({ ...i }))])),
+    layout_default: nav.layoutDefault ?? null,
   };
 }
 

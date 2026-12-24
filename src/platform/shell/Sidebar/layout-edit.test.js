@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { moveInSection, resetLayout, setItemHidden } from './layout-edit.js';
 import { createLayoutStore } from './layout-store.js';
 import { resolveSidebar } from './resolve.js';
+import { toSidebarNav } from './to-sidebar-nav.js';
 
 const nav = { items: { personal: ['inbox', 'my_issues', 'drafts', 'more'].map((id) => ({ id })) } };
 const def = { locked: ['inbox'] };
@@ -53,6 +54,82 @@ describe('layout store', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(store.get()).toEqual({ v: 1, sidebar: {} });
     expect(onError).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+});
+
+describe('review findings', () => {
+  const two = {
+    items: { personal: [{ id: 'a' }, { id: 'b' }], workspace: [{ id: 'c' }, { id: 'd' }] },
+  };
+  const res = (/** @type {any} */ l, /** @type {any} */ d = null) => resolveSidebar(two, d, l);
+
+  it('editing an unedited section keeps the section order', () => {
+    const s = res(null).sections[1];
+    for (const next of [moveInSection(null, s, 'd', 0), setItemHidden(null, s, 'd', true)])
+      expect(res(next).sections.map((x) => x.id)).toEqual(['personal', 'workspace']);
+  });
+
+  it('a locked team cannot be reordered by the user', () => {
+    const nav = {
+      items: {
+        teams: [
+          { id: 't1', children: [] },
+          { id: 't2', children: [] },
+        ],
+      },
+    };
+    const out = resolveSidebar(
+      nav,
+      { locked: ['t1'] },
+      { sidebar: { sections: [{ id: 'teams', order: ['t2', 't1'] }] } },
+    );
+    expect(out.sections[0].teams.map((t) => t.id)).toEqual(['t1', 't2']);
+  });
+
+  it('a hidden section stays visible while it holds a locked item', () => {
+    const out = resolveSidebar(
+      two,
+      { locked: ['c'] },
+      { sidebar: { sections: [{ id: 'workspace', hidden: true }] } },
+    );
+    expect(out.sections.find((s) => s.id === 'workspace')?.hidden).toBe(false);
+  });
+
+  it('the bridge passes the nav default layout and locks', () => {
+    const sb = toSidebarNav(
+      /** @type {any} */ ({
+        groups: [{ group: 'g', items: [{ id: 'x', locked: true }] }],
+        layoutDefault: { locked: ['y'] },
+      }),
+    );
+    expect(sb.layout_default).toEqual({ locked: ['y'] });
+    expect(sb.items.g[0].locked).toBe(true);
+  });
+});
+
+describe('layout store saves', () => {
+  it('a failure of an older save does not drop a newer edit', async () => {
+    vi.useFakeTimers();
+    /** @type {Array<(ok: boolean) => void>} */
+    const gates = [];
+    const set = vi.fn(
+      () =>
+        new Promise((res, rej) => gates.push((ok) => (ok ? res(undefined) : rej(new Error('x'))))),
+    );
+    const store = createLayoutStore({ get: () => null, set }, { delay: 10 });
+    store.set({ v: 1 });
+    await vi.advanceTimersByTimeAsync(10);
+    store.set({ v: 1, sidebar: { collapsed: true } });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(set).toHaveBeenCalledTimes(1);
+    gates[0](false);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.get()).toEqual({ v: 1, sidebar: { collapsed: true } });
+    expect(set).toHaveBeenCalledTimes(2);
+    gates[1](true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.get()).toEqual({ v: 1, sidebar: { collapsed: true } });
     vi.useRealTimers();
   });
 });

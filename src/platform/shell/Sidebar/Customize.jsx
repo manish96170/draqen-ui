@@ -43,8 +43,13 @@ function SectionEditor({ section, layout, onChange }) {
               <button
                 type="button"
                 className="dq-edit-btn"
-                aria-pressed={item.hidden}
-                aria-label={t('shell.sidebar.customize.hide.label', { name: label(item.id) })}
+                // i18n-key: shell.sidebar.customize.show.label, shell.sidebar.customize.hide.label
+                aria-label={t(
+                  item.hidden
+                    ? 'shell.sidebar.customize.show.label'
+                    : 'shell.sidebar.customize.hide.label',
+                  { name: label(item.id) },
+                )}
                 onClick={() => onChange(setItemHidden(layout, section, item.id, !item.hidden))}
               >
                 {item.hidden ? '○' : '●'}

@@ -6,7 +6,7 @@ import { orderBy, orderWithLocks } from './order.js';
 /** @typedef {NavItem & { children: NavItem[] }} NavTeam */
 /** @typedef {{ v?: number, locked?: string[], sidebar?: { collapsed?: boolean, width?: number, sections?: any[] }, [k: string]: any } | null | undefined} Layout */
 /** @typedef {{ items: Record<string, (NavItem | NavTeam)[]>, layout_default?: Layout }} SidebarNav */
-/** @typedef {{ id: string, hidden: boolean, collapsed: boolean, locked: boolean, items: NavItem[], teams: (NavTeam & { collapsed: boolean, children: NavItem[] })[] }} ResolvedSection */
+/** @typedef {{ id: string, hidden: boolean, collapsed: boolean, locked: boolean, items: NavItem[], peers: string[], teams: (NavTeam & { collapsed: boolean, children: NavItem[] })[] }} ResolvedSection */
 /** @typedef {{ sections: ResolvedSection[] }} ResolvedSidebar */
 
 /** @param {unknown} v @returns {string[]} */
@@ -47,7 +47,7 @@ function resolveTeams({ teams, def, user, locked }) {
     teams.map((/** @type {NavTeam} */ t) => t.id),
     strings(def.order),
   );
-  const order = orderBy(base, strings(user.order));
+  const order = orderWithLocks(base, strings(user.order), locked);
   const state = (/** @type {any} */ src, /** @type {string} */ id) =>
     src.items && !Array.isArray(src.items) ? (src.items[id] ?? {}) : {};
   return order.map((id) => {
@@ -71,7 +71,10 @@ function resolveTeams({ teams, def, user, locked }) {
 function resolveSection(id, list, ctx) {
   const teams = list.filter(isTeam);
   const flat = list.filter((e) => !isTeam(e));
-  const isLocked = ctx.locked.has(id);
+  const hasLocked = [...flat, ...teams.flatMap((t) => [t, ...(t.children ?? [])])].some((i) =>
+    ctx.locked.has(i.id),
+  );
+  const isLocked = ctx.locked.has(id) || hasLocked;
   const section = /** @type {any} */ ({
     id,
     locked: isLocked,
@@ -100,13 +103,12 @@ export function resolveSidebar(nav, workspaceDefault, userLayout) {
   const base = orderBy(ids, sectionIds(def));
   const order = orderWithLocks(base, sectionIds(userLayout), locked);
   const lists = new Map(navItems);
-  return {
-    sections: order.map((id) =>
-      resolveSection(id, /** @type {NavItem[]} */ (lists.get(id)), {
-        def: entry(def, id),
-        user: entry(userLayout, id),
-        locked,
-      }),
-    ),
-  };
+  const sections = order.map((id) =>
+    resolveSection(id, /** @type {NavItem[]} */ (lists.get(id)), {
+      def: entry(def, id),
+      user: entry(userLayout, id),
+      locked,
+    }),
+  );
+  return { sections: sections.map((s) => ({ ...s, peers: order })) };
 }
