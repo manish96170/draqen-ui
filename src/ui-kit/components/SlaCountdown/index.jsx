@@ -71,9 +71,7 @@ function useStateAnnouncement(state) {
   useEffect(() => {
     if (prev.current === state) return;
     prev.current = state;
-    setMsg(
-      t('common.sla.announce.label', { state: t(NAME[/** @type {keyof typeof NAME} */ (state)]) }),
-    );
+    setMsg(t('common.sla.announce.label', { state: nameOf(t, state) }));
   }, [state, t]);
   return msg;
 }
