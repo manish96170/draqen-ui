@@ -1,0 +1,10 @@
+{
+  "common.count.more.label": {
+    "note": "Overflow count on a stack of avatars, e.g. +2 more.",
+    "args": { "count": "number of hidden items" },
+    "maxLen": 12
+  },
+  "common.state.unassigned.label": {
+    "note": "Shown in place of a person's name when nobody is assigned."
+  }
+}

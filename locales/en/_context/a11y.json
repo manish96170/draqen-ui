@@ -1,0 +1,21 @@
+{
+  "a11y.avatar.aria": {
+    "note": "Accessible name of a person's avatar image; the visible initials are not read.",
+    "args": { "name": "person's full name, or the word for unassigned" }
+  },
+  "a11y.avatar.stack.aria": {
+    "note": "Accessible name of a group of overlapping avatars.",
+    "args": {
+      "count": "number of people",
+      "names": "list of names already joined for the locale (A, B and C)"
+    }
+  },
+  "a11y.chip.remove.aria": {
+    "note": "Accessible name of the remove button inside a chip.",
+    "args": { "label": "text of the chip being removed" }
+  },
+  "a11y.shortcut.aria": {
+    "note": "Read aloud for a keyboard shortcut hint.",
+    "args": { "keys": "key labels such as Ctrl+K, already localised" }
+  }
+}
