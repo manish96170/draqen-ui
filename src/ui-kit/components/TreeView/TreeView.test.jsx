@@ -5,6 +5,7 @@ import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
 import { focus, press } from '../../test/overlay.testkit.jsx';
 import { TreeView } from './index.jsx';
+import { childrenOf, flatten, indexOf, isWithin } from './tree-model.js';
 
 /** @type {any[]} */
 const base = [
@@ -146,15 +147,18 @@ describe('TreeView', () => {
     expect(await axeViolations(host)).toEqual([]);
   });
 
-  it('handles a large tree without repeated full scans', async () => {
-    const big = Array.from({ length: 3000 }, (_, i) => ({
+  it('indexes the nodes once per array, so lookups do not rescan', () => {
+    const big = Array.from({ length: 20000 }, (_, i) => ({
       id: `n${i}`,
       title: `N${i}`,
       parentId: i % 10 === 0 ? null : `n${i - (i % 10)}`,
     }));
-    const t0 = performance.now();
-    await mountKit(<TreeView label="Big" nodes={big} />);
-    expect(performance.now() - t0).toBeLessThan(1500);
+    expect(indexOf(big)).toBe(indexOf(big));
+    expect(childrenOf(big, 'n0')).toHaveLength(9);
+    expect(isWithin(big, 'n7', 'n0')).toBe(true);
+    const rows = flatten(big, new Set(big.map((n) => n.id)));
+    expect(rows).toHaveLength(20000);
+    expect(rows[1].level).toBe(2);
   });
 
   it('shows the empty text', async () => {
