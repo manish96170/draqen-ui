@@ -6,6 +6,18 @@
     },
     "maxLen": 12
   },
+  "common.date.clear.label": {
+    "note": "Button in the date picker that removes the date.",
+    "maxLen": 16
+  },
+  "common.date.none.label": {
+    "note": "Spoken value of a date field that has no date.",
+    "maxLen": 16
+  },
+  "common.date.set.label": {
+    "note": "Text of a date field that has no date yet.",
+    "maxLen": 16
+  },
   "common.field.optional.label": {
     "note": "Suffix after a form field label that the user may leave empty, shown in parentheses, e.g. Description (Optional).",
     "maxLen": 16
@@ -62,6 +74,42 @@
     "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: unstarted.",
     "maxLen": 20
   },
+  "common.issue.assignee.label": {
+    "note": "Name of the assignee picker and field.",
+    "maxLen": 16
+  },
+  "common.issue.assignee.placeholder": {
+    "note": "Placeholder of the search box in the assignee picker.",
+    "maxLen": 24
+  },
+  "common.issue.labels.add.label": {
+    "note": "Text of the label picker button when no label is set.",
+    "maxLen": 16
+  },
+  "common.issue.labels.label": {
+    "note": "Name of the label picker and field.",
+    "maxLen": 16
+  },
+  "common.issue.labels.placeholder": {
+    "note": "Placeholder of the search box in the label picker.",
+    "maxLen": 24
+  },
+  "common.issue.priority.label": {
+    "note": "Name of the priority picker and field.",
+    "maxLen": 16
+  },
+  "common.issue.priority.placeholder": {
+    "note": "Placeholder of the search box in the priority picker.",
+    "maxLen": 24
+  },
+  "common.issue.status.label": {
+    "note": "Name of the status picker and field.",
+    "maxLen": 16
+  },
+  "common.issue.status.placeholder": {
+    "note": "Placeholder of the search box in the status picker.",
+    "maxLen": 24
+  },
   "common.list.empty.label": {
     "note": "Default text of an empty list or table region.",
     "maxLen": 30
@@ -69,6 +117,26 @@
   "common.list.loading.label": {
     "note": "Read aloud by screen readers while a list shows placeholder rows.",
     "maxLen": 20
+  },
+  "common.picker.empty.label": {
+    "note": "Shown in a picker list when the search matches nothing.",
+    "maxLen": 20
+  },
+  "common.picker.error.label": {
+    "note": "Shown inside a picker when fetching options failed; the user can keep typing to retry.",
+    "maxLen": 32
+  },
+  "common.picker.more.label": {
+    "note": "Last line of a long picker list: more options exist than are shown, typing narrows them.",
+    "args": {
+      "count": "number of options not shown"
+    }
+  },
+  "common.picker.results.message": {
+    "note": "Read aloud (polite) once after the user stops typing in a picker, so they know how many options match.",
+    "args": {
+      "count": "number of options shown"
+    }
   },
   "common.search.field.label": {
     "note": "Accessible name of the search input.",

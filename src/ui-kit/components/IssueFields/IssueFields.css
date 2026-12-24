@@ -1,0 +1,15 @@
+.dq-labeldot {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--dq-space-4);
+  height: var(--dq-space-4);
+  border-radius: var(--dq-radius-full);
+}
+
+@media (forced-colors: active) {
+  .dq-labeldot {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

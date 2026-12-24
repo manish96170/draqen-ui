@@ -7,6 +7,7 @@ export { Button } from './components/Button/index.jsx';
 export { Checkbox } from './components/Checkbox/index.jsx';
 export { Chip } from './components/Chip/index.jsx';
 export { DataTable } from './components/DataTable/index.jsx';
+export { DatePicker } from './components/DatePicker/index.jsx';
 export { Dialog } from './components/Dialog/index.jsx';
 export { Drawer } from './components/Drawer/index.jsx';
 export { EmptyState } from './components/EmptyState/index.jsx';
@@ -15,9 +16,19 @@ export { FormField } from './components/FormField/index.jsx';
 export { Icon, ICON_NAMES } from './components/Icon/index.jsx';
 export { IconButton } from './components/IconButton/index.jsx';
 export { Input } from './components/Input/index.jsx';
+export { IssueCard } from './components/IssueCard/index.jsx';
+export {
+  AssigneePicker,
+  LabelPicker,
+  PRIORITY_LEVELS,
+  PriorityPicker,
+  StatusPicker,
+} from './components/IssueFields/index.jsx';
+export { GroupHeaderRow, IssueRow, issueRowKeyDown } from './components/IssueRow/index.jsx';
 export { Kbd } from './components/Kbd/index.jsx';
 export { ContextMenu, Menu } from './components/Menu/index.jsx';
 export { MiniRow } from './components/MiniRow/index.jsx';
+export { Picker } from './components/Picker/index.jsx';
 export { Popover } from './components/Popover/index.jsx';
 export { PriorityIcon } from './components/PriorityIcon/index.jsx';
 export { ProgressBar } from './components/ProgressBar/index.jsx';
@@ -37,6 +48,7 @@ export { StatTile } from './components/StatTile/index.jsx';
 export { STATUS_CATEGORIES, StatusIcon } from './components/StatusIcon/index.jsx';
 export { StatusScreen } from './components/StatusScreen/index.jsx';
 export { Switch } from './components/Switch/index.jsx';
+export { TabPanel, Tabs } from './components/Tabs/index.jsx';
 export { Textarea } from './components/Textarea/index.jsx';
 export { ToastProvider, useToast } from './components/Toast/index.jsx';
 export { Tooltip } from './components/Tooltip/index.jsx';
