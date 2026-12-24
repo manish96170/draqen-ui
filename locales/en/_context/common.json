@@ -14,6 +14,54 @@
     "note": "Shown in a dropdown that has no choice yet; invites the user to open it.",
     "maxLen": 20
   },
+  "common.filters.clear.label": {
+    "note": "Button that removes every active filter at once.",
+    "maxLen": 16
+  },
+  "common.glyph.priority_high.label": {
+    "note": "Accessible name of a priority glyph, read when no priority name is printed beside it. Level: high.",
+    "maxLen": 16
+  },
+  "common.glyph.priority_low.label": {
+    "note": "Accessible name of a priority glyph, read when no priority name is printed beside it. Level: low.",
+    "maxLen": 16
+  },
+  "common.glyph.priority_medium.label": {
+    "note": "Accessible name of a priority glyph, read when no priority name is printed beside it. Level: medium.",
+    "maxLen": 16
+  },
+  "common.glyph.priority_none.label": {
+    "note": "Accessible name of a priority glyph, read when no priority name is printed beside it. Level: none.",
+    "maxLen": 16
+  },
+  "common.glyph.priority_urgent.label": {
+    "note": "Accessible name of a priority glyph, read when no priority name is printed beside it. Level: urgent.",
+    "maxLen": 16
+  },
+  "common.glyph.status_backlog.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: backlog.",
+    "maxLen": 20
+  },
+  "common.glyph.status_canceled.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: canceled.",
+    "maxLen": 20
+  },
+  "common.glyph.status_completed.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: completed.",
+    "maxLen": 20
+  },
+  "common.glyph.status_started.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: started.",
+    "maxLen": 20
+  },
+  "common.glyph.status_triage.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: triage.",
+    "maxLen": 20
+  },
+  "common.glyph.status_unstarted.label": {
+    "note": "Accessible name of a status glyph (the workflow category), read when no status name is printed beside it. Category: unstarted.",
+    "maxLen": 20
+  },
   "common.list.empty.label": {
     "note": "Default text of an empty list or table region.",
     "maxLen": 30
@@ -29,6 +77,51 @@
   "common.search.field.placeholder": {
     "note": "Hint shown inside an empty search input.",
     "maxLen": 24
+  },
+  "common.sla.announce.label": {
+    "note": "Read aloud once when an SLA changes state; the state is its name (On track, At risk, Breached, Paused, Met).",
+    "args": {
+      "state": "name of the new SLA state"
+    },
+    "maxLen": 40
+  },
+  "common.sla.at_risk.label": {
+    "note": "Accessible name of the clock icon of an SLA that is close to its deadline.",
+    "maxLen": 16
+  },
+  "common.sla.breached.label": {
+    "note": "How long ago an SLA deadline passed; the duration is already formatted, e.g. 15m.",
+    "args": {
+      "duration": "time since the deadline, formatted for the locale"
+    },
+    "maxLen": 30
+  },
+  "common.sla.left.label": {
+    "note": "Time remaining on an SLA; the duration is already formatted, e.g. 2h 10m.",
+    "args": {
+      "duration": "remaining time, formatted for the locale"
+    },
+    "maxLen": 24
+  },
+  "common.sla.met.label": {
+    "note": "Shown when an SLA target was reached in time.",
+    "maxLen": 12
+  },
+  "common.sla.none.label": {
+    "note": "Shown in place of a countdown when the item has no SLA.",
+    "maxLen": 12
+  },
+  "common.sla.on_track.label": {
+    "note": "Accessible name of the clock icon of an SLA that has plenty of time left.",
+    "maxLen": 16
+  },
+  "common.sla.paused.label": {
+    "note": "Shown instead of a countdown while the SLA clock is stopped.",
+    "maxLen": 12
+  },
+  "common.sla.state_breached.label": {
+    "note": "Name of the breached SLA state, shown when no overdue time is known.",
+    "maxLen": 16
   },
   "common.split.side.label": {
     "note": "Accessible name of the secondary panel beside the main content (for example a live preview).",

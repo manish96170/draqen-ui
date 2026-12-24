@@ -1,0 +1,53 @@
+.dq-sla {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-space-3);
+  min-height: var(--dq-control-h-sm);
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-sm);
+  line-height: var(--dq-leading-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dq-sla__icon {
+  flex: none;
+}
+
+.dq-sla__kind {
+  color: var(--dq-text-secondary);
+  font-weight: 600;
+}
+
+.dq-sla__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dq-sla[data-state='warning'] {
+  color: var(--dq-warning-text);
+}
+
+.dq-sla[data-state='breached'] {
+  color: var(--dq-danger-text);
+  font-weight: 600;
+}
+
+.dq-sla[data-state='paused'] {
+  font-style: italic;
+}
+
+@media (forced-colors: active) {
+  .dq-sla {
+    color: CanvasText;
+  }
+}
+
+.dq-sla[data-state='met'] {
+  color: var(--dq-success-text);
+}

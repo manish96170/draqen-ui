@@ -1,0 +1,31 @@
+.dq-prop {
+  display: grid;
+  grid-template-columns: calc(6rem * var(--dq-font-scale)) minmax(0, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: 0;
+  font-family: var(--dq-font-sans);
+}
+
+.dq-prop__label {
+  min-width: 0;
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-xs);
+  line-height: var(--dq-leading-xs);
+}
+
+.dq-prop__value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--dq-text-primary);
+  font-size: var(--dq-text-sm);
+  line-height: var(--dq-leading-sm);
+}
+
+.dq-prop__value[data-readonly] {
+  color: var(--dq-text-secondary);
+}

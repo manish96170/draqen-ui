@@ -87,3 +87,24 @@ The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (al
 - **`SearchBar`:** the list is not a popover; match highlighting; a `disabledReason`. Only `@` starts a suggestion, as in the mock.
 - **`EmptyState`:** illustration variant, 150 ms delayed fade-in. `StatusScreen`: illustration.
 - **WCAG 2.2.1 decision (`Toast`):** the spec defines no timing preference or extend control; it requires pause on hover and focus and that actionable errors persist (design-system 5.13, a11y checklist). Implemented as that: errors persist, undo/action toasts last at least 8 s and pause on hover, focus and hidden page, and `durationMs: 0` keeps any toast until dismissed. A user-level "keep toasts open" pref is deferred until the prefs model has one.
+
+## Components (group 6: issue-domain glyphs and rows)
+
+`StatusIcon` (`STATUS_CATEGORIES`), `PriorityIcon`, `SlaCountdown`, `SecurityLevelChip`, `ProgressRing`, `StatTile`, `PropertyRow`, `MiniRow`, `FilterChips`. All store-free: they take already-resolved labels or catalogue keys, never a workflow or a term table.
+
+- `StatusIcon`: `category` `triage|backlog|unstarted|started|completed|canceled` (the F06 enum); the shape is the category (dashed ring, dashed ring plus dot, empty ring, pie, disc with check, disc with x; the mark is cut out of the disc with a mask so it holds in forced colours). `progress` 0..1 fills the `started` pie. `role="img"` named by `label` (the workflow status name) or the catalogue category name (`common.glyph.status_*`); `decorative` hides it when the name is printed beside it. `color` overrides `--dq-status-<category>` through `currentColor`.
+- `PriorityIcon`: `level` 0 none (three dashes), 1 urgent (square with "!"), 2 high (3 filled bars), 3 medium (2), 4 low (1), the rest outlined. Names `common.glyph.priority_*`, or `label` (the tenant's term). Colours are the `--dq-priority-*` tokens.
+- `SlaCountdown`: `minutes` < 0 breached, `null` no SLA, `paused` wins; `warnAt` (default 90) sets at-risk. Glyph shape (clock, clock with dot, clock with "!", pause) plus words ("2h 10m left", "Breached 15m ago"); durations use `Intl` unit formatting through `useFormat`. No live region: the caller re-renders at a slow cadence and the text is not announced per tick.
+- `SecurityLevelChip`: a `Chip` with the lock icon and the level name; a `group` named by `a11y.security.level.aria`. Render only for people allowed to see the level.
+- `ProgressRing`: `role="progressbar"` with `aria-valuemin/max/now` and a localised `aria-valuetext`; the number is in the centre (`children` replaces it, `valueText` replaces the spoken value). Arc animation is off under reduced motion; Highlight/GrayText in forced colours.
+- `StatTile`: label, value, hint; `tone` tints the value only. `PropertyRow`: label plus value slot; `htmlFor` makes the label a real `<label>`, otherwise a named `group`. `MiniRow`: one-line row; `onPress` makes the whole row a React Aria button (`active` sets `aria-current`), so `trailing` must hold no buttons then.
+- `FilterChips`: `filters` `[{ id, fieldLabel, opLabel, valueLabel }]` over `Chip` (remove button, Backspace/Delete), a named list, "Clear all" from two filters, and focus moves to the neighbouring chip after a removal.
+- New tokens: `--dq-status-*` (spec 2.4 values, triage uses the proposed `#DF7925`) and `--dq-priority-*`. Contrast pairs added for every glyph colour on the surfaces it appears on (3:1). Status triage/backlog/started/completed/canceled are 3:1 on `bg-surface` and `bg-raised` only (not on hover/selected rows: 2.7 to 2.9:1); the glyph shape, not the colour, carries meaning there. New strings: `common.glyph.*`, `common.sla.*`, `common.filters.clear.label`, `a11y.filters.active.aria`, `a11y.security.level.aria` (with `_context`). New icons: `clockDot`, `clockAlert`, `pause`.
+
+### Group 6: Deferred
+
+- **`SlaCountdown`:** a built-in ticker (the mock has none either); the spec's `notify.sla.state.*` names and `Intl.DurationFormat` (not in the browser floors yet, so units go through `Intl.NumberFormat`).
+- **`StatusIcon`:** the admin-colour auto-darken (`ensureContrast`) lives in the caller; `size` is `sm|md|lg`, not a number. Spec 2.4 asks for the pie at 25/50/75 % "by order inside the category": the caller computes `progress`.
+- **`ProgressRing`:** indeterminate state. **`MiniRow`:** a trailing action next to a pressable row (needs a split row). **`FilterChips`:** operator-aware editing (that is `FilterBuilder`, a later group); status/priority wording comes from the caller's terminology.
+- Health glyphs (on track / at risk / off track) and `HealthChip` are a later group.
+
