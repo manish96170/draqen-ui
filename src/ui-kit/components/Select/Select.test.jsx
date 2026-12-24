@@ -48,9 +48,29 @@ describe('Select', () => {
     key(trigger(host), 'ArrowDown');
     const list = document.querySelector('[role="listbox"]');
     expect(list).not.toBeNull();
-    const first = /** @type {HTMLElement} */ (document.querySelector('[role="option"]'));
-    act(() => first.click());
-    expect(onChange).toHaveBeenCalledWith('apple');
+    const active = () => /** @type {Element} */ (document.activeElement);
+    key(active(), 'ArrowDown');
+    key(active(), 'Enter');
+    expect(onChange).toHaveBeenCalledWith('banana');
+    expect(document.querySelector('[role="listbox"]')).toBeNull();
+  });
+
+  it('shows a translated default placeholder', async () => {
+    const host = await mount(<Select aria-label="Fruit" options={options} />);
+    expect(trigger(host).textContent).toContain('Select…');
+  });
+
+  it('typeahead inside the open list moves focus to the matching option', async () => {
+    const host = await mount(<Select aria-label="Fruit" options={options} />);
+    act(() => trigger(host).focus());
+    key(trigger(host), 'ArrowDown');
+    key(/** @type {Element} */ (document.activeElement), 'b');
+    expect(document.activeElement?.textContent).toContain('Banana');
+  });
+
+  it('gives the focused option its own outline, also when selected', async () => {
+    const css = (await import('./Select.css?dq')).default.shadow;
+    expect(css).toMatch(/\.dq-select__option\[data-focus-visible\]\s*\{[^}]*outline:/);
   });
 
   it('moves to an option by typeahead on the focused trigger', async () => {

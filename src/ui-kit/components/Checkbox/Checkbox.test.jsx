@@ -56,6 +56,7 @@ describe('Checkbox', () => {
 describe('Checkbox styles', () => {
   it('has a hit area of --dq-hit-min and a forced-colors fallback', () => {
     expect(css.shadow).toMatch(/\.dq-check\s*\{[^}]*min-height:\s*var\(--dq-hit-min\)/);
+    expect(css.shadow).toMatch(/\.dq-check\s*\{[^}]*min-width:\s*var\(--dq-hit-min\)/);
     expect(css.shadow).toMatch(/forced-colors:\s*active/);
     expect(css.shadow).not.toMatch(/position\s*:/);
   });

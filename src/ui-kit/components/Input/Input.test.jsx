@@ -74,6 +74,15 @@ describe('Input styles', () => {
     expect(css.shadow).not.toMatch(/position\s*:/);
   });
 
+  it('draws the boundary with border-strong (3:1) and keeps the title input at the hit size', () => {
+    expect(/\.dq-input,[^{]*\{([^}]*)\}/.exec(css.shadow)?.[1]).toMatch(
+      /border:[^;]*var\(--dq-border-strong\)/,
+    );
+    expect(/\.dq-input--title\s*\{([^}]*)\}/.exec(css.shadow)?.[1]).toMatch(
+      /min-height:\s*var\(--dq-hit-min\)/,
+    );
+  });
+
   it('covers forced colours, invalid and read-only', () => {
     expect(css.shadow).toMatch(/forced-colors:\s*active/);
     expect(css.shadow).toMatch(/\[data-invalid\]/);

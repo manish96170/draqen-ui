@@ -8,7 +8,7 @@
   min-height: var(--dq-control-h);
   margin: 0;
   padding: 0 var(--dq-pad-x);
-  border: var(--dq-border-width) solid var(--dq-border-default);
+  border: var(--dq-border-width) solid var(--dq-border-strong);
   border-radius: var(--dq-radius-md);
   background: var(--dq-bg-surface);
   color: var(--dq-text-primary);
@@ -27,7 +27,7 @@
 .dq-input:hover,
 .dq-textarea:hover,
 .dq-select__trigger[data-hovered] {
-  border-color: var(--dq-border-strong);
+  border-color: var(--dq-text-primary);
 }
 
 .dq-input:focus-visible,
@@ -68,7 +68,7 @@
 }
 
 .dq-input--title {
-  min-height: 0;
+  min-height: var(--dq-hit-min);
   padding: var(--dq-space-2) var(--dq-space-4);
   border-color: transparent;
   background: transparent;

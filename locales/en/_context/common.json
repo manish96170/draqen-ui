@@ -10,6 +10,10 @@
     "note": "Suffix after a form field label that the user may leave empty, shown in parentheses, e.g. Description (Optional).",
     "maxLen": 16
   },
+  "common.field.select.placeholder": {
+    "note": "Shown in a dropdown that has no choice yet; invites the user to open it.",
+    "maxLen": 20
+  },
   "common.state.unassigned.label": {
     "note": "Shown in place of a person's name when nobody is assigned."
   }

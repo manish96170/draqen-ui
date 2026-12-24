@@ -57,6 +57,11 @@
   background: var(--dq-bg-hover);
 }
 
+.dq-select__option[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
 .dq-select__option[data-selected] {
   background: var(--dq-bg-selected);
   font-weight: 600;
@@ -78,6 +83,10 @@
 @media (forced-colors: active) {
   .dq-select__popover {
     border-color: CanvasText;
+  }
+
+  .dq-select__option[data-focus-visible] {
+    outline-color: Highlight;
   }
 
   .dq-select__option[data-focused] {

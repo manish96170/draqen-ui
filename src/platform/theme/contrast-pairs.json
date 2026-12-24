@@ -63,7 +63,8 @@
     {
       "kind": "ui",
       "fg": "border-strong",
-      "on": ["bg-app", "bg-surface", "bg-raised", "bg-sunken"]
+      "on": ["bg-app", "bg-surface", "bg-raised", "bg-sunken"],
+      "$why": "boundary of inputs, selects, checkboxes, radios and switch tracks (WCAG 1.4.11, 3:1)"
     },
     {
       "kind": "ui",

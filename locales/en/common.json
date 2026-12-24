@@ -1,5 +1,6 @@
 {
   "common.count.more.label": "{count, plural, one {+# more} other {+# more}}",
   "common.field.optional.label": "Optional",
+  "common.field.select.placeholder": "Select…",
   "common.state.unassigned.label": "Unassigned"
 }

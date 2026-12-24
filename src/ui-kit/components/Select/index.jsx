@@ -6,6 +6,7 @@ import {
   Select as AriaSelect,
   SelectValue,
 } from 'react-aria-components';
+import { useT } from '@/platform/i18n/react.js';
 import { cx } from '../../primitives/cx.js';
 import { useFieldProps } from '../../primitives/field-context.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
@@ -37,6 +38,7 @@ export function Select({
 }) {
   useKitStyles('input', css);
   useKitStyles('select', selectCss);
+  const t = useT();
   const f = useFieldProps({ ...rest, invalid });
   const { 'aria-label': ariaLabel } = rest;
   return (
@@ -48,7 +50,7 @@ export function Select({
       selectedKey={value}
       defaultSelectedKey={defaultValue}
       onSelectionChange={(k) => onChange?.(String(k))}
-      placeholder={placeholder}
+      placeholder={placeholder ?? t('common.field.select.placeholder')}
       isDisabled={disabled}
       isInvalid={f.invalid}
       isRequired={f.required}

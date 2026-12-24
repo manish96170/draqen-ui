@@ -1,5 +1,6 @@
 import { Switch as AriaSwitch } from 'react-aria-components';
 import { cx } from '../../primitives/cx.js';
+import { withDomAttrs } from '../../primitives/dom-attrs.js';
 import { useFieldProps } from '../../primitives/field-context.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './Switch.css?dq';
@@ -23,7 +24,7 @@ export function Switch({
   ...rest
 }) {
   useKitStyles('switch', css);
-  const f = useFieldProps(rest);
+  const f = useFieldProps({ ...rest, invalid: rest.invalid });
   return (
     <AriaSwitch
       {...rest}
@@ -34,6 +35,13 @@ export function Switch({
       onChange={onChange}
       isDisabled={disabled}
       isReadOnly={readOnly}
+      inputRef={withDomAttrs(
+        {
+          'aria-required': f.required ? 'true' : undefined,
+          'aria-invalid': f.invalid ? 'true' : undefined,
+        },
+        rest.inputRef,
+      )}
       data-readonly={readOnly ? '' : undefined}
       className={cx('dq-switch', className)}
     >

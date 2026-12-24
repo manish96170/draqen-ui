@@ -3,6 +3,7 @@
   align-items: center;
   box-sizing: border-box;
   gap: var(--dq-gap);
+  min-width: var(--dq-hit-min);
   min-height: var(--dq-hit-min);
   margin: 0;
   padding: 0;

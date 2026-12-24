@@ -93,6 +93,27 @@ describe('FormField', () => {
     expect(await axeViolations(host)).toEqual([]);
   });
 
+  it('the label targets the control even when it has its own id', async () => {
+    const host = await mountKit(
+      <FormField label="Name">
+        <Input id="mine" />
+      </FormField>,
+    );
+    const el = /** @type {HTMLInputElement} */ (host.querySelector('input'));
+    expect(el.labels?.[0]?.textContent).toContain('Name');
+  });
+
+  it('passes required and invalid to a Switch', async () => {
+    const host = await mountKit(
+      <FormField label="Terms" required error="Needed">
+        <Switch />
+      </FormField>,
+    );
+    const el = /** @type {HTMLElement} */ (host.querySelector('[role="switch"]'));
+    expect(el.getAttribute('aria-required')).toBe('true');
+    expect(el.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('has no axe violations with an error', async () => {
     const host = await mountKit(
       <FormField label="Email" error="Bad">
