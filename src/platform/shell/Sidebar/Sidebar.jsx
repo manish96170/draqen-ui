@@ -1,9 +1,13 @@
 import { Link, useRoute } from '@/platform/router/react.jsx';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useI18n, useNamespaces, useT } from '@/platform/i18n/react.js';
+import { defaultLayoutStore, useLayout } from './layout-store.js';
+import { resolveSidebar } from './resolve.js';
+import { toSidebarNav, visibleGroups } from './to-sidebar-nav.js';
 
 // The menus are React Aria widgets: they stay out of the first-load bundle and load right after the first render.
 const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
+const Customize = lazy(() => import('./Customize.jsx'));
 
 /**
  * One nav group: optional heading, then its links. An item waits for its namespace (no raw keys
@@ -49,12 +53,57 @@ function NavGroupView({ group: { group, items }, id }) {
 }
 
 /**
+ * Resolved groups from the cached nav plus the user layout, with the customise toggle.
+ * @param {{ nav: import('../nav.js').ShellNav, id: string, store?: import('./layout-store.js').LayoutStore }} props
+ */
+function SidebarBody({ nav, id, store }) {
+  const t = useT();
+  const layoutStore = store ?? defaultLayoutStore();
+  const layout = useLayout(layoutStore);
+  const [editing, setEditing] = useState(false);
+  const sidebar = useMemo(() => resolveSidebar(toSidebarNav(nav), null, layout), [nav, layout]);
+  return (
+    <>
+      <div className="dq-sidebar-body">
+        {editing ? (
+          <Suspense fallback={null}>
+            <Customize
+              sidebar={sidebar}
+              layout={layout}
+              onChange={layoutStore.set}
+              onReset={() => layoutStore.set(null)}
+            />
+          </Suspense>
+        ) : (
+          visibleGroups(sidebar).map((group) => (
+            <NavGroupView key={group.group} group={group} id={id} />
+          ))
+        )}
+      </div>
+      {nav.groups.length ? (
+        <button
+          type="button"
+          className="dq-nav-link"
+          aria-pressed={editing}
+          onClick={() => setEditing((v) => !v)}
+        >
+          {editing
+            ? t('shell.sidebar.customize.done.label')
+            : t('shell.sidebar.customize.start.label')}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+/**
  * Sidebar landmark: the registry nav items per group, then the settings slot at the bottom.
  * @param {{ nav: import('../nav.js').ShellNav, id: string, open: boolean,
- *   settings?: import('react').ReactNode, commands?: import('@/platform/command/registry.js').CommandRegistry }} props
+ *   settings?: import('react').ReactNode, commands?: import('@/platform/command/registry.js').CommandRegistry,
+ *   store?: import('./layout-store.js').LayoutStore }} props
  * The workspace menu is at the top and the user menu at the bottom; both wait for the app services (`commands`).
  */
-export function Sidebar({ nav, id, open, settings, commands }) {
+export function Sidebar({ nav, id, open, settings, commands, store }) {
   const t = useT();
   useNamespaces(nav.namespaces);
   const settingsNode =
@@ -76,11 +125,7 @@ export function Sidebar({ nav, id, open, settings, commands }) {
           <Menus kind="top" commands={commands} settingsTo={nav.settingsTo} />
         </Suspense>
       ) : null}
-      <div className="dq-sidebar-body">
-        {nav.groups.map((group) => (
-          <NavGroupView key={group.group} group={group} id={id} />
-        ))}
-      </div>
+      <SidebarBody nav={nav} id={id} store={store} />
       {settingsNode ? (
         <div className="dq-sidebar-bottom" data-dq-slot-content="settings">
           {settingsNode}

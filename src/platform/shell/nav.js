@@ -4,7 +4,8 @@ import { createRegistry } from '@/platform/features/registry.js';
 
 /** @typedef {{ id: string, labelKey: string, routeId: string, to: string, featureId: string }} NavLink */
 /** @typedef {{ group: string, items: NavLink[] }} NavGroup */
-/** @typedef {{ groups: NavGroup[], settingsTo: string | null, namespaces: string[] }} ShellNav */
+/** @typedef {{ groups: NavGroup[], settingsTo: string | null, namespaces: string[],
+ *   layoutDefault?: import('./Sidebar/resolve.js').Layout }} ShellNav */
 
 /** @type {ShellNav} */
 export const EMPTY_NAV = Object.freeze({ groups: [], settingsTo: null, namespaces: [] });
