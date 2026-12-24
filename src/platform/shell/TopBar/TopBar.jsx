@@ -4,6 +4,7 @@ import { useT } from '@/platform/i18n/react.js';
 
 // Same lazy chunk as the sidebar menus (one import, one chunk): the help button appears after the first render.
 const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
+const NavHistory = lazy(() => import('../NavHistory/NavHistory.jsx'));
 
 const MenuIcon = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" role="presentation" focusable="false">
@@ -47,6 +48,9 @@ export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, command
       >
         <MenuIcon />
       </button>
+      <Suspense fallback={null}>
+        <NavHistory />
+      </Suspense>
       <p className="dq-topbar-title">{title || t('shell.topbar.title.default')}</p>
       <div className="dq-topbar-end" data-dq-slot-content="topbar">
         {commands ? (

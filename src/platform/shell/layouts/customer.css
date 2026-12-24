@@ -1,0 +1,88 @@
+/* Customer layout (F26-U21, 9.8.4): top bar with tabs, no sidebar, a slot for the phone bottom bar (U23).
+   Every rule declares its complete property set because a host reset wipes anything left unset in light-DOM
+   mode. No position/top/left. */
+.dq-app[data-dq-layout='customer'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'header'
+    'main'
+    'footer'
+    'bottom';
+}
+
+.dq-app[data-dq-layout='customer'] > [data-dq-slot='bottom'] {
+  grid-area: bottom;
+}
+
+.dq-customer-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-space-3);
+  min-height: var(--dq-hit-min);
+  min-width: var(--dq-hit-min);
+  margin: 0;
+  padding: 0 var(--dq-space-2);
+  border: var(--dq-border-width) solid transparent;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.dq-customer-brand:hover {
+  background: var(--dq-bg-hover);
+}
+
+.dq-customer-brand:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-customer-name {
+  display: block;
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-customer-nav {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-customer-nav .dq-tabs {
+  border-block-end: 0;
+}
+
+.dq-customer-tabpanel {
+  display: block;
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+.dq-customer-end .dq-menu-slot {
+  display: block;
+  margin: 0;
+}
+
+.dq-customer-end .dq-menu-btn {
+  width: auto;
+}
+
+.dq-customer-end .dq-menu-btn-text {
+  max-width: 10rem;
+}

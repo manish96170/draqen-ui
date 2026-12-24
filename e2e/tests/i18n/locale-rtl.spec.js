@@ -24,11 +24,18 @@ const rootInfo = (page) =>
   });
 
 /** @param {Page} page @param {string} locale */
-const setLocale = (page, locale) =>
-  page.evaluate(async (l) => {
+const setLocale = async (page, locale) => {
+  const res = await page.evaluate(async (l) => {
     const r = await /** @type {any} */ (window).__i18n.setLocale(l);
     return { ok: r.ok, locale: /** @type {any} */ (window).__i18n.locale };
   }, locale);
+  // Wait until the root shows the new locale, so a late write by another binding cannot go unnoticed here.
+  await page.waitForFunction((l) => {
+    const app = document.querySelector('draqen-app');
+    return (app?.shadowRoot ?? app)?.querySelector('.dq-root')?.getAttribute('lang') === l;
+  }, res.locale);
+  return res;
+};
 
 for (const mount of ['shadow', 'light']) {
   test.describe(`locale switching and RTL, hostile host, ${mount} mount`, () => {

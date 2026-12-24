@@ -1,0 +1,107 @@
+import { lazy, Suspense, useId, useMemo, useRef } from 'react';
+import { Link, useNavigate, useRoute } from '@/platform/router/react.jsx';
+import { useT } from '@/platform/i18n/react.js';
+import { useSelector } from '@/platform/store/react.js';
+import { selectSession } from '@/platform/store/session.js';
+import { useInstallStyles } from '../styles-context.js';
+import { Icon, Tabs } from '@/ui-kit';
+import { CUSTOMER_TABS, limitedRegistry, tabOfPath } from './customer-nav.js';
+import { useCustomerCommands } from './use-customer-commands.js';
+import customerCss from './customer.css?dq';
+
+const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
+
+/** The routed page as the panel of the selected tab (a page outside the three tabs is a plain block). @param {{ tab: string, idBase: string, children?: import('react').ReactNode }} props */
+function TabPage({ tab, idBase, children }) {
+  const aria = tab
+    ? { role: 'tabpanel', id: `${idBase}-panel-${tab}`, 'aria-labelledby': `${idBase}-tab-${tab}` }
+    : {};
+  return (
+    <div className="dq-customer-tabpanel" {...aria}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Customer and guest layout (F26 9.8.4): brand, the three tabs, help and profile menus in one top bar and no
+ * sidebar. `slots.bottom` is the place of the phone bottom bar (F26-U23). The routed page is the tab panel.
+ * `children` is the page; `overlays` receives the command registry limited to the customer's entities.
+ * @param {{ mode: string, mount: string, slots?: import('../Shell.jsx').ShellSlots,
+ *   commands?: import('@/platform/command/registry.js').CommandRegistry, footer: import('react').ReactNode,
+ *   overlays?: (commands: import('@/platform/command/registry.js').CommandRegistry) => import('react').ReactNode,
+ *   children?: import('react').ReactNode }} props
+ */
+export default function CustomerLayout({
+  mode,
+  mount,
+  slots = {},
+  commands,
+  footer,
+  overlays,
+  children,
+}) {
+  const t = useT();
+  useInstallStyles('customer', customerCss);
+  const idBase = `${useId()}-customer`;
+  const mainRef = useRef(/** @type {HTMLElement | null} */ (null));
+  const { path } = useRoute();
+  const navigate = useNavigate();
+  const tab = tabOfPath(path);
+  const workspace = useSelector(selectSession)?.workspace?.name;
+  useCustomerCommands(commands);
+  // i18n-key: shell.customer.nav.my_tickets.label, shell.customer.nav.new_ticket.label, shell.customer.nav.knowledge_base.label
+  const items = CUSTOMER_TABS.map((c) => ({ id: c.id, label: t(c.labelKey) }));
+  const limited = useMemo(() => (commands ? limitedRegistry(commands) : null), [commands]);
+  return (
+    <div
+      className="dq-app"
+      data-dq-shell
+      data-dq-layout="customer"
+      data-dq-mode={mode}
+      data-dq-mount={mount}
+    >
+      <header data-dq-slot="header">
+        {/* biome-ignore lint/a11y/useValidAnchor: skip link moves focus to the main landmark */}
+        <a
+          className="dq-skip"
+          href="#main"
+          onClick={(e) => (e.preventDefault(), mainRef.current?.focus())}
+        >
+          {t('shell.topbar.skip.label')}
+        </a>
+        <Link className="dq-customer-brand" to={CUSTOMER_TABS[0].to}>
+          <Icon name="bolt" size={20} />
+          <span className="dq-customer-name">{workspace || t('shell.topbar.title.default')}</span>
+        </Link>
+        <nav className="dq-customer-nav" aria-label={t('shell.customer.nav.aria')}>
+          <Tabs
+            items={items}
+            value={tab}
+            idBase={idBase}
+            label={t('shell.customer.nav.aria')}
+            onChange={(id) => void navigate(CUSTOMER_TABS.find((c) => c.id === id)?.to ?? '/')}
+          />
+        </nav>
+        <div className="dq-topbar-end dq-customer-end" data-dq-slot-content="topbar">
+          {commands ? (
+            <Suspense fallback={null}>
+              <Menus kind="customer" commands={commands} />
+            </Suspense>
+          ) : null}
+          {slots.topBar}
+        </div>
+      </header>
+      <main data-dq-slot="main" id="main" ref={mainRef} tabIndex={-1}>
+        <TabPage tab={tab} idBase={idBase}>
+          {children}
+        </TabPage>
+      </main>
+      {footer}
+      <div data-dq-slot="bottom" hidden={!slots.bottom}>
+        {slots.bottom}
+      </div>
+      {limited ? overlays?.(limited) : null}
+    </div>
+  );
+}

@@ -10,7 +10,8 @@ for (const mount of ['shadow', 'light']) {
     await expect(page.getByTestId('probe-open')).toBeVisible();
     const snapshot = () =>
       page.evaluate(() => ({
-        marked: [...document.querySelectorAll('[inert], [aria-hidden]')].map(
+        // Decorative icons (svg[aria-hidden]) are static markup, not marks left by a dialog.
+        marked: [...document.querySelectorAll('[inert], [aria-hidden]:not(svg)')].map(
           (n) => n.id || n.nodeName,
         ),
         htmlStyle: document.documentElement.getAttribute('style') ?? '',

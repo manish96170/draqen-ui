@@ -1,0 +1,99 @@
+/* Back, forward and the recents clock of the top bar (F26-U21). Colours, sizes and motion come from --dq-* tokens.
+   Every rule declares its complete property set because a host reset (`button { all: unset }`) wipes anything left
+   unset in light-DOM mode. No position/top/left: React Aria places the popover with inline styles. */
+.dq-history {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-root[dir='rtl'] .dq-history__step svg {
+  transform: scaleX(-1);
+}
+
+.dq-history__panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: var(--dq-space-3);
+  min-width: 16rem;
+  max-width: min(24rem, 90vw);
+  margin: 0;
+  padding: var(--dq-space-3);
+}
+
+.dq-history__list {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: var(--dq-space-1);
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.dq-history__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  box-sizing: border-box;
+  gap: var(--dq-space-4);
+  width: 100%;
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-pad-x);
+  border: var(--dq-border-width) solid transparent;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-history__item:hover {
+  background: var(--dq-bg-hover);
+}
+
+.dq-history__item[aria-current] {
+  background: var(--dq-bg-selected);
+  font-weight: 600;
+}
+
+.dq-history__item:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-offset) * -1);
+}
+
+.dq-history__title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-history__when {
+  display: block;
+  flex: none;
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-sm);
+}
+
+.dq-history__empty {
+  display: block;
+  margin: 0;
+  padding: var(--dq-space-4) var(--dq-pad-x);
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-body);
+}

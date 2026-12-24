@@ -74,9 +74,10 @@ function Personal({ staff, go }) {
 
 /**
  * User menu: avatar and name at the bottom of the sidebar. Customers get the reduced menu (theme, language, log out).
- * @param {{ session: any, staff: boolean }} props
+ * `placement` is where the popover opens (the sidebar menu opens upwards, the customer top bar menu downwards).
+ * @param {{ session: any, staff: boolean, placement?: string }} props
  */
-export function UserMenu({ session, staff }) {
+export function UserMenu({ session, staff, placement = 'top start' }) {
   const t = useT();
   const { controller, go } = useMenuActions();
   const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -91,7 +92,7 @@ export function UserMenu({ session, staff }) {
           <span className="dq-avatar">{initialsOf(name)}</span>
           <span className="dq-menu-btn-text">{name}</span>
         </Button>
-        <Popover className="dq-menu-pop" placement="top start">
+        <Popover className="dq-menu-pop" placement={/** @type {any} */ (placement)}>
           <Menu className="dq-menu" aria-label={t('shell.menu.user.aria')}>
             <Personal staff={staff} go={go} />
             <ThemeChoice theme={theme} onPick={pick} />
