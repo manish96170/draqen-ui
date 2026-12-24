@@ -1,0 +1,136 @@
+.dq-input,
+.dq-textarea,
+.dq-select__trigger {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: 0 var(--dq-pad-x);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  font-weight: 450;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  outline: none;
+  opacity: 1;
+  transition: border-color var(--dq-dur-fast) var(--dq-ease-standard);
+}
+
+.dq-input:hover,
+.dq-textarea:hover,
+.dq-select__trigger[data-hovered] {
+  border-color: var(--dq-border-strong);
+}
+
+.dq-input:focus-visible,
+.dq-textarea:focus-visible,
+.dq-select__trigger[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-input::placeholder,
+.dq-textarea::placeholder {
+  color: var(--dq-text-tertiary);
+  opacity: 1;
+}
+
+.dq-input[data-invalid],
+.dq-textarea[data-invalid],
+.dq-select__trigger[data-invalid] {
+  border-color: var(--dq-danger-solid);
+}
+
+/* Native validation feedback once the user has interacted; its own rule so an engine without :user-invalid drops only this. */
+.dq-input:user-invalid,
+.dq-textarea:user-invalid {
+  border-color: var(--dq-danger-solid);
+}
+
+.dq-input:read-only:not(:disabled),
+.dq-textarea:read-only:not(:disabled) {
+  background: var(--dq-bg-sunken);
+}
+
+.dq-input:disabled,
+.dq-textarea:disabled,
+.dq-select__trigger[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dq-input--title {
+  min-height: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--dq-text-2xl);
+  font-weight: 600;
+  line-height: var(--dq-leading-2xl);
+}
+
+.dq-input--title:hover {
+  border-color: transparent;
+  background: var(--dq-bg-hover);
+}
+
+.dq-textarea {
+  min-height: calc(var(--dq-control-h) * 2);
+  padding: var(--dq-space-3) var(--dq-pad-x);
+  resize: vertical;
+}
+
+.dq-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dq-gap);
+  cursor: pointer;
+}
+
+.dq-select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dq-select__value[data-placeholder] {
+  color: var(--dq-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-input,
+  .dq-textarea,
+  .dq-select__trigger {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-input,
+  .dq-textarea,
+  .dq-select__trigger {
+    border-color: ButtonText;
+  }
+
+  .dq-input[data-invalid],
+  .dq-textarea[data-invalid],
+  .dq-select__trigger[data-invalid] {
+    border-width: var(--dq-focus-width);
+  }
+
+  .dq-input:focus-visible,
+  .dq-textarea:focus-visible,
+  .dq-select__trigger[data-focus-visible] {
+    outline-color: Highlight;
+  }
+}
