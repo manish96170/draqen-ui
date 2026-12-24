@@ -33,7 +33,11 @@
       "fg": "text-link",
       "on": ["bg-app", "bg-surface", "bg-raised", "bg-selected"]
     },
-    { "kind": "text", "fg": "accent-text", "on": ["bg-surface", "bg-raised", "accent-subtle"] },
+    {
+      "kind": "text",
+      "fg": "accent-text",
+      "on": ["bg-surface", "bg-raised", "accent-subtle"]
+    },
     {
       "kind": "text",
       "fg": "text-on-accent",
@@ -44,9 +48,21 @@
       "fg": "danger-text",
       "on": ["bg-surface", "bg-raised", "bg-hover", "danger-subtle"]
     },
-    { "kind": "text", "fg": "success-text", "on": ["bg-surface", "success-subtle"] },
-    { "kind": "text", "fg": "warning-text", "on": ["bg-surface", "warning-subtle"] },
-    { "kind": "text", "fg": "info-text", "on": ["bg-surface", "info-subtle"] },
+    {
+      "kind": "text",
+      "fg": "success-text",
+      "on": ["bg-surface", "success-subtle"]
+    },
+    {
+      "kind": "text",
+      "fg": "warning-text",
+      "on": ["bg-surface", "warning-subtle"]
+    },
+    {
+      "kind": "text",
+      "fg": "info-text",
+      "on": ["bg-surface", "info-subtle"]
+    },
     {
       "kind": "ui",
       "fg": "text-tertiary",
@@ -62,12 +78,20 @@
     {
       "kind": "ui",
       "fg": "focus-ring",
-      "on": ["bg-app", "bg-sidebar", "bg-surface", "bg-raised", "bg-sunken", "bg-hover"]
+      "on": [
+        "bg-app",
+        "bg-sidebar",
+        "bg-surface",
+        "bg-raised",
+        "bg-sunken",
+        "bg-hover",
+        "bg-selected"
+      ]
     },
     {
       "kind": "ui",
       "fg": "border-strong",
-      "on": ["bg-app", "bg-surface", "bg-raised", "bg-sunken"],
+      "on": ["bg-app", "bg-surface", "bg-raised", "bg-sunken", "bg-sidebar"],
       "$why": "boundary of inputs, selects, checkboxes, radios and switch tracks (WCAG 1.4.11, 3:1)"
     },
     {
@@ -76,11 +100,42 @@
       "on": ["bg-surface", "bg-raised"],
       "themes": ["high-contrast"]
     },
-    { "kind": "ui", "fg": "border-subtle", "on": ["bg-surface"], "themes": ["high-contrast"] },
-    { "kind": "ui", "fg": "accent-solid", "on": ["bg-app", "bg-surface", "bg-raised"] },
-    { "kind": "ui", "fg": "danger-solid", "on": ["bg-surface", "bg-raised"] },
-    { "kind": "ui", "fg": "success-solid", "on": ["bg-surface", "bg-raised"] },
-    { "kind": "ui", "fg": "warning-solid", "on": ["bg-surface", "bg-raised"] },
-    { "kind": "ui", "fg": "info-solid", "on": ["bg-surface", "bg-raised"] }
+    {
+      "kind": "ui",
+      "fg": "border-subtle",
+      "on": ["bg-surface"],
+      "themes": ["high-contrast"]
+    },
+    {
+      "kind": "ui",
+      "fg": "accent-solid",
+      "on": ["bg-app", "bg-surface", "bg-raised"]
+    },
+    {
+      "kind": "ui",
+      "fg": "danger-solid",
+      "on": ["bg-surface", "bg-raised"]
+    },
+    {
+      "kind": "ui",
+      "fg": "success-solid",
+      "on": ["bg-surface", "bg-raised"]
+    },
+    {
+      "kind": "ui",
+      "fg": "warning-solid",
+      "on": ["bg-surface", "bg-raised"]
+    },
+    {
+      "kind": "ui",
+      "fg": "info-solid",
+      "on": ["bg-surface", "bg-raised"]
+    },
+    {
+      "kind": "ui",
+      "fg": "accent-solid",
+      "on": ["bg-selected", "bg-hover"],
+      "$why": "selected-row marker and drop indicator on row backgrounds (lists, tables, tree)"
+    }
   ]
 }
