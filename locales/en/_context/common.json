@@ -22,8 +22,52 @@
     "note": "Read aloud by screen readers while a list shows placeholder rows.",
     "maxLen": 20
   },
+  "common.search.field.label": {
+    "note": "Accessible name of the search input.",
+    "maxLen": 20
+  },
+  "common.search.field.placeholder": {
+    "note": "Hint shown inside an empty search input.",
+    "maxLen": 24
+  },
+  "common.split.side.label": {
+    "note": "Accessible name of the secondary panel beside the main content (for example a live preview).",
+    "maxLen": 24
+  },
   "common.state.unassigned.label": {
     "note": "Shown in place of a person's name when nobody is assigned."
+  },
+  "common.status.banned.body": {
+    "note": "Explains what to do on the full-page message shown to a suspended account.",
+    "maxLen": 80
+  },
+  "common.status.banned.title": {
+    "note": "Title of the full-page message shown to a suspended account.",
+    "maxLen": 40
+  },
+  "common.status.forbidden.body": {
+    "note": "Explains what to do on the full-page message shown when the person lacks permission (error 403).",
+    "maxLen": 60
+  },
+  "common.status.forbidden.title": {
+    "note": "Title of the full-page message shown when the person lacks permission (error 403).",
+    "maxLen": 40
+  },
+  "common.status.maintenance.body": {
+    "note": "Explains the full-page message shown during planned maintenance.",
+    "maxLen": 80
+  },
+  "common.status.maintenance.title": {
+    "note": "Title of the full-page message shown during planned maintenance.",
+    "maxLen": 24
+  },
+  "common.status.not_found.body": {
+    "note": "Explains the full-page message shown when a page does not exist (error 404).",
+    "maxLen": 60
+  },
+  "common.status.not_found.title": {
+    "note": "Title of the full-page message shown when a page does not exist (error 404).",
+    "maxLen": 30
   },
   "common.table.empty.label": {
     "note": "Default text of a table with no rows.",
@@ -34,6 +78,10 @@
     "args": {
       "name": "column title"
     }
+  },
+  "common.toast.undo.label": {
+    "note": "Button in a toast that reverses the action the toast reports, for example after archiving an item.",
+    "maxLen": 12
   },
   "common.tree.collapse.label": {
     "note": "Accessible name of the button that collapses a tree node.",

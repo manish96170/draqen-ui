@@ -1,0 +1,30 @@
+.dq-split {
+  container-type: inline-size;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-split__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--dq-split-side));
+  align-items: start;
+  gap: var(--dq-space-6);
+}
+
+.dq-split__main,
+.dq-split__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dq-split__side {
+  gap: var(--dq-gap);
+}
+
+@container (max-width: 40rem) {
+  .dq-split__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

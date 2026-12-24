@@ -1,0 +1,114 @@
+.dq-toasts {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  width: max-content;
+  max-width: calc(100vw - var(--dq-space-8));
+  margin: 0;
+  padding: 0;
+  z-index: var(--dq-z-toast);
+  pointer-events: none;
+}
+
+.dq-toasts__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dq-gap);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-toast {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  width: max-content;
+  min-width: min(16rem, 100%);
+  max-width: min(26rem, 100%);
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: var(--dq-space-3) var(--dq-space-4) var(--dq-space-3) var(--dq-space-5);
+  border: 0;
+  border-inline-start: 3px solid var(--dq-toast-accent);
+  border-radius: var(--dq-radius-lg);
+  background: var(--dq-bg-raised);
+  box-shadow: var(--dq-shadow-3);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-sm);
+  line-height: var(--dq-leading-sm);
+  pointer-events: auto;
+  animation: dq-toast-in var(--dq-dur-slow) var(--dq-ease-out);
+}
+
+.dq-toast[data-kind='neutral'] {
+  --dq-toast-accent: var(--dq-border-strong);
+}
+
+.dq-toast[data-kind='info'] {
+  --dq-toast-accent: var(--dq-info-solid);
+}
+
+.dq-toast[data-kind='success'] {
+  --dq-toast-accent: var(--dq-success-solid);
+}
+
+.dq-toast[data-kind='warning'] {
+  --dq-toast-accent: var(--dq-warning-solid);
+}
+
+.dq-toast[data-kind='error'] {
+  --dq-toast-accent: var(--dq-danger-solid);
+}
+
+.dq-toast__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--dq-text-secondary);
+}
+
+.dq-toast__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dq-toast__title {
+  font-weight: 500;
+}
+
+.dq-toast__body {
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-xs);
+  line-height: var(--dq-leading-xs);
+}
+
+@keyframes dq-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes dq-toast-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-toast {
+    animation: dq-toast-fade var(--dq-dur-fast) linear;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-toast {
+    border: var(--dq-border-width) solid CanvasText;
+    border-inline-start-width: 3px;
+  }
+}

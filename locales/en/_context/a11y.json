@@ -12,6 +12,10 @@
       "names": "list of names already joined for the locale (A, B and C)"
     }
   },
+  "a11y.banner.dismiss.aria": {
+    "note": "Accessible name of the button that closes a banner.",
+    "maxLen": 16
+  },
   "a11y.chip.remove.aria": {
     "note": "Accessible name of the remove button inside a chip.",
     "args": {
@@ -22,10 +26,22 @@
     "note": "Accessible name of the close button in a dialog or drawer header.",
     "maxLen": 16
   },
+  "a11y.search.suggestions.aria": {
+    "note": "Accessible name of the list of filter fields offered while typing @ in the search bar.",
+    "maxLen": 30
+  },
   "a11y.shortcut.aria": {
     "note": "Read aloud for a keyboard shortcut hint.",
     "args": {
       "keys": "key labels such as Ctrl+K, already localised"
     }
+  },
+  "a11y.toast.dismiss.aria": {
+    "note": "Accessible name of the button that closes one toast (a brief message at the screen edge).",
+    "maxLen": 30
+  },
+  "a11y.toast.region.aria": {
+    "note": "Accessible name of the area that holds toasts (brief messages at the screen edge).",
+    "maxLen": 24
   }
 }

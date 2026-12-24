@@ -65,3 +65,24 @@ The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (al
 - **Deferred, `DataTable`:** cell-level grid navigation (arrows across cells, `F2`, `Mod+Home/End`) and inline editing; the body keeps one row-level tab stop. Pinned columns and column reorder.
 - **Deferred, `TreeView`:** virtualisation for trees over 100 visible rows (needs a flat `VirtualList` with `role="tree"` rows and key-based focus; the model already yields a flat row list). Pointer-drag hit-testing still reads row rects per move.
 - **Deferred, `SortableList`:** virtualised rows (pinned dragged item) and Board-style cross-container moves.
+
+## Components (group 5: feedback)
+
+`Banner`, `EmptyState`, `Toast` (`ToastProvider`, `useToast`), `StatusScreen`, `SearchBar`, `SplitPane` (in `components/<Name>/`, exported from the barrel). `SyncStatus` is a later group.
+
+- `Banner`: `tone` `neutral|info|success|warning|danger`; `warning` and `danger` are `role="alert"`, the rest `role="status"` (`role` overrides). Icon and text carry the meaning, the 3 px logical edge is secondary. `actions` node, optional `onDismiss` (close button named by `a11y.banner.dismiss.aria`).
+- `EmptyState`: no live role by default (an empty list is not news); `tone="error"` is `role="alert"`, `tone="locked"` is `role="status"`. `compact`, `as` (heading level), `code` (request id), `action` node.
+- `Toast`: `ToastProvider` once, inside the i18n provider; `useToast().push({ id?, title, body?, kind?, undo?, action?, durationMs? })` returns the id (same `id` updates in place), `dismiss(id)`, `undoLast()`. The region renders in the layer root through the `PortalProvider`, is a named `region` and holds two always-mounted groups, `role="status"` (polite kinds) and `role="alert"` (`kind="error"`); toasts and the region have no `aria-live` of their own, so each is announced once. Default 5 s; with Undo or an action at least 8 s; errors never time out. The timers pause while the pointer is over the region, focus is inside it or the page is hidden, and resume with the time left (at least 2 s). Max three visible, the rest queue (nothing is dropped). Focus is never stolen by a new toast; after a toast button is used, focus returns to where it was before. The region is `data-react-aria-top-layer`, so it stays reachable above a modal. Motion is opacity only under reduced motion.
+- `undoLast()` is the hook for Mod+Z; it is not bound here. The kit does not import `@/platform/keymap` (no cross-feature imports): the app binds `useShortcut('app.undo', () => toast.undoLast())` once the undo action exists in the keymap. The toast shows an Undo button, not a Kbd hint, until then.
+- `StatusScreen`: `kind` `forbidden|not_found|banned|maintenance` gives the translated title, text, icon and code (`common.status.*`); every part can be overridden. Store-free, an `h1` in a `section`; the page owns `main` and focus. `actions`, `meta`.
+- `SearchBar`: combobox with `@field` suggestions (arrows, Enter, Tab, Esc, click), chips with their own remove buttons (Backspace in an empty input removes the last), IME-safe Enter through `useImeSafeEnter` (a candidate-confirming Enter neither picks nor submits). The list is in the flow below the box, not a popover.
+- `SplitPane`: main and side (`aside`, named `common.split.side.label`); stacks when its own container is under 40rem (container query, so it follows the pane, not the window).
+- New strings: `common.status.*`, `common.toast.undo.label`, `common.search.*`, `common.split.side.label`, `a11y.banner.dismiss.aria`, `a11y.toast.*`, `a11y.search.suggestions.aria` (with `_context`). New contrast pair: `text-secondary` on `bg-raised`, `danger-subtle`, `warning-subtle`.
+
+### Group 5: Deferred
+
+- **`Toast`:** the Mod+Z binding and a `Kbd` hint (needs an `app.undo` keymap action); sync with the `Announcer` (the live groups announce for now); `persistent` and `progress`, `requestId` copy button, stack collapse and FLIP reflow, bottom-end placement in RTL is logical (start side) but the spec's "older toasts scale" stack is not drawn; a toast of `kind="error"` arriving while another is queued past three waits.
+- **`Banner`:** `persistKey` (dismissal saved in prefs), enter animation, `placement`.
+- **`SplitPane`:** a draggable divider. The mock has none (fixed `sideWidth`), so there is no keyboard resize to build; add a `separator` with arrow keys if a feature needs it. The side pane is no longer sticky (component CSS cannot position).
+- **`SearchBar`:** the list is not a popover; match highlighting; a `disabledReason`. Only `@` starts a suggestion, as in the mock.
+- **`EmptyState`:** illustration variant, 150 ms delayed fade-in. `StatusScreen`: illustration.

@@ -136,6 +136,12 @@
       "fg": "accent-solid",
       "on": ["bg-selected", "bg-hover"],
       "$why": "selected-row marker and drop indicator on row backgrounds (lists, tables, tree)"
+    },
+    {
+      "kind": "text",
+      "fg": "text-secondary",
+      "on": ["bg-raised", "danger-subtle", "warning-subtle"],
+      "$why": "toast body, empty-state and status-screen text on raised surfaces and tinted icon discs"
     }
   ]
 }
