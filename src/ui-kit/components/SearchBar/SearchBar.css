@@ -1,0 +1,92 @@
+.dq-sbar {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+}
+
+.dq-sbar__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-space-2);
+  min-height: var(--dq-control-h);
+  padding: 0 var(--dq-space-4);
+  border: var(--dq-border-width) solid var(--dq-border-strong);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-secondary);
+}
+
+.dq-sbar__box:focus-within {
+  border-color: var(--dq-focus-ring);
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(var(--dq-focus-width) * -1);
+}
+
+.dq-sbar__input {
+  flex: 1;
+  min-width: 8rem;
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--dq-text-primary);
+  font: inherit;
+}
+
+.dq-sbar__input::placeholder {
+  color: var(--dq-text-tertiary);
+}
+
+.dq-sbar__list {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: var(--dq-space-2) 0 0;
+  padding: var(--dq-space-2);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-raised);
+  box-shadow: var(--dq-shadow-2);
+}
+
+.dq-sbar__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  min-height: var(--dq-hit-min);
+  padding: 0 var(--dq-space-4);
+  border-radius: var(--dq-radius-sm);
+  color: var(--dq-text-primary);
+  cursor: pointer;
+}
+
+.dq-sbar__opt:hover {
+  background: var(--dq-bg-hover);
+}
+
+.dq-sbar__opt[data-active] {
+  background: var(--dq-bg-selected);
+  box-shadow: inset var(--dq-focus-width) 0 0 var(--dq-accent-solid);
+}
+
+.dq-sbar__hint {
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-xs);
+}
+
+@media (forced-colors: active) {
+  .dq-sbar__opt[data-active] {
+    outline: var(--dq-focus-width) solid Highlight;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
