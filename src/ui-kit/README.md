@@ -28,3 +28,7 @@ The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (al
 - Each component installs its own stylesheet on first mount through `primitives/use-kit-styles.js` (the `StylesContext` installer from the app), so CSS stays out of the boot chunk and is removed with the last instance. Without an installer (unit tests) it is a no-op; stories wrap in `test/kit-frame.jsx`.
 - Visible text and aria labels come from i18n (`common.*`, `a11y.*`) or from already-translated props (`label`, `content`).
 - `Icon` ships a small built-in path set (`ICON_NAMES`); the SVG-file generator in `icons/` is not built yet.
+
+## Components (group 2: forms)
+
+`Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `FormField` (in `components/<Name>/`, exported from the barrel). Wrap one control in `FormField` and it receives the id, `aria-describedby` (hint, error), invalid and required state through `primitives/field-context.js`; the hint and error sit in an always-mounted polite live region. Controls take translated `label`/`options` strings, never keys. `Input` has `onEnter` (IME safe, via `useImeSafeEnter`). `Select` is React Aria (typeahead, layer-root popover). `invalid`, `disabled`, `readOnly` are props; state styling uses `data-*` hooks. Rows meet `--dq-hit-min`; forced-colors rules are included.

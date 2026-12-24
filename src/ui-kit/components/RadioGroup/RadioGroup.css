@@ -1,0 +1,117 @@
+.dq-radios {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  gap: var(--dq-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dq-radios[data-orientation='horizontal'] {
+  flex-flow: row wrap;
+  gap: var(--dq-space-1) var(--dq-space-6);
+}
+
+.dq-radios__label {
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  font-weight: 600;
+  line-height: var(--dq-leading-xs);
+}
+
+.dq-radio {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dq-radio__dot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--dq-space-6);
+  height: var(--dq-space-6);
+  margin: 0;
+  padding: 0;
+  border: var(--dq-border-width) solid var(--dq-border-strong);
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-bg-surface);
+}
+
+.dq-radio__dot::after {
+  content: '';
+  display: block;
+  width: var(--dq-space-4);
+  height: var(--dq-space-4);
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-text-on-accent);
+  visibility: hidden;
+}
+
+.dq-radio[data-selected] .dq-radio__dot {
+  border-color: var(--dq-accent-solid);
+  background: var(--dq-accent-solid);
+}
+
+.dq-radio[data-selected] .dq-radio__dot::after {
+  visibility: visible;
+}
+
+.dq-radio[data-hovered] .dq-radio__dot {
+  border-color: var(--dq-text-primary);
+}
+
+.dq-radio[data-selected][data-hovered] .dq-radio__dot {
+  border-color: var(--dq-accent-solid-hover);
+  background: var(--dq-accent-solid-hover);
+}
+
+.dq-radio[data-focus-visible] .dq-radio__dot {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-radio[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dq-radios[data-invalid] .dq-radio__dot {
+  border-color: var(--dq-danger-solid);
+}
+
+@media (forced-colors: active) {
+  .dq-radio__dot {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+
+  .dq-radio__dot::after {
+    background: HighlightText;
+  }
+
+  .dq-radio[data-selected] .dq-radio__dot {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .dq-radio[data-focus-visible] .dq-radio__dot {
+    outline-color: Highlight;
+  }
+}

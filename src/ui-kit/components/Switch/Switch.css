@@ -1,0 +1,107 @@
+.dq-switch {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dq-switch__track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  width: calc(var(--dq-space-8) + var(--dq-space-2));
+  height: calc(var(--dq-space-6) + var(--dq-space-3));
+  margin: 0;
+  padding: var(--dq-space-1);
+  border: var(--dq-border-width) solid var(--dq-border-strong);
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-border-strong);
+  transition: background-color var(--dq-dur-base) var(--dq-ease-standard);
+}
+
+.dq-switch__thumb {
+  display: block;
+  box-sizing: border-box;
+  width: var(--dq-space-6);
+  height: var(--dq-space-6);
+  margin: 0;
+  margin-inline-start: 0;
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-bg-surface);
+  transition: margin-inline-start var(--dq-dur-base) var(--dq-ease-out);
+}
+
+.dq-switch[data-selected] .dq-switch__track {
+  border-color: var(--dq-accent-solid);
+  background: var(--dq-accent-solid);
+}
+
+.dq-switch[data-selected] .dq-switch__thumb {
+  margin-inline-start: calc(var(--dq-space-5) + var(--dq-space-1));
+  background: var(--dq-text-on-accent);
+}
+
+.dq-switch[data-hovered]:not([data-selected]) .dq-switch__track {
+  border-color: var(--dq-text-secondary);
+  background: var(--dq-text-secondary);
+}
+
+.dq-switch[data-selected][data-hovered] .dq-switch__track {
+  border-color: var(--dq-accent-solid-hover);
+  background: var(--dq-accent-solid-hover);
+}
+
+.dq-switch[data-focus-visible] .dq-switch__track {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-switch[data-readonly] {
+  cursor: default;
+}
+
+.dq-switch[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-switch__track,
+  .dq-switch__thumb {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-switch__track {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+
+  .dq-switch__thumb {
+    background: ButtonText;
+  }
+
+  .dq-switch[data-selected] .dq-switch__track {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .dq-switch[data-selected] .dq-switch__thumb {
+    background: HighlightText;
+  }
+
+  .dq-switch[data-focus-visible] .dq-switch__track {
+    outline-color: Highlight;
+  }
+}

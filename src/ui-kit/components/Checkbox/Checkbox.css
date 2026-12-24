@@ -1,0 +1,100 @@
+.dq-check {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-body);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dq-check__box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--dq-space-6);
+  height: var(--dq-space-6);
+  margin: 0;
+  padding: 0;
+  border: var(--dq-border-width) solid var(--dq-border-strong);
+  border-radius: var(--dq-radius-sm);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-on-accent);
+  transition: background-color var(--dq-dur-fast) var(--dq-ease-standard);
+}
+
+.dq-check__box .dq-icon {
+  visibility: hidden;
+}
+
+.dq-check[data-selected] .dq-check__box,
+.dq-check[data-indeterminate] .dq-check__box {
+  border-color: var(--dq-accent-solid);
+  background: var(--dq-accent-solid);
+}
+
+.dq-check[data-selected] .dq-check__box .dq-icon,
+.dq-check[data-indeterminate] .dq-check__box .dq-icon {
+  visibility: visible;
+}
+
+.dq-check[data-hovered] .dq-check__box {
+  border-color: var(--dq-text-primary);
+}
+
+.dq-check[data-selected][data-hovered] .dq-check__box,
+.dq-check[data-indeterminate][data-hovered] .dq-check__box {
+  border-color: var(--dq-accent-solid-hover);
+  background: var(--dq-accent-solid-hover);
+}
+
+.dq-check[data-invalid] .dq-check__box {
+  border-color: var(--dq-danger-solid);
+}
+
+.dq-check[data-focus-visible] .dq-check__box {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-check[data-readonly] {
+  cursor: default;
+}
+
+.dq-check[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-check__box {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-check__box {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: HighlightText;
+  }
+
+  .dq-check[data-selected] .dq-check__box,
+  .dq-check[data-indeterminate] .dq-check__box {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .dq-check[data-focus-visible] .dq-check__box {
+    outline-color: Highlight;
+  }
+}
