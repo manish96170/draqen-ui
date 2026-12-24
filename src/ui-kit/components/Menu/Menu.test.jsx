@@ -164,3 +164,52 @@ describe('ContextMenu', () => {
     expect(onSelect).toHaveBeenCalled();
   });
 });
+
+describe('Menu checkbox items', () => {
+  it('only checkable items are checkboxes and Enter toggles them', async () => {
+    const toggle = vi.fn();
+    const { host } = await mountOverlay(
+      <Menu
+        label="View"
+        trigger={<Button data-testid="t">View</Button>}
+        items={[
+          { id: 'plain', label: 'Plain' },
+          { id: 'closed', label: 'Show closed', checked: true, onSelect: toggle },
+          { id: 'sub', label: 'Show sub-issues', checked: false, onSelect: toggle },
+        ]}
+      />,
+    );
+    const t = /** @type {HTMLElement} */ (host.querySelector('[data-testid="t"]'));
+    focus(t);
+    press('ArrowDown', t);
+    const role = (/** @type {string} */ n) =>
+      [...document.querySelectorAll('[role^="menuitem"]')].find((e) => e.textContent === n);
+    expect(role('Plain')?.getAttribute('role')).toBe('menuitem');
+    expect(role('Show closed')?.getAttribute('role')).toBe('menuitemcheckbox');
+    expect(role('Show closed')?.getAttribute('aria-checked')).toBe('true');
+    expect(role('Show sub-issues')?.getAttribute('aria-checked')).toBe('false');
+    press('ArrowDown');
+    press('Enter');
+    expect(toggle).toHaveBeenCalledWith(false);
+  });
+});
+
+describe('ContextMenu focus', () => {
+  it('focuses the right-clicked target and returns focus to it on Esc', async () => {
+    const { host } = await mountOverlay(
+      <ContextMenu label="Row" items={items()}>
+        <Button data-testid="row">Row</Button>
+      </ContextMenu>,
+    );
+    const row = /** @type {HTMLElement} */ (host.querySelector('[data-testid="row"]'));
+    act(() => {
+      row.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 5, clientY: 5 }),
+      );
+    });
+    expect(q('[role="menu"]')).not.toBeNull();
+    press('Escape');
+    await settle();
+    expect(document.activeElement).toBe(row);
+  });
+});

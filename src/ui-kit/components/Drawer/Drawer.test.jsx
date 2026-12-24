@@ -32,6 +32,7 @@ describe('Drawer', () => {
     const dlg = q('[role="dialog"]');
     expect(layer.contains(dlg)).toBe(true);
     expect(dlg?.getAttribute('aria-labelledby')).not.toBeNull();
+    expect(dlg?.getAttribute('aria-modal')).toBe('true');
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Query');
     press('Escape');
     expect(q('[role="dialog"]')).toBeNull();

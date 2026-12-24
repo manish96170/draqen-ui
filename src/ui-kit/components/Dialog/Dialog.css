@@ -74,6 +74,10 @@
   padding: var(--dq-space-5) var(--dq-space-6) 0;
 }
 
+.dq-dialog__head > :last-child {
+  margin-inline-start: auto;
+}
+
 .dq-dialog__title {
   margin: 0;
   font-size: var(--dq-text-lg);

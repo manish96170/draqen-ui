@@ -3,6 +3,7 @@ import {
   MenuItem,
   Popover as AriaPopover,
   Separator,
+  MenuSection,
   SubmenuTrigger,
 } from 'react-aria-components';
 import { withDomAttrs } from '../../primitives/dom-attrs.js';
@@ -12,7 +13,7 @@ import { Kbd } from '../Kbd/index.jsx';
 
 /**
  * @typedef {{ id?: string, label?: string, separator?: boolean, icon?: string, shortcut?: string, danger?: boolean,
- *   disabled?: boolean, checked?: boolean, onSelect?: () => void, items?: MenuEntry[] }} MenuEntry
+ *   disabled?: boolean, checked?: boolean, onSelect?: (checked?: boolean) => void, items?: MenuEntry[] }} MenuEntry
  */
 
 /** @param {{ item: MenuEntry, sub?: boolean }} props */
@@ -23,7 +24,7 @@ function Row({ item, sub }) {
       id={item.id}
       textValue={item.label ?? ''}
       isDisabled={item.disabled}
-      onAction={item.onSelect}
+      onAction={item.checked === undefined ? item.onSelect : undefined}
       className="dq-menu__item"
       data-danger={item.danger ? '' : undefined}
       ref={withDomAttrs({ 'aria-keyshortcuts': shortcutAria(item.shortcut) })}
@@ -37,22 +38,50 @@ function Row({ item, sub }) {
   );
 }
 
+/** Runs of checkable entries become one multi-select section so only they are checkbox items.
+ * @param {MenuEntry[]} entries @returns {(MenuEntry | MenuEntry[])[]} */
+function group(entries) {
+  /** @type {(MenuEntry | MenuEntry[])[]} */
+  const out = [];
+  for (const e of entries) {
+    const last = out.at(-1);
+    if (e.checked === undefined) out.push(e);
+    else if (Array.isArray(last)) last.push(e);
+    else out.push([e]);
+  }
+  return out;
+}
+
+/** @param {{ run: MenuEntry[], label: string }} props */
+function CheckRun({ run, label }) {
+  const selected = run.filter((e) => e.checked).map((e) => String(e.id));
+  return (
+    <MenuSection
+      aria-label={label}
+      selectionMode="multiple"
+      selectedKeys={selected}
+      onSelectionChange={(keys) => {
+        const next = new Set(keys === 'all' ? run.map((e) => String(e.id)) : [...keys].map(String));
+        for (const e of run) {
+          const on = next.has(String(e.id));
+          if (on !== !!e.checked) e.onSelect?.(on);
+        }
+      }}
+    >
+      {run.map((e) => (
+        <Row key={e.id} item={e} />
+      ))}
+    </MenuSection>
+  );
+}
+
 /** @param {{ entries: MenuEntry[], label: string, onClose?: () => void, autoFocus?: boolean | 'first' }} props */
 export function MenuList({ entries, label, onClose, autoFocus }) {
-  const checks = entries.filter((e) => e.checked !== undefined);
-  const selected = checks.filter((e) => e.checked).map((e) => String(e.id));
   return (
-    <AriaMenu
-      aria-label={label}
-      className="dq-menu"
-      onClose={onClose}
-      autoFocus={autoFocus}
-      selectionMode={checks.length ? 'multiple' : 'none'}
-      selectedKeys={checks.length ? selected : undefined}
-    >
-      {entries.map((e, i) => {
-        if ('separator' in e)
-          return <Separator key={e.id ?? `sep-${i}`} className="dq-menu__sep" />;
+    <AriaMenu aria-label={label} className="dq-menu" onClose={onClose} autoFocus={autoFocus}>
+      {group(entries).map((e, i) => {
+        if (Array.isArray(e)) return <CheckRun key={e[0].id} run={e} label={label} />;
+        if (e.separator) return <Separator key={e.id ?? `sep-${i}`} className="dq-menu__sep" />;
         if (!e.items) return <Row key={e.id} item={e} />;
         return (
           <SubmenuTrigger key={e.id}>

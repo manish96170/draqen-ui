@@ -20,3 +20,11 @@ export const focusInitialField = (el) => {
 export const focusInitialAny = (el) => {
   if (el) focusIn(el, ANY);
 };
+
+/** Dialog and Drawer: marks the dialog modal (React Aria Components does not set aria-modal) and moves focus in.
+ * @param {HTMLElement | null} el */
+export const enterModal = (el) => {
+  if (!el) return;
+  el.setAttribute('aria-modal', 'true');
+  focusInitialField(el);
+};

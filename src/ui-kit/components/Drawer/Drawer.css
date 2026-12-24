@@ -101,6 +101,10 @@
   border-bottom: var(--dq-border-width) solid var(--dq-border-subtle);
 }
 
+.dq-drawer__head > :last-child {
+  margin-inline-start: auto;
+}
+
 .dq-drawer__title {
   margin: 0;
   font-size: var(--dq-text-lg);

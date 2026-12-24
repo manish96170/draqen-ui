@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components';
-import { focusInitialField } from '../../primitives/initial-focus.js';
+import { enterModal } from '../../primitives/initial-focus.js';
 import { OverlayHead } from '../../primitives/OverlayHead.jsx';
+import { NestedLayer, useModalElement } from '../../primitives/modal-layer.jsx';
 import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './Dialog.css?dq';
@@ -37,6 +38,7 @@ export function Dialog({
   className,
   children,
 }) {
+  const [modalEl, modalRef] = useModalElement();
   useKitStyles('dialog', css);
   const descId = `dq-${useId()}`;
   return (
@@ -49,34 +51,36 @@ export function Dialog({
       className="dq-dialog-overlay"
       style={overlayStyle}
     >
-      <Modal className={cx('dq-dialog-modal', className)} data-size={size}>
-        <AriaDialog
-          role={alert ? 'alertdialog' : 'dialog'}
-          aria-describedby={description ? descId : undefined}
-          className="dq-dialog"
-          ref={focusInitialField}
-        >
-          {({ close }) => (
-            <>
-              <OverlayHead
-                prefix="dq-dialog"
-                title={title}
-                hideTitle={hideTitle}
-                closeLabel={closeLabel}
-                onClose={dismissible ? close : undefined}
-              />
-              {description && (
-                <p id={descId} className="dq-dialog__desc">
-                  {description}
-                </p>
-              )}
-              <div className="dq-dialog__body">
-                {typeof children === 'function' ? children({ close }) : children}
-              </div>
-              {footer && <footer className="dq-dialog__foot">{footer}</footer>}
-            </>
-          )}
-        </AriaDialog>
+      <Modal ref={modalRef} className={cx('dq-dialog-modal', className)} data-size={size}>
+        <NestedLayer container={modalEl}>
+          <AriaDialog
+            role={alert ? 'alertdialog' : 'dialog'}
+            aria-describedby={description ? descId : undefined}
+            className="dq-dialog"
+            ref={enterModal}
+          >
+            {({ close }) => (
+              <>
+                <OverlayHead
+                  prefix="dq-dialog"
+                  title={title}
+                  hideTitle={hideTitle}
+                  closeLabel={closeLabel}
+                  onClose={dismissible ? close : undefined}
+                />
+                {description && (
+                  <p id={descId} className="dq-dialog__desc">
+                    {description}
+                  </p>
+                )}
+                <div className="dq-dialog__body">
+                  {typeof children === 'function' ? children({ close }) : children}
+                </div>
+                {footer && <footer className="dq-dialog__foot">{footer}</footer>}
+              </>
+            )}
+          </AriaDialog>
+        </NestedLayer>
       </Modal>
     </ModalOverlay>
   );

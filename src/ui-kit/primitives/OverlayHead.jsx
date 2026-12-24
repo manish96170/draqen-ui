@@ -11,10 +11,9 @@ export function OverlayHead({ prefix, title, hideTitle, onClose, closeLabel }) {
       {title}
     </Heading>
   );
-  if (hideTitle) return <VisuallyHidden>{heading}</VisuallyHidden>;
   return (
     <header className={`${prefix}__head`}>
-      {heading}
+      {hideTitle ? <VisuallyHidden>{heading}</VisuallyHidden> : heading}
       {onClose && (
         <IconButton
           icon="x"

@@ -1,5 +1,6 @@
 // Story wrapper: the i18n runtime, the token sheet and the kit stylesheets (what <draqen-app> provides).
 import { useEffect, useMemo, useState } from 'react';
+import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria/PortalProvider';
 import { I18nProvider } from '@/platform/i18n/react.js';
 import { StylesContext } from '@/platform/shell/styles-context.js';
 import { installStyles } from '@/platform/shell/styles.js';
@@ -20,6 +21,7 @@ export function KitFrame({ theme = 'light', dir = 'ltr', children }) {
     createKitI18n().then(setI18n);
     return install('tokens', tokensCss);
   }, [install]);
+  const [layer, setLayer] = useState(/** @type {HTMLElement | null} */ (null));
   if (!i18n) return null;
   return (
     <StylesContext.Provider value={install}>
@@ -30,7 +32,10 @@ export function KitFrame({ theme = 'light', dir = 'ltr', children }) {
           dir={dir}
           style={{ padding: 16, background: 'var(--dq-bg-app)', color: 'var(--dq-text-primary)' }}
         >
-          {children}
+          <PortalProvider getContainer={layer ? () => layer : null}>
+            {layer && children}
+          </PortalProvider>
+          <div ref={setLayer} data-dq-layer-root />
         </div>
       </I18nProvider>
     </StylesContext.Provider>

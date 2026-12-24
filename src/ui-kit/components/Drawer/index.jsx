@@ -1,6 +1,7 @@
 import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components';
-import { focusInitialField } from '../../primitives/initial-focus.js';
+import { enterModal } from '../../primitives/initial-focus.js';
 import { OverlayHead } from '../../primitives/OverlayHead.jsx';
+import { NestedLayer, useModalElement } from '../../primitives/modal-layer.jsx';
 import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './Drawer.css?dq';
@@ -31,6 +32,7 @@ export function Drawer({
   className,
   children,
 }) {
+  const [modalEl, modalRef] = useModalElement();
   useKitStyles('drawer', css);
   return (
     <ModalOverlay
@@ -42,23 +44,30 @@ export function Drawer({
       data-side={side}
       style={overlayStyle}
     >
-      <Modal className={cx('dq-drawer-modal', className)} data-side={side} data-size={size}>
-        <AriaDialog className="dq-drawer" ref={focusInitialField}>
-          {({ close }) => (
-            <>
-              <OverlayHead
-                prefix="dq-drawer"
-                title={title}
-                closeLabel={closeLabel}
-                onClose={close}
-              />
-              <div className="dq-drawer__body">
-                {typeof children === 'function' ? children({ close }) : children}
-              </div>
-              {footer && <footer className="dq-drawer__foot">{footer}</footer>}
-            </>
-          )}
-        </AriaDialog>
+      <Modal
+        ref={modalRef}
+        className={cx('dq-drawer-modal', className)}
+        data-side={side}
+        data-size={size}
+      >
+        <NestedLayer container={modalEl}>
+          <AriaDialog className="dq-drawer" ref={enterModal}>
+            {({ close }) => (
+              <>
+                <OverlayHead
+                  prefix="dq-drawer"
+                  title={title}
+                  closeLabel={closeLabel}
+                  onClose={close}
+                />
+                <div className="dq-drawer__body">
+                  {typeof children === 'function' ? children({ close }) : children}
+                </div>
+                {footer && <footer className="dq-drawer__foot">{footer}</footer>}
+              </>
+            )}
+          </AriaDialog>
+        </NestedLayer>
       </Modal>
     </ModalOverlay>
   );

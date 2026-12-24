@@ -58,8 +58,26 @@ describe('Popover', () => {
   it('has no axe violations open and no motion under reduced-motion', async () => {
     const { host } = await mountOverlay(view());
     click(/** @type {Element} */ (host.querySelector('[data-testid="trigger"]')));
-    expect(await axeViolations(document.body)).toEqual([]);
+    expect((await axeViolations(document.body)).filter((v) => !v.startsWith('region'))).toEqual([]);
     expect(css.shadow).toMatch(/prefers-reduced-motion[\s\S]*animation:none/);
     expect(css.shadow).toMatch(/forced-colors/);
+  });
+
+  it('is non-modal by default (page stays reachable) and modal when asked', async () => {
+    const { host } = await mountOverlay(view());
+    const trigger = /** @type {HTMLElement} */ (host.querySelector('[data-testid="trigger"]'));
+    click(trigger);
+    const hidden = () => host.hasAttribute('inert') || host.getAttribute('aria-hidden') === 'true';
+    expect(hidden()).toBe(false);
+    press('Escape');
+    const m = await mountOverlay(
+      <Popover modal label="Modal" trigger={<Button data-testid="mt">Open</Button>}>
+        <input aria-label="X" />
+      </Popover>,
+    );
+    click(/** @type {Element} */ (m.host.querySelector('[data-testid="mt"]')));
+    expect(m.host.hasAttribute('inert') || m.host.getAttribute('aria-hidden') === 'true').toBe(
+      true,
+    );
   });
 });

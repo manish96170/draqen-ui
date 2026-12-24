@@ -29,6 +29,8 @@ export function Menu({ trigger, items, label, placement = 'bottom start', open, 
   );
 }
 
+const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 /** @param {import('react').SyntheticEvent} e @returns {{ x: number, y: number }} */
 function anchorOf(e) {
   const m = /** @type {MouseEvent} */ (e.nativeEvent);
@@ -49,6 +51,9 @@ export function ContextMenu({ items, label, children }) {
   const ref = useRef(/** @type {HTMLSpanElement | null} */ (null));
   const open = (/** @type {import('react').SyntheticEvent} */ e) => {
     e.preventDefault();
+    /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest(FOCUSABLE))?.focus(
+      { preventScroll: true },
+    );
     setAt(anchorOf(e));
   };
   return (
