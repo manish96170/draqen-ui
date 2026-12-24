@@ -18,9 +18,10 @@ const PLACE = {
  * a `role="alert"` group, both always mounted, so each new toast is announced once (no `aria-live` on the region too).
  * `data-react-aria-top-layer` keeps it readable and reachable while a modal dialog is open.
  * @param {{ toasts: (import('./context.js').ToastInput & { id: number })[], onClose: (id: number, restoreFocus: boolean) => void,
- *   onHold: (reason: 'hover' | 'focus', on: boolean) => void, onEnter: (el: Element | null) => void }} props
+ *   onHold: (reason: 'hover' | 'focus', on: boolean) => void, onEnter: (el: Element | null) => void,
+ *   regionRef: import('react').RefObject<HTMLDivElement | null> }} props
  */
-export function ToastRegion({ toasts, onClose, onHold, onEnter }) {
+export function ToastRegion({ toasts, onClose, onHold, onEnter, regionRef }) {
   useKitStyles('toast', css);
   const t = useT();
   const { getContainer } = usePortalContext();
@@ -31,6 +32,7 @@ export function ToastRegion({ toasts, onClose, onHold, onEnter }) {
   const region = (
     // biome-ignore lint/a11y/useSemanticElements: a div region, <section> would drop out of the landmark list when unnamed
     <div
+      ref={regionRef}
       className="dq-toasts"
       style={PLACE}
       role="region"

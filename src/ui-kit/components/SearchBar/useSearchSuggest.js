@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isImeEnter } from '../../ime/use-ime-safe-enter.js';
 
 /** @typedef {{ id: string, label: string, hint?: string }} SearchField */
 
@@ -38,6 +39,7 @@ export function useSearchSuggest({ value, fields, onChange, onAddChip }) {
    * @param {{ value: string, chips: { id: string }[], onRemoveChip?: (id: string) => void }} ctx
    */
   const onKey = (e, { chips, onRemoveChip }) => {
+    if (isImeEnter(e, -Number.POSITIVE_INFINITY)) return;
     if (navigate(e)) return;
     if (e.key === 'Tab' && !e.shiftKey && active >= 0) {
       e.preventDefault();

@@ -9,9 +9,9 @@ import { Banner } from './index.jsx';
 const role = (/** @type {HTMLElement} */ h) => h.firstElementChild?.getAttribute('role');
 
 describe('Banner', () => {
-  it('is an alert for warning and danger and a status for the others', async () => {
+  it('is an alert for danger only (spec 5.31) and a status for the others', async () => {
     for (const [tone, expected] of [
-      ['warning', 'alert'],
+      ['warning', 'status'],
       ['danger', 'alert'],
       ['info', 'status'],
       ['success', 'status'],

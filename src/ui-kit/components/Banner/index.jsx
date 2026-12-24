@@ -14,8 +14,8 @@ const ICON = {
 };
 
 /**
- * Inline banner: icon, text and optional actions; the tone never carries the meaning alone. `warning` and `danger`
- * are `role="alert"` (announced at once), the others `role="status"`; `role` overrides. `actions` is a node (Buttons).
+ * Inline banner: icon, text and optional actions; the tone never carries the meaning alone. Only `danger` is
+ * `role="alert"` (announced at once; design-system 5.31), the others `role="status"`; pass `role="alert"` for a blocking warning. `actions` is a node (Buttons).
  * `onDismiss` adds a close button (leave it out for banners that must stay, such as impersonation).
  * @typedef {{ tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger', title?: string, icon?: string,
  *   actions?: import('react').ReactNode, onDismiss?: () => void, dismissLabel?: string, role?: 'status' | 'alert',
@@ -35,7 +35,7 @@ export function Banner({
 }) {
   useKitStyles('banner', css);
   const t = useT();
-  const urgent = tone === 'danger' || tone === 'warning';
+  const urgent = tone === 'danger';
   return (
     <div
       className={cx('dq-banner', className)}

@@ -2,12 +2,30 @@ import { useCallback, useEffect, useRef } from 'react';
 
 const MIN_RESUME_MS = 2000;
 
+/** Adds timers for new toasts, drops those of removed ones and restarts those of updated ones. @param {Map<number, any>} timers @param {{ id: number, ms: number, rev?: number }[]} items */
+function reconcile(timers, items) {
+  const live = new Set(items.map((i) => i.id));
+  for (const [id, e] of timers) {
+    if (live.has(id)) continue;
+    clearTimeout(e.h);
+    timers.delete(id);
+  }
+  for (const { id, ms, rev } of items) {
+    const cur = timers.get(id);
+    if (cur && cur.rev !== rev) {
+      clearTimeout(cur.h);
+      timers.delete(id);
+    }
+    if (ms > 0 && !timers.has(id)) timers.set(id, { left: ms, at: 0, h: 0, rev });
+  }
+}
+
 /**
  * Auto-dismiss timers for the visible toasts (WCAG 2.2.1). The timer of every toast pauses while the pointer is over
  * the region, focus is inside it, or the page is hidden, and resumes with the time that was left (at least 2 s, so
  * a control is never taken away the moment the pointer leaves). `items` is `{ id, ms }` for toasts on screen; `ms`
- * 0 means it stays until dismissed.
- * @param {{ id: number, ms: number }[]} items
+ * 0 means it stays until dismissed. A new `rev` (an update in place) restarts the timer.
+ * @param {{ id: number, ms: number, rev?: number }[]} items
  * @param {(id: number) => void} dismiss
  * @returns {(reason: 'hover' | 'focus', on: boolean) => void} hold
  */
@@ -33,15 +51,7 @@ export function useToastTimers(items, dismiss) {
   }, []);
 
   useEffect(() => {
-    const live = new Set(items.map((i) => i.id));
-    for (const [id, e] of timers.current) {
-      if (live.has(id)) continue;
-      clearTimeout(e.h);
-      timers.current.delete(id);
-    }
-    for (const { id, ms } of items) {
-      if (ms > 0 && !timers.current.has(id)) timers.current.set(id, { left: ms, at: 0, h: 0 });
-    }
+    reconcile(timers.current, items);
     sync();
   }, [items, sync]);
 

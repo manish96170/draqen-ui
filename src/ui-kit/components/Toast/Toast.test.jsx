@@ -183,7 +183,71 @@ describe('Toast', () => {
     expect(toasts().filter((t) => t.textContent?.includes('Moving')).length).toBe(0);
   });
 
-  it('stays reachable above an open modal dialog', async () => {
+  it('restarts the timer when a toast is updated in place, with the new kind and action rules', async () => {
+    await mount();
+    let id = 0;
+    act(() => {
+      id = api.push({ title: 'Saving' });
+    });
+    tick(4000);
+    push({ id, title: 'Failed', kind: 'error' });
+    tick(600000);
+    expect(toasts().length).toBe(1);
+    const other = await act(async () => api.push({ title: 'Plain' }));
+    tick(4000);
+    push({ id: other, title: 'Plain 2', undo: () => {} });
+    tick(4000);
+    expect(toasts().some((t) => t.textContent?.includes('Plain 2'))).toBe(true);
+    tick(4100);
+    expect(toasts().some((t) => t.textContent?.includes('Plain 2'))).toBe(false);
+  });
+
+  it('shows errors even when three persistent errors are open, and undoLast reaches queued undos', async () => {
+    await mount();
+    for (const n of [1, 2, 3]) push({ title: `E${n}`, kind: 'error', body: 'b' });
+    push({ title: 'Later', kind: 'error' });
+    expect(toasts().some((t) => t.textContent?.includes('Later'))).toBe(true);
+    const undo = vi.fn();
+    push({ title: 'Undoable', undo });
+    let done = false;
+    act(() => {
+      done = api.undoLast();
+    });
+    expect(done).toBe(true);
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not reuse an explicit id for a generated one', async () => {
+    await mount();
+    push({ id: 1, title: 'Explicit', durationMs: 0 });
+    let gen = 0;
+    act(() => {
+      gen = api.push({ title: 'Generated', durationMs: 0 });
+    });
+    expect(gen).not.toBe(1);
+    expect(toasts().length).toBe(2);
+  });
+
+  it('returns focus when a focused toast control is removed by dismiss or undoLast', async () => {
+    const { host } = await mount();
+    const app = /** @type {HTMLElement} */ (host.querySelector('button'));
+    push({ title: 'U', undo: () => {} });
+    focus(app);
+    focus(/** @type {HTMLElement} */ (document.querySelector('.dq-toast button')));
+    act(() => {
+      api.undoLast();
+    });
+    expect(document.activeElement).toBe(app);
+    let id = 0;
+    act(() => {
+      id = api.push({ title: 'D', durationMs: 0 });
+    });
+    focus(/** @type {HTMLElement} */ (document.querySelector('.dq-toast button')));
+    act(() => api.dismiss(id));
+    expect(document.activeElement).toBe(app);
+  });
+
+  it('keeps focus in a toast control while a modal dialog is open, and the region is not hidden', async () => {
     const { layer } = await mountOverlay(
       <ToastProvider>
         <Grab />
@@ -196,6 +260,11 @@ describe('Toast', () => {
     const region = /** @type {HTMLElement} */ (document.querySelector('[role="region"]'));
     expect(layer.contains(region)).toBe(true);
     expect(region.closest('[aria-hidden="true"], [inert]')).toBeNull();
+    const btn = /** @type {HTMLElement} */ (region.querySelector('button'));
+    focus(btn);
+    press('Tab', btn);
+    expect(document.activeElement).toBe(btn);
+    expect(region.contains(document.activeElement)).toBe(true);
   });
 
   it('has no axe violations and its CSS honours reduced motion, forced colors and logical sides', async () => {

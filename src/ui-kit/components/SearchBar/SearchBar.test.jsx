@@ -130,6 +130,27 @@ describe('SearchBar', () => {
     expect(onRemoveChip).toHaveBeenCalledTimes(2);
   });
 
+  it('ignores arrows, Esc, Tab and Backspace while an IME composition is active', async () => {
+    const onAddChip = vi.fn();
+    const onRemoveChip = vi.fn();
+    const host = await mountKit(
+      <Demo
+        initial="@"
+        onAddChip={onAddChip}
+        chips={[{ id: 'a', label: 'A' }]}
+        onRemoveChip={onRemoveChip}
+      />,
+    );
+    const i = input(host);
+    focus(i);
+    press('ArrowDown', i, { isComposing: true });
+    press('Tab', i, { keyCode: 229 });
+    press('Escape', i, { isComposing: true });
+    expect(onAddChip).not.toHaveBeenCalled();
+    expect(host.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(host.querySelectorAll('[role="option"]')[0]?.getAttribute('aria-selected')).toBe('true');
+  });
+
   it('has no axe violations with the list open', async () => {
     const host = await mountKit(<Demo initial="a @" />);
     expect(await axeViolations(host)).toEqual([]);
