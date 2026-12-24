@@ -57,6 +57,7 @@
     "check:max-lines": "node scripts/check-max-lines.mjs"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "@reduxjs/toolkit": "^2.5.0",
     "dompurify": "^3.5.1",
     "react": "^19.0.0",

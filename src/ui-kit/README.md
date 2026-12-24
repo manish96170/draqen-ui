@@ -108,3 +108,24 @@ The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (al
 - **`ProgressRing`:** indeterminate state. **`MiniRow`:** a trailing action next to a pressable row (needs a split row). **`FilterChips`:** operator-aware editing (that is `FilterBuilder`, a later group); status/priority wording comes from the caller's terminology.
 - Health glyphs (on track / at risk / off track) and `HealthChip` are a later group.
 
+## Components (group 7: pickers, tabs, dates, issue rows)
+
+`Picker`, `Tabs` (`TabPanel`), `DatePicker`, `IssueFields` (`StatusPicker`, `PriorityPicker`, `AssigneePicker`, `LabelPicker`), `IssueRow` (`GroupHeaderRow`, `issueRowKeyDown`), `IssueCard`. All store-free: options and values in, change out; labels are translated by the caller or come from `common.*` / `a11y.*`.
+
+- `Picker`: non-modal `Popover` with a combobox input (`aria-expanded`, `aria-controls`, `aria-autocomplete`, `aria-activedescendant`; focus never leaves the input) over a `listbox` (`aria-multiselectable` in multi). Local options are scored (prefix, word prefix, substring/keywords, accent-folded); `load(query, { signal })` is debounced 150 ms and aborted per keystroke, with a busy note and an inline error note. Arrows, Home/End (empty query or Ctrl), PageUp/PageDown (8), Enter picks (multi stays open), Space toggles in multi on an empty query, Backspace on an empty query removes the last, Mod+Enter commits and closes, Esc clears the query then closes, Tab closes. Keys during IME composition are ignored and Esc is not passed on; Enter goes through `useImeSafeEnter`. A polite status region says the count once per settled result set (300 ms), or "No matches". Rows are at least `--dq-hit-min`; the highlight ring is separate from the selected fill, check and bold.
+- Long lists are capped (`limit`, default 100) with a "N more, type to narrow" note, not virtualised.
+- `Tabs`: roving tabindex, arrows (mirrored in RTL), Home/End, disabled tabs skipped, `activation` `auto|manual`, counts formatted with `useFormat` and part of the name; `TabPanel` is the tab stop into the content. `idBase` must be unique per tab set on a page.
+- `DatePicker`: React Aria `Calendar` (locale weeks, numerals, per-day full-date labels; arrows, Home/End, PageUp/PageDown, Shift+Page) in a non-modal popover, locale from `useFormat().locale`; value ISO `yyyy-mm-dd` (floating date, shown through `fmt.dateOnly`); `min`/`max`; Clear button. `@internationalized/date` is now a direct dependency (it was already installed by React Aria).
+- `IssueFields`: pickers compose `Picker`; `bare` shows only the glyph and keeps the name in `aria-label`. Priority levels 1..4 then 0; assignee `null` is unassigned.
+- `IssueRow` is an `article` of `--dq-row-h` (not under `--dq-hit-min`); checkbox selects, the title button opens, Space and Enter work on the focused row (also through `issueRowKeyDown` inside a `VirtualList` row), `actions` is a Menu behind a More button (the single-pointer route for row commands). `GroupHeaderRow` is a heading with a disclosure button.
+- `IssueCard` takes the U45 reorder kit's `itemProps(id)` as `reorder` (Space lifts, arrows move, Space/Enter drops, Esc cancels, Alt+Arrow direct, announced) and the board's pointer handlers as `pointerProps`; `actions` replaces dragging for single-pointer users (WCAG 2.5.7). Selected shows a tick as well as the fill.
+- New strings: `common.picker.*`, `common.date.*`, `common.issue.*`, `a11y.issue.*` (with `_context`).
+
+### Group 7: Deferred
+
+- **`Picker`:** virtualised list (needs a combobox variant of `VirtualList`), grouping and sticky sections, `creatable`, `numberKeys`, `allowNone`, `pinSelected`, chips trigger (`PickerField`), phone bottom sheet, `maxVisible`, `disabledReason`, the recents/suggested state, and the per-shortcut openers (`S`, `P`, `A`, `L`: feature wiring).
+- **`DatePicker`:** typed/natural-language input and presets, range mode, `TimeField`, week start and time zone from prefs (the locale decides for now), month slide animation, phone sheet.
+- **`Tabs`:** overflow "More" menu, vertical orientation, route tabs (`href`), `lazy`/`keepMounted`, the sliding indicator.
+- **`IssueRow`:** swipe actions (the mock has them; the `actions` menu is the accessible route), fixed column widths per container (hidden at 45rem for now), `updated` formatting stays with the caller. **`IssueCard`:** pointer drag is the board's job (`Board` is a later group); the card only accepts the handlers.
+- **`IssueFields`:** async assignee search is a pass-through `load` on `AssigneePicker`, not wired to a store; status colour auto-darken stays with the caller.
+- Contrast: selected-row and hover-row pairs for text are the existing `text-primary` / `text-secondary` on `bg-hover` and `bg-selected`; the picker placeholder uses `text-secondary` because `text-tertiary` is not 4.5:1 on `bg-raised`.
