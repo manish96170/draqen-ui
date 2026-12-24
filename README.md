@@ -1,9 +1,8 @@
 # draqen-ui
 
-Frontend, built as an embeddable module (`mount(el, props)`) that the host dashboard lazy-loads. See `../docs/adr/003-ui-embedding.md`.
-Status: docs only, no code yet.
+The Draqen frontend: a `<draqen-app>` custom element (`mount(el, props)`) with a local-first sync engine, a shell, a design-system kit (`src/ui-kit`) and one folder per feature (`src/features`). The host dashboard lazy-loads it. See the embedding decision (ADR-003) in the docs repo (`draqen-docs`).
 
-Status: planning/prototype, private repository, not yet published.
+Status: pre-release, in active development. The repository is public; the code is under a proprietary licence (see below).
 
 ## Status and licence
 
