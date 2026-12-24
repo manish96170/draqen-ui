@@ -41,10 +41,10 @@
     "limit": "6.6 kB"
   },
   {
-    "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate; allocation 10 KB, F26 9.15)",
+    "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate, core adapters; allocation 10 KB, F26 9.15)",
     "path": "dist/chunks/engine-*.js",
     "gzip": true,
-    "limit": "6 kB"
+    "limit": "8 kB"
   },
   {
     "name": "shortcut help dialog chunk (lazy, opened with ? or from the command menu)",

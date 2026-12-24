@@ -1,6 +1,7 @@
 // Store layout of the browser databases (F26 8.2.1). Pure data, so scripts/schema-snapshot.mjs can load it in Node.
 // Adding a store or an index means bumping the version in ../schema-version.js (CI: `npm run check:schema`).
 import { QUEUE_SCHEMA_VERSION, SCHEMA_VERSION } from '../schema-version.js';
+import { coreAdapters } from '../adapters/core/index.js';
 
 /** @typedef {{ keyPath: string | string[], unique?: boolean, multiEntry?: boolean }} IndexDef */
 /** @typedef {{ keyPath: string | string[] | null, autoIncrement?: boolean, indexes?: Record<string, IndexDef> }} StoreDef */
@@ -21,14 +22,23 @@ import { QUEUE_SCHEMA_VERSION, SCHEMA_VERSION } from '../schema-version.js';
 export const ENTITY_STORES = Object.freeze({
   teams: 'e_Team',
   members: 'e_Member',
+  groups: 'e_Group',
   statuses: 'e_Status',
   workflows: 'e_Workflow',
   issueTypes: 'e_IssueType',
   labels: 'e_Label',
-  fieldDefs: 'e_FieldDef',
+  components: 'e_Component',
+  projects: 'e_Project',
+  milestones: 'e_Milestone',
+  cycles: 'e_Cycle',
+  releases: 'e_Release',
+  views: 'e_View',
+  fieldDefs: 'e_CustomFieldDef',
   fieldConfigs: 'e_FieldConfig',
   terminology: 'e_Terminology',
   branding: 'e_Branding',
+  settings: 'e_Setting',
+  prefs: 'e_Prefs',
   favorites: 'e_Favorite',
   notifications: 'e_Notification',
 });
@@ -37,8 +47,12 @@ export const ENTITY_STORES = Object.freeze({
 export const ISSUE_SEGMENT_STORE = 'e_Issue_seg';
 export const ISSUE_OVERLAY_STORE = 'e_Issue';
 
-/** Shape version (`_v`) per adapter type. Part of the snapshot; empty until the adapters land. */
-export const ADAPTER_SHAPES = Object.freeze(/** @type {Record<string, number>} */ ({}));
+/** Shape version (`_v`) per adapter type, taken from the registered core adapters. Part of the snapshot. */
+export const ADAPTER_SHAPES = Object.freeze(
+  /** @type {Record<string, number>} */ (
+    Object.fromEntries(coreAdapters.map((a) => [a.type, a.shapeVersion]))
+  ),
+);
 
 /** @param {string} keyPath @returns {StoreDef} */
 const keyed = (keyPath) => ({ keyPath });

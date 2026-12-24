@@ -24,7 +24,7 @@ describe.each([
     expect(h.entities.teams).toEqual([]);
     expect(h.stale).toEqual([]);
     expect(h.meta).toEqual(
-      extra.storage ? {} : { created_at: expect.any(Number), schema: { version: 1 } },
+      extra.storage ? {} : { created_at: expect.any(Number), schema: { version: 2 } },
     );
   });
 
