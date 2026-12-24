@@ -1,0 +1,104 @@
+.dq-sortable {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-sm);
+  line-height: var(--dq-leading-sm);
+}
+
+.dq-sortable__item {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--dq-space-3);
+  min-height: max(var(--dq-row-h), var(--dq-hit-min));
+  padding: var(--dq-space-2) var(--dq-space-4);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  box-shadow: inset 0 0 0 var(--dq-border-width) var(--dq-border-subtle);
+  outline: none;
+}
+
+.dq-sortable__item:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-sortable__item[data-lifted] {
+  background: var(--dq-bg-selected);
+  box-shadow: inset 0 0 0 var(--dq-focus-width) var(--dq-accent-solid);
+}
+
+.dq-sortable__item[data-dragging] {
+  opacity: 0.5;
+}
+
+.dq-sortable__item[data-drop='before'] {
+  box-shadow: inset 0 var(--dq-focus-width) 0 var(--dq-accent-solid);
+}
+
+.dq-sortable__item[data-drop='after'] {
+  box-shadow: inset 0 calc(var(--dq-focus-width) * -1) 0 var(--dq-accent-solid);
+}
+
+.dq-sortable__grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-hit-min);
+  color: var(--dq-text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dq-sortable__grip:active {
+  cursor: grabbing;
+}
+
+.dq-sortable__body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--dq-gap);
+  min-width: 0;
+}
+
+.dq-sortable__moves {
+  display: inline-flex;
+  flex: none;
+  gap: var(--dq-space-2);
+}
+
+.dq-sortable--plain > .dq-sortable__item {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.dq-sortable__empty {
+  margin: 0;
+  padding: var(--dq-space-6) var(--dq-pad-x);
+  color: var(--dq-text-secondary);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .dq-sortable__item {
+    border: var(--dq-border-width) solid CanvasText;
+  }
+
+  .dq-sortable__item:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .dq-sortable__item[data-lifted] {
+    border-color: Highlight;
+  }
+}

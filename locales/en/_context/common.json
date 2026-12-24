@@ -14,7 +14,49 @@
     "note": "Shown in a dropdown that has no choice yet; invites the user to open it.",
     "maxLen": 20
   },
+  "common.list.empty.label": {
+    "note": "Default text of an empty list or table region.",
+    "maxLen": 30
+  },
+  "common.list.loading.label": {
+    "note": "Read aloud by screen readers while a list shows placeholder rows.",
+    "maxLen": 20
+  },
   "common.state.unassigned.label": {
     "note": "Shown in place of a person's name when nobody is assigned."
+  },
+  "common.table.empty.label": {
+    "note": "Default text of a table with no rows.",
+    "maxLen": 30
+  },
+  "common.table.resize.label": {
+    "note": "Accessible name of a column resize handle.",
+    "args": {
+      "name": "column title"
+    }
+  },
+  "common.tree.collapse.label": {
+    "note": "Accessible name of the button that collapses a tree node.",
+    "args": {
+      "name": "node title"
+    }
+  },
+  "common.tree.expand.label": {
+    "note": "Accessible name of the button that expands a tree node.",
+    "args": {
+      "name": "node title"
+    }
+  },
+  "common.tree.indent.label": {
+    "note": "Accessible name of the button that makes a tree node a child of the node above it (the non-drag way to nest).",
+    "args": {
+      "name": "node title"
+    }
+  },
+  "common.tree.outdent.label": {
+    "note": "Accessible name of the button that moves a tree node up one level, out of its parent.",
+    "args": {
+      "name": "node title"
+    }
   }
 }
