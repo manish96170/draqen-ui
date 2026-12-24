@@ -10,7 +10,7 @@ function setup() {
   /** @type {((t: number) => void) | null} */
   let frame = null;
   /** @type {Function[]} */
-  let cb = [];
+  const cb = [];
   const perf = createPerf({ getRoute: () => 'home', observer: undefined });
   const on = perf.on;
   perf.on = (fn) => (cb.push(fn), on(fn));

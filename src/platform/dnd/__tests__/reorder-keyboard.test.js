@@ -137,7 +137,7 @@ function Sample({ initial = ['a', 'b', 'c'], onMoved }) {
   const kit = useReorderKeyboard({
     ids,
     nameOf: (id) => NAMES[id],
-    onMove: (id, to, from) =>
+    onMove: (_id, to, from) =>
       setIds((cur) => {
         const next = moveItem(cur, from, to);
         onMoved?.([...next]);
@@ -180,6 +180,7 @@ async function mount(props) {
   document.body.append(host);
   const root = createRoot(host);
   await act(async () => {
+    // biome-ignore lint/correctness/noChildrenProp: h() call form passes the provider children as a prop
     root.render(h(I18nProvider, { i18n, children: h(Sample, props) }));
     await i18n.load(['dnd']);
   });

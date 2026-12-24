@@ -1,0 +1,202 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": false
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/coverage",
+      "!**/node_modules",
+      "!**/playwright-report",
+      "!**/dist-i18n",
+      "!**/dist-shortcuts",
+      "!**/egm-review",
+      "!**/THIRD-PARTY-NOTICES.md",
+      "!**/locales/pseudo",
+      "!src/platform/sync/schema.snapshot.json",
+      "!src/ui-kit/icons/generated",
+      "!src/features/index.generated.js"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 100
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "all"
+    },
+    "globals": []
+  },
+  "linter": {
+    "enabled": true,
+    "includes": ["**/*.{js,jsx,mjs}", "!**/*.html"],
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 20
+          }
+        },
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 40,
+            "skipBlankLines": true,
+            "skipIifes": false
+          }
+        },
+        "useMaxParams": {
+          "level": "error",
+          "options": {
+            "max": 4
+          }
+        },
+        "noCommaOperator": "off"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "noUndeclaredVariables": "error",
+        "noComponentHookFactories": "off"
+      },
+      "suspicious": {
+        "noAssignInExpressions": "off",
+        "useIterableCallbackReturn": "off",
+        "noTemplateCurlyInString": "off"
+      },
+      "style": {
+        "useTemplate": "off"
+      },
+      "a11y": {
+        "useButtonType": "off"
+      }
+    }
+  },
+  "plugins": [],
+  "overrides": [
+    {
+      "includes": ["**/*.{js,jsx,mjs}"],
+      "plugins": ["./tools/biome/no-cond-assign.grit"]
+    },
+    {
+      "includes": ["**/*.{js,jsx,mjs}", "!src/ui-kit/ime/**"],
+      "plugins": ["./tools/biome/ime-safe-enter.grit"]
+    },
+    {
+      "includes": ["**/*.{js,jsx,mjs}", "!src/platform/sanitize/**"],
+      "plugins": ["./tools/biome/no-raw-html.grit"]
+    },
+    {
+      "includes": [
+        "**/*.{js,jsx,mjs}",
+        "!**/*.test.{js,jsx}",
+        "!**/*.testkit.{js,jsx}",
+        "!**/*.stories.jsx",
+        "!e2e/**",
+        "!scripts/**",
+        "!tools/**",
+        "!*.config.js"
+      ],
+      "plugins": ["./tools/biome/no-document-body.grit"]
+    },
+    {
+      "includes": [
+        "**/*.test.{js,jsx}",
+        "**/*.testkit.{js,jsx}",
+        "**/*.stories.jsx",
+        "e2e/**",
+        "scripts/**",
+        "tools/**",
+        "*.config.js"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["e2e/**", "scripts/**", "tools/**", "*.config.js"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": {
+              "level": "error",
+              "options": {
+                "maxAllowedComplexity": 30
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/**/*.{js,jsx}"],
+      "plugins": ["./tools/biome/no-cross-feature-import.grit"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/platform/*/**"],
+                    "message": "Import from the @/platform barrel only (F26 2.2)."
+                  },
+                  {
+                    "group": ["@/ui-kit/*/**"],
+                    "message": "Import from the @/ui-kit barrel only (design-system 7.1)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "yaml": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
+  "html": {
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    }
+  }
+}

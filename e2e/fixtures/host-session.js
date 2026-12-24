@@ -11,8 +11,10 @@ export const test = base.extend({
           node.localName === 'draqen-app' ? [node] : [...node.querySelectorAll('draqen-app')];
         // Set after the upgrade: before it, the assignment would shadow the element's accessor.
         void customElements.whenDefined('draqen-app').then(() => {
-          for (const el of apps)
-            /** @type {any} */ (el).tokenProvider = async () => 'e2e-host-token';
+          for (const el of apps) {
+            const host = /** @type {any} */ (el);
+            host.tokenProvider = async () => 'e2e-host-token';
+          }
         });
       };
       new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach(give))).observe(

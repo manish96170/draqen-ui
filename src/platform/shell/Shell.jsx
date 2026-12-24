@@ -32,6 +32,7 @@ const Probe = ({ debug }) =>
 function ShellFooter({ children }) {
   const t = useT();
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: footer is a contentinfo landmark and may be labelled
     <footer
       data-dq-slot="footer"
       hidden={!children}

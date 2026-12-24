@@ -187,8 +187,7 @@ describe('keepalive', () => {
     /** @type {any[]} */
     const reqs = [];
     const transport = async (/** @type {any} */ r) => (
-      reqs.push(r),
-      { status: 202, headers: {}, body: null }
+      reqs.push(r), { status: 202, headers: {}, body: null }
     );
     const http = createHttp({ transport });
     await http.post('/v1/t', { a: 1 }, { keepalive: true });
@@ -198,8 +197,7 @@ describe('keepalive', () => {
     /** @type {any[]} */
     const inits = [];
     const fetchImpl = async (/** @type {any} */ _u, /** @type {any} */ init) => (
-      inits.push(init),
-      new Response(null, { status: 202 })
+      inits.push(init), new Response(null, { status: 202 })
     );
     const t = createFetchTransport(/** @type {any} */ (fetchImpl));
     await t({ url: '/x', method: 'POST', headers: {}, keepalive: true });

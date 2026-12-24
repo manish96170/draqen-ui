@@ -105,7 +105,6 @@ export function CommandSearch() {
   const ime = useImeSafeEnter(enterInShadowRoot);
   return (
     <SearchField
-      // eslint-disable-next-line jsx-a11y/no-autofocus
       autoFocus
       className="dq-command-search"
       aria-label={t('shell.command.input.label')}

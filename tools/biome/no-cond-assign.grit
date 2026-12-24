@@ -1,0 +1,13 @@
+language js(typescript, jsx)
+
+or {
+  `if ($c) $_`,
+  `if ($c) $_ else $_`,
+  `while ($c) $_`,
+  `do $_ while ($c)`,
+  `for ($_; $c; $_) $_`,
+  `$c ? $_ : $_`
+} where {
+  $c <: JsAssignmentExpression(),
+  register_diagnostic(span=$c, message="Assignment in a condition: wrap it in parentheses if intended, otherwise use a comparison.", severity="error")
+}

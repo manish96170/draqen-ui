@@ -23,6 +23,7 @@ export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, command
   const { title } = useRoute();
   return (
     <header data-dq-slot="header">
+      {/* biome-ignore lint/a11y/useValidAnchor: skip link moves focus to the main landmark */}
       <a
         className="dq-skip"
         href="#main"

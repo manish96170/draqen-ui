@@ -12,9 +12,7 @@ const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
 const READS_FILES =
   /\b(readFileSync|readdirSync|readFile|readdir|globSync|existsSync|statSync)\b|import\.meta\.glob|\?raw\b/;
 const scanners = files
-  .filter(
-    (f) => isTest(f) && /^(src|scripts|tools|eslint-rules)\//.test(f) && !f.startsWith('tools/ci/'),
-  )
+  .filter((f) => isTest(f) && /^(src|scripts|tools)\//.test(f) && !f.startsWith('tools/ci/'))
   .filter((f) => READS_FILES.test(readFileSync(f, 'utf8')));
 const mapped = new Set(PATH_TESTS.flatMap(([, tests]) => tests));
 

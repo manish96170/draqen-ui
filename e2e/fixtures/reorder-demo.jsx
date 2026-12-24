@@ -21,6 +21,7 @@ function Demo() {
       <ul aria-label="Tasks" style={{ listStyle: 'none', padding: 0 }}>
         {ids.map((id) => (
           <li key={id} style={{ display: 'flex', gap: 8, padding: 4 }}>
+            {/* biome-ignore lint/a11y/useSemanticElements: the kit under test drives a non-button drag handle */}
             <span
               role="button"
               tabIndex={0}

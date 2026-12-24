@@ -99,7 +99,8 @@ export default function ShortcutHelp({ isOpen, onOpenChange, describe, namespace
             <>
               <HelpHeader id={titleId} close={close} />
               {/* A scroll container must be reachable by keyboard when it holds no focusable content. */}
-              {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: scroll container must be keyboard reachable */}
+              {/* biome-ignore lint/a11y/useSemanticElements: labelled region on a div, not a section */}
               <div className="dq-help-body" tabIndex={0} role="region" aria-labelledby={titleId}>
                 {groups.map((g) => (
                   <Group key={g.scope} group={g} id={`${titleId}-${g.scope}`} />

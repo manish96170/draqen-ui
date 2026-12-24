@@ -1,0 +1,41 @@
+language js(typescript, jsx)
+
+or {
+  or {
+    `$a === $b`,
+    `$a == $b`,
+    `$a !== $b`,
+    `$a != $b`
+  } as $bad where {
+    or {
+      and {
+        $a <: JsStaticMemberExpression(object=$o, member=$p),
+        $b <: r"^(?:\"|')(?:Numpad)?Enter(?:\"|')$|^13$"
+      },
+      and {
+        $b <: JsStaticMemberExpression(object=$o, member=$p),
+        $a <: r"^(?:\"|')(?:Numpad)?Enter(?:\"|')$|^13$"
+      }
+    },
+    $p <: r"^(?:key|code|keyCode|which|charCode)$",
+    $o <: or {
+      r"^(?:e|ev|evt|event|nativeEvent|.*Event)$",
+      `window.event`,
+      JsStaticMemberExpression(member=`nativeEvent`)
+    },
+    register_diagnostic(span=$bad, message="Raw Enter handling submits while an IME composition is active. Use useImeSafeEnter from '@/ui-kit'.", severity="error")
+  },
+  JsSwitchStatement(discriminant=$d, cases=$cases) where {
+    $d <: JsStaticMemberExpression(object=$o, member=$p),
+    $p <: r"^(?:key|code|keyCode|which|charCode)$",
+    $o <: or {
+      r"^(?:e|ev|evt|event|nativeEvent|.*Event)$",
+      `window.event`,
+      JsStaticMemberExpression(member=`nativeEvent`)
+    },
+    $cases <: contains JsCaseClause(test=$c) where {
+      $c <: r"^(?:\"|')(?:Numpad)?Enter(?:\"|')$|^13$",
+      register_diagnostic(span=$c, message="Raw Enter handling submits while an IME composition is active. Use useImeSafeEnter from '@/ui-kit'.", severity="error")
+    }
+  }
+}

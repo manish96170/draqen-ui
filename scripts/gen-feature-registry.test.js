@@ -2,8 +2,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ESLint } from 'eslint';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lintFiles } from '../tools/biome/lint-fixture.mjs';
 import { buildRegistry, featureFolders, renderRegistry } from './gen-feature-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -221,18 +221,15 @@ describe('npm run check:registry (the script itself)', () => {
   });
 });
 
-describe('eslint cross-feature rule with the registry files', () => {
-  it('still blocks one feature importing another, including _example', async () => {
-    const eslint = new ESLint({ cwd: ROOT });
-    const code = "import x from '@/features/home/thing.js';\nexport default x;\n";
-    const [res] = await eslint.lintText(code, {
-      filePath: path.join(ROOT, 'src/features/_example/x.js'),
+describe('Biome cross-feature rule with the registry files', () => {
+  it('still blocks one feature importing another, including _example', () => {
+    const out = lintFiles({
+      'src/features/_example/x.js':
+        "import x from '@/features/home/thing.js';\nexport default x;\n",
+      'src/features/home/x.js':
+        "import x from '@/features/_example/feature.js';\nexport default x;\n",
     });
-    expect(res.messages.map((m) => m.ruleId)).toContain('no-restricted-imports');
-    const [res2] = await eslint.lintText(
-      "import x from '@/features/_example/feature.js';\nexport default x;\n",
-      { filePath: path.join(ROOT, 'src/features/home/x.js') },
-    );
-    expect(res2.messages.map((m) => m.ruleId)).toContain('no-restricted-imports');
+    for (const msgs of Object.values(out))
+      expect(msgs.join('\n')).toContain('Cross-feature import');
   });
 });

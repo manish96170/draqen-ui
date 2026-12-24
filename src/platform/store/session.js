@@ -25,7 +25,7 @@ const slice = createSlice({
       status: 'ready',
     }),
     sessionBlocked: (
-      s,
+      _s,
       /** @type {{ payload: 'blocked_auth' | 'no_access' | 'signed_out' }} */ a,
     ) => ({
       ...initialState,

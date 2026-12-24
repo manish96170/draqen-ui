@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import prettier from 'prettier';
+import { biomeFormat } from './biome-format.mjs';
 import { ADAPTER_SHAPES, MAIN_SCHEMA, QUEUE_SCHEMA } from '../src/platform/sync/engine/schema.js';
 
 const REL = 'src/platform/sync/schema.snapshot.json';
@@ -71,11 +71,8 @@ export function compareWithBase(base, next) {
 }
 
 /** @param {unknown} json */
-async function format(json) {
-  return prettier.format(JSON.stringify(json), {
-    filepath: out,
-    ...(await prettier.resolveConfig(out)),
-  });
+function format(json) {
+  return biomeFormat(JSON.stringify(json), 'schema.snapshot.json');
 }
 
 /** The commit the branch forked from, so changes that landed on the base afterwards are not blamed on the branch. @param {string} base @param {string} head @returns {string} */
@@ -98,7 +95,7 @@ export function readBase(ref) {
 }
 
 async function main() {
-  const text = await format(buildSnapshot());
+  const text = format(buildSnapshot());
   if (!process.argv.includes('--check')) {
     fs.writeFileSync(out, text);
     console.log(`${REL} written`);

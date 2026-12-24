@@ -62,11 +62,14 @@ export const FS_ALLOWLIST = /** @type {Record<string, string>} */ ({
 /** Paths whose change can alter every suite: FULL. [pattern, why] */
 export const SHARED = /** @type {Array<[RegExp, string]>} */ ([
   [/^package(-lock)?\.json$/, 'dependencies'],
-  [/^(vite|vitest|playwright|playwright\.vrt|eslint)\.config\.[cm]?js$/, 'tool configuration'],
+  [
+    /^((vite|vitest|playwright|playwright\.vrt)\.config\.[cm]?js|biome\.jsonc?)$/,
+    'tool configuration',
+  ],
   [/^(js|ts)config[^/]*\.json$/, 'type configuration'],
-  [/^\.(tool-versions|prettierrc[^/]*|prettierignore|editorconfig|gitignore)$/, 'tooling files'],
+  [/^\.(tool-versions|editorconfig|gitignore)$/, 'tooling files'],
   [/^\.github\//, 'CI configuration'],
-  [/^(tools|scripts|eslint-rules)\//, 'build, lint and CI tooling'],
+  [/^(tools|scripts)\//, 'build, lint and CI tooling'],
   [/^(public|testdata|dev)\//, 'shared data and assets'],
   [/^index\.html$/, 'standalone host page'],
   [/^src\/(app|element)\//, 'app boot and custom element'],
@@ -87,7 +90,7 @@ export const AREA_SPECS = /** @type {Array<[RegExp, string[]]>} */ ([
   [/^src\/features\/auth\//, ['e2e/tests/auth/', ...SMOKE_SPECS]],
 ]);
 
-export const SCANNED = /^(src|e2e|scripts|tools|eslint-rules)\/.*\.(m?jsx?|cjs|html)$/;
+export const SCANNED = /^(src|e2e|scripts|tools)\/.*\.(m?jsx?|cjs|html)$/;
 export const SAFE_PATH = /^[\w./@-]+$/;
 export const isTest = (/** @type {string} */ p) => /\.(test|spec)\.(m?jsx?|cjs)$/.test(p);
 export const isSpec = (/** @type {string} */ p) => /^e2e\/tests\/.*\.spec\.(m?jsx?|cjs)$/.test(p);
