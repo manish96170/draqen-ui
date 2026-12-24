@@ -1,0 +1,52 @@
+.dq-status {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(0.875rem * var(--dq-font-scale));
+  height: calc(0.875rem * var(--dq-font-scale));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: var(--dq-text-secondary);
+}
+
+.dq-status[data-size='sm'] {
+  width: calc(0.75rem * var(--dq-font-scale));
+  height: calc(0.75rem * var(--dq-font-scale));
+}
+
+.dq-status[data-size='lg'] {
+  width: calc(1.125rem * var(--dq-font-scale));
+  height: calc(1.125rem * var(--dq-font-scale));
+}
+
+.dq-status[data-category='triage'] {
+  color: var(--dq-status-triage);
+}
+
+.dq-status[data-category='backlog'] {
+  color: var(--dq-status-backlog);
+}
+
+.dq-status[data-category='unstarted'] {
+  color: var(--dq-status-unstarted);
+}
+
+.dq-status[data-category='started'] {
+  color: var(--dq-status-started);
+}
+
+.dq-status[data-category='completed'] {
+  color: var(--dq-status-completed);
+}
+
+.dq-status[data-category='canceled'] {
+  color: var(--dq-status-canceled);
+}
+
+@media (forced-colors: active) {
+  .dq-status {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

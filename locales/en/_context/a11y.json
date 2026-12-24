@@ -22,6 +22,10 @@
       "label": "text of the chip being removed"
     }
   },
+  "a11y.filters.active.aria": {
+    "note": "Accessible name of the list of filter chips above a list.",
+    "maxLen": 24
+  },
   "a11y.overlay.close.aria": {
     "note": "Accessible name of the close button in a dialog or drawer header.",
     "maxLen": 16
@@ -29,6 +33,13 @@
   "a11y.search.suggestions.aria": {
     "note": "Accessible name of the list of filter fields offered while typing @ in the search bar.",
     "maxLen": 30
+  },
+  "a11y.security.level.aria": {
+    "note": "Accessible name of the chip that shows how restricted an issue is.",
+    "args": {
+      "name": "name of the security level"
+    },
+    "maxLen": 40
   },
   "a11y.shortcut.aria": {
     "note": "Read aloud for a keyboard shortcut hint.",

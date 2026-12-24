@@ -3,8 +3,10 @@
   "a11y.avatar.stack.aria": "{count, plural, one {# person} other {# people}}: {names}",
   "a11y.banner.dismiss.aria": "Dismiss",
   "a11y.chip.remove.aria": "Remove {label}",
+  "a11y.filters.active.aria": "Active filters",
   "a11y.overlay.close.aria": "Close",
   "a11y.search.suggestions.aria": "Filter suggestions",
+  "a11y.security.level.aria": "Security level: {name}",
   "a11y.shortcut.aria": "Shortcut: {keys}",
   "a11y.toast.dismiss.aria": "Dismiss notification",
   "a11y.toast.region.aria": "Notifications"

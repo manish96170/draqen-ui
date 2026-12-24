@@ -1,0 +1,26 @@
+.dq-fchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-fchips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dq-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dq-fchips__item {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
