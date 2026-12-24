@@ -195,3 +195,25 @@ describe('Shell top bar', () => {
     expect(document.activeElement).toBe(host.querySelector('main'));
   });
 });
+
+describe('Shell sidebar customise', () => {
+  it('toggles customise mode, hides an item and persists through the store', async () => {
+    const { createLayoutStore, createMemoryLayoutAdapter } = await import(
+      './Sidebar/layout-store.js'
+    );
+    const store = createLayoutStore(createMemoryLayoutAdapter(), { delay: 0 });
+    const { host } = await mount({ layoutStore: store });
+    const start = /** @type {HTMLButtonElement} */ (
+      [...host.querySelectorAll('nav button')].find((b) => b.textContent === 'Customize sidebar')
+    );
+    await click(start);
+    const find = () => host.querySelector('button[aria-label="Hide Demo other"]');
+    for (let i = 0; i < 50 && !find(); i++)
+      await act(async () => void (await new Promise((r) => setTimeout(r, 20))));
+    const hide = /** @type {HTMLButtonElement} */ (find());
+    await click(hide);
+    expect(store.get()).toMatchObject({ v: 1 });
+    await click(start);
+    expect([...host.querySelectorAll('nav ul a')].map((a) => a.textContent)).toEqual(['Demo home']);
+  });
+});

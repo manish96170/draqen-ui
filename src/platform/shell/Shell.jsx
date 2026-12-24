@@ -68,10 +68,20 @@ function Overlays({ commands, namespaces, describe }) {
  * `debug` renders a probe dialog used by the e2e suite (overlay and focus-trap check).
  * @param {{ mode: string, mount: string, debug: boolean, slots?: ShellSlots,
  *   nav?: import('./nav.js').ShellNav, commands?: import('@/platform/command/registry.js').CommandRegistry,
- *   namespaces?: () => string[],
+ *   namespaces?: () => string[], layoutStore?: import('./Sidebar/layout-store.js').LayoutStore,
  *   describe?: (id: string) => import('@/platform/chrome/shortcut-help-model.js').ActionInfo | undefined }} props
  */
-export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespaces, describe }) {
+export function Shell({
+  mode,
+  mount,
+  debug,
+  slots = {},
+  nav,
+  commands,
+  namespaces,
+  describe,
+  layoutStore,
+}) {
   const own = useShellNav();
   const navId = `${useId()}-nav`;
   const drawer = useNavDrawer();
@@ -99,6 +109,7 @@ export function Shell({ mode, mount, debug, slots = {}, nav, commands, namespace
         open={drawer.open}
         settings={slots.settings}
         commands={commands}
+        store={layoutStore}
       />
       <main data-dq-slot="main" id="main" ref={drawer.mainRef} tabIndex={-1}>
         <Outlet commands={commands} />

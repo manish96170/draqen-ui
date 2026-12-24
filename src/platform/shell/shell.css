@@ -432,3 +432,54 @@
   padding: 0;
   list-style: none;
 }
+
+.dq-edit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-edit-name {
+  flex: 1 1 auto;
+  padding: var(--dq-space-2) var(--dq-pad-x);
+  border-radius: var(--dq-radius-md);
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-body);
+}
+
+.dq-edit-name[data-hidden] {
+  text-decoration: line-through;
+  color: var(--dq-text-tertiary);
+}
+
+.dq-edit-name[data-lifted] {
+  background: var(--dq-bg-selected);
+}
+
+.dq-edit-lock {
+  color: var(--dq-text-tertiary);
+  font-size: var(--dq-text-xs);
+}
+
+.dq-edit-btn {
+  min-width: var(--dq-row-h-sm);
+  min-height: var(--dq-row-h-sm);
+  border: 0;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dq-edit-btn:hover {
+  background: var(--dq-bg-hover);
+}
+
+.dq-edit-btn:focus-visible,
+.dq-edit-name:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
