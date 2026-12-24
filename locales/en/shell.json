@@ -1,4 +1,5 @@
 {
+  "shell.banner.reduced_mode.label": "Running in reduced mode: offline and instant search are unavailable, and pages may load more slowly. Reload to try again.",
   "shell.chord.hint.label": "{keys} then",
   "shell.command.context.items": "{count, plural, one {# item} other {# items}}",
   "shell.command.empty.message": "No results",

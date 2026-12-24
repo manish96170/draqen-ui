@@ -3,7 +3,7 @@
 // to server-only mode with a "reduced mode" banner. A worker the page cannot start (CSP) goes to server-only at once.
 import { createRpc, RpcError } from './rpc.js';
 
-export const REDUCED_MODE_BANNER_KEY = 'syncbanner.reduced_mode.body';
+export const REDUCED_MODE_BANNER_KEY = 'shell.banner.reduced_mode.label';
 export const MAX_RESTARTS = 3;
 
 /** Cross-origin scripts cannot be a Worker URL: a same-origin blob module imports them. @param {string|URL} url @param {string} [base] */
@@ -12,11 +12,18 @@ export function createEngineWorker(url, base = globalThis.location?.href ?? '') 
   if (abs.origin === new URL(base).origin) return new Worker(abs.href, { type: 'module' });
   const blob = new Blob([`import ${JSON.stringify(abs.href)};`], { type: 'text/javascript' });
   const wrapper = URL.createObjectURL(blob);
+  let worker;
   try {
-    return new Worker(wrapper, { type: 'module' });
-  } finally {
+    worker = new Worker(wrapper, { type: 'module' });
+  } catch (err) {
     URL.revokeObjectURL(wrapper);
+    throw err;
   }
+  // Keep the blob alive until the worker has loaded it (first message or error), then release it.
+  const revoke = () => URL.revokeObjectURL(wrapper);
+  worker.addEventListener('message', revoke, { once: true });
+  worker.addEventListener('error', revoke, { once: true });
+  return worker;
 }
 
 const defaultUrl = () => new URL('./engine/worker.js', import.meta.url);
@@ -115,6 +122,7 @@ class EngineHost {
   onError(ev) {
     ev?.preventDefault?.();
     // Failing before the first ready signal means the script could not be loaded at all (blocked by CSP).
+    // Any other early failure (bad URL, syntax error in the worker) looks the same and is treated the same.
     if (!this.everReady && this.info.restarts === 0) this.serverOnly('worker_blocked');
     else this.crash('error');
   }

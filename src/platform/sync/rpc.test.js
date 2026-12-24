@@ -59,6 +59,15 @@ describe('rpc', () => {
     never.catch(() => {});
   });
 
+  it('swallows errors thrown by notification handlers', async () => {
+    const [a, b] = pair();
+    createRpc(b).on('evt', () => {
+      throw new Error('x');
+    });
+    createRpc(a).notify('evt');
+    await new Promise((r) => setTimeout(r, 5));
+  });
+
   it('times out', async () => {
     const [a] = pair();
     await expect(createRpc(a, { timeoutMs: 5 }).call('x')).rejects.toMatchObject({

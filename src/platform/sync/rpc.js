@@ -77,7 +77,14 @@ class Rpc {
   /** @param {*} frame */
   async serve(frame) {
     const handler = this.handlers.get(frame.m);
-    if (frame.t === 'evt') return void handler?.(frame.p);
+    if (frame.t === 'evt') {
+      try {
+        await handler?.(frame.p);
+      } catch {
+        // A failing notification handler must not surface as an unhandled rejection.
+      }
+      return;
+    }
     try {
       if (!handler) throw new RpcError(`no handler for ${frame.m}`, 'no_handler');
       const out = await handler(frame.p);

@@ -131,15 +131,19 @@ describe('createEngineWorker', () => {
   it('wraps a cross-origin script in a blob module', async () => {
     vi.stubGlobal('Worker', FakeWorker);
     let blob;
+    const revoked = [];
     vi.stubGlobal(
       'URL',
       Object.assign(URL, {
         createObjectURL: (b) => ((blob = b), 'blob:x'),
-        revokeObjectURL: () => {},
+        revokeObjectURL: (u) => revoked.push(u),
       }),
     );
     const w = createEngineWorker('https://cdn.test/w.js', 'https://app.test/page');
     expect(w.url).toBe('blob:x');
+    expect(revoked).toEqual([]);
+    w.emit('message', {});
+    expect(revoked).toEqual(['blob:x']);
     expect(blob.type).toBe('text/javascript');
     expect(blob.size).toBe('import "https://cdn.test/w.js";'.length);
     vi.unstubAllGlobals();
