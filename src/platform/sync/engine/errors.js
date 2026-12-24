@@ -32,7 +32,8 @@ const BY_NAME = /** @type {Record<string, IdbErrorCode>} */ ({
 export function classify(err) {
   if (err instanceof IdbError) return err;
   const name = /** @type {{ name?: string } | null | undefined} */ (err)?.name ?? '';
-  const message = /** @type {{ message?: string } | null | undefined} */ (err)?.message ?? String(err);
+  const message =
+    /** @type {{ message?: string } | null | undefined} */ (err)?.message ?? String(err);
   /** @type {IdbErrorCode} */
   const code = BY_NAME[name] ?? (UNAVAILABLE.has(name) ? 'unavailable' : 'unknown');
   return new IdbError(code, message, err);

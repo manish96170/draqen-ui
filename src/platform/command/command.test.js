@@ -165,8 +165,7 @@ describe('built-in sources', () => {
     const handlers = new Map();
     const keymap = {
       bind: (/** @type {string} */ id, /** @type {Function} */ fn) => (
-        handlers.set(id, fn),
-        () => handlers.delete(id)
+        handlers.set(id, fn), () => handlers.delete(id)
       ),
     };
     view.commands[0].run.mockClear();
