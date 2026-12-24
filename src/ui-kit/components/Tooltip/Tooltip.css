@@ -3,18 +3,18 @@
   align-items: center;
   box-sizing: border-box;
   gap: var(--dq-gap);
-  max-width: 20rem;
+  max-width: 40ch;
   margin: 0;
   padding: var(--dq-space-2) var(--dq-space-4);
   border: 0;
   border-radius: var(--dq-radius-md);
-  background: var(--dq-neutral-12);
-  color: var(--dq-neutral-1);
+  background: var(--dq-text-primary);
+  color: var(--dq-bg-app);
   font-family: var(--dq-font-sans);
   font-size: var(--dq-text-xs);
   line-height: var(--dq-leading-xs);
   text-align: start;
-  pointer-events: none;
+  pointer-events: auto;
   z-index: var(--dq-z-tooltip);
   opacity: 1;
 }

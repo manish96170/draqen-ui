@@ -13,7 +13,7 @@ import css from './Tooltip.css?dq';
 export function Tooltip({ content, shortcut, side = 'top', delay = 500, disabled, children }) {
   useKitStyles('tooltip', css);
   return (
-    <TooltipTrigger delay={delay} closeDelay={0} isDisabled={disabled}>
+    <TooltipTrigger delay={delay} closeDelay={150} isDisabled={disabled}>
       {children}
       <AriaTooltip className="dq-tooltip" placement={side} offset={6}>
         {content}

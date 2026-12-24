@@ -57,3 +57,39 @@ describe('Button', () => {
     expect(await axeViolations(host)).toEqual([]);
   });
 });
+
+describe('Button href and loading', () => {
+  it('renders a link when href is given and keeps the variant hooks', async () => {
+    const host = await mountKit(
+      <Button href="/x" variant="link">
+        Docs
+      </Button>,
+    );
+    const a = /** @type {HTMLAnchorElement} */ (host.querySelector('a'));
+    expect(a.getAttribute('href')).toBe('/x');
+    expect(a.dataset.variant).toBe('link');
+    expect(host.querySelector('button')).toBeNull();
+    expect(await axeViolations(host)).toEqual([]);
+  });
+
+  it('is not a link when disabled or loading', async () => {
+    const host = await mountKit(
+      <Button href="/x" loading>
+        Docs
+      </Button>,
+    );
+    const a = /** @type {HTMLElement} */ (host.querySelector('[data-rac]'));
+    expect(a.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('keeps label and icon rendered while loading so the width does not change', async () => {
+    const host = await mountKit(
+      <Button loading icon="plus" shortcut="c">
+        Save
+      </Button>,
+    );
+    expect(host.querySelector('.dq-button__label')?.textContent).toBe('Save');
+    expect(host.querySelector('.dq-icon')).not.toBeNull();
+    expect(host.querySelector('.dq-button__spin')).not.toBeNull();
+  });
+});

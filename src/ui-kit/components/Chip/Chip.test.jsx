@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import css from './Chip.css?dq';
 import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
 import { Chip } from './index.jsx';
@@ -41,5 +42,13 @@ describe('Chip', () => {
       <Chip label="Bug" color="red" icon="tag" onClick={() => {}} onRemove={() => {}} />,
     );
     expect(await axeViolations(host)).toEqual([]);
+  });
+});
+
+describe('Chip target size', () => {
+  it('sizes both buttons from --dq-hit-min (24, 44 on coarse pointers)', async () => {
+    const block = /\.dq-chip__main,\s*\.dq-chip__x\s*\{([^}]*)\}/.exec(css.shadow)?.[1] ?? '';
+    expect(block).toMatch(/min-width:\s*var\(--dq-hit-min\)/);
+    expect(block).toMatch(/min-height:\s*var\(--dq-hit-min\)/);
   });
 });

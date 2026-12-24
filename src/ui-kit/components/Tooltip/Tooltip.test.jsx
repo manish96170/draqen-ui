@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import css from './Tooltip.css?dq';
 import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
 import { Button } from 'react-aria-components';
@@ -53,5 +54,43 @@ describe('Tooltip', () => {
       /** @type {HTMLElement} */ (host.querySelector('button')).focus();
     });
     expect((await axeViolations(document.body)).filter((v) => !v.startsWith('region'))).toEqual([]);
+  });
+});
+
+describe('Tooltip hoverable (WCAG 1.4.13)', () => {
+  it('lets the pointer reach the bubble and keeps it open through the close delay', async () => {
+    vi.useFakeTimers();
+    try {
+      const host = await mountKit(
+        <Tooltip content="Search" delay={0}>
+          <Button>Go</Button>
+        </Tooltip>,
+      );
+      const b = /** @type {HTMLButtonElement} */ (host.querySelector('button'));
+      const ptr = (/** @type {Element} */ el, /** @type {string} */ type) =>
+        act(() => {
+          el.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+        });
+      // Hover only opens after React Aria has seen pointer modality.
+      act(() => {
+        document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      });
+      ptr(b, 'mouseover');
+      ptr(b, 'mousemove');
+      act(() => vi.advanceTimersByTime(600));
+      const tip = /** @type {HTMLElement} */ (document.querySelector('[role="tooltip"]'));
+      expect(tip).not.toBeNull();
+      ptr(b, 'mouseout');
+      act(() => vi.advanceTimersByTime(50));
+      expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(500));
+      expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not disable pointer events on the bubble', async () => {
+    expect(css.shadow).not.toMatch(/pointer-events:\s*none/);
   });
 });

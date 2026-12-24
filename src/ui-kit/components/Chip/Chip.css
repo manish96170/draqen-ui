@@ -4,7 +4,7 @@
   box-sizing: border-box;
   gap: var(--dq-space-3);
   max-width: 100%;
-  height: var(--dq-control-h-sm);
+  min-height: var(--dq-control-h-sm);
   margin: 0;
   padding: 0 var(--dq-space-4);
   border: 0;
@@ -51,7 +51,8 @@
   align-items: center;
   box-sizing: border-box;
   gap: var(--dq-space-3);
-  min-width: 0;
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-hit-min);
   margin: 0;
   padding: 0;
   border: 0;
@@ -62,6 +63,10 @@
   line-height: inherit;
   cursor: pointer;
   outline: none;
+}
+
+.dq-chip__main {
+  min-width: 0;
 }
 
 .dq-chip__x {

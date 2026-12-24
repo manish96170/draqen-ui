@@ -59,9 +59,11 @@
   color: var(--dq-text-on-accent);
 }
 
-.dq-iconbutton[data-variant='danger'][data-hovered] {
-  background: var(--dq-danger-text);
+.dq-iconbutton[data-variant='danger'][data-hovered],
+.dq-iconbutton[data-variant='danger'][data-pressed] {
+  background: var(--dq-danger-solid);
   color: var(--dq-text-on-accent);
+  box-shadow: inset 0 0 0 var(--dq-focus-width) var(--dq-text-on-accent);
 }
 
 .dq-iconbutton[data-pressed] {

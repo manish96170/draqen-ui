@@ -1,9 +1,8 @@
 .dq-button {
-  display: inline-flex;
+  display: inline-grid;
   align-items: center;
-  justify-content: center;
+  justify-items: center;
   box-sizing: border-box;
-  gap: var(--dq-gap);
   width: auto;
   min-width: var(--dq-hit-min);
   height: auto;
@@ -15,9 +14,9 @@
   background: var(--dq-bg-surface);
   color: var(--dq-text-primary);
   font-family: var(--dq-font-sans);
-  font-size: var(--dq-text-sm);
+  font-size: var(--dq-text-body);
   font-weight: 500;
-  line-height: var(--dq-leading-sm);
+  line-height: 1.4;
   letter-spacing: normal;
   text-align: center;
   text-decoration: none;
@@ -45,7 +44,7 @@
 }
 
 .dq-button--full {
-  display: flex;
+  display: grid;
   width: 100%;
 }
 
@@ -76,6 +75,10 @@
   text-decoration: underline;
 }
 
+.dq-button[data-variant='link'] .dq-button__content {
+  text-decoration: inherit;
+}
+
 .dq-button[data-hovered] {
   background: var(--dq-bg-hover);
   border-color: var(--dq-border-strong);
@@ -86,9 +89,10 @@
   background: var(--dq-accent-solid-hover);
 }
 
-.dq-button[data-variant='danger'][data-hovered] {
-  border-color: var(--dq-danger-text);
-  background: var(--dq-danger-text);
+.dq-button[data-variant='danger'][data-hovered],
+.dq-button[data-variant='danger'][data-pressed] {
+  background: var(--dq-danger-solid);
+  box-shadow: inset 0 0 0 var(--dq-focus-width) var(--dq-text-on-accent);
 }
 
 .dq-button[data-variant='ghost'][data-hovered] {
@@ -109,10 +113,6 @@
   background: var(--dq-accent-solid-hover);
 }
 
-.dq-button[data-variant='danger'][data-pressed] {
-  background: var(--dq-danger-text);
-}
-
 .dq-button[data-focus-visible] {
   outline: var(--dq-focus-width) solid var(--dq-focus-ring);
   outline-offset: var(--dq-focus-offset);
@@ -127,6 +127,20 @@
   cursor: progress;
 }
 
+.dq-button__content {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dq-gap);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-button__content[data-loading] {
+  opacity: 0.35;
+}
+
 .dq-button__label {
   display: inline-flex;
   align-items: center;
@@ -137,8 +151,8 @@
 
 .dq-button__spin {
   display: inline-block;
+  grid-area: 1 / 1;
   box-sizing: border-box;
-  flex: none;
   width: var(--dq-space-5);
   height: var(--dq-space-5);
   margin: 0;

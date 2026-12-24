@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
@@ -50,5 +51,17 @@ describe('Avatar', () => {
       </>,
     );
     expect(await axeViolations(host)).toEqual([]);
+  });
+});
+
+describe('Avatar broken image', () => {
+  it('falls back to initials when the image fails', async () => {
+    const host = await mountKit(<Avatar name="Ada Lovelace" src="/missing.png" />);
+    const img = /** @type {HTMLImageElement} */ (host.querySelector('img'));
+    act(() => {
+      img.dispatchEvent(new Event('error'));
+    });
+    expect(host.querySelector('img')).toBeNull();
+    expect(host.querySelector('.dq-avatar')?.textContent).toBe('AL');
   });
 });

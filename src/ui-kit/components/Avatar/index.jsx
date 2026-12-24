@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useT } from '@/platform/i18n/react.js';
 import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
@@ -34,6 +35,8 @@ export const initials = (name) =>
 export function Avatar({ name = '', id, src, size = 20, shape = 'circle', decorative, className }) {
   useKitStyles('avatar', css);
   const t = useT();
+  const [failed, setFailed] = useState(/** @type {string | undefined} */ (undefined));
+  const showImage = src && failed !== src;
   const label = name || t('common.state.unassigned.label');
   const style = {
     width: size,
@@ -52,8 +55,16 @@ export function Avatar({ name = '', id, src, size = 20, shape = 'circle', decora
       {...a11y}
       style={style}
     >
-      {src ? (
-        <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
+      {showImage ? (
+        <img
+          src={src}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(src)}
+        />
       ) : (
         initials(name)
       )}
