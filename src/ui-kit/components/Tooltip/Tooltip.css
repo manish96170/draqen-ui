@@ -1,0 +1,44 @@
+.dq-tooltip {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  max-width: 20rem;
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-space-4);
+  border: 0;
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-neutral-12);
+  color: var(--dq-neutral-1);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  line-height: var(--dq-leading-xs);
+  text-align: start;
+  pointer-events: none;
+  z-index: var(--dq-z-tooltip);
+  opacity: 1;
+}
+
+.dq-tooltip[data-entering] {
+  opacity: 0;
+  animation: dq-tooltip-in var(--dq-dur-base) var(--dq-ease-out) forwards;
+}
+
+.dq-tooltip .dq-kbd {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--dq-border-width) currentColor;
+  color: inherit;
+}
+
+@keyframes dq-tooltip-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-tooltip[data-entering] {
+    opacity: 1;
+    animation: none;
+  }
+}

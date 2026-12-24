@@ -20,3 +20,11 @@ function Search({ onSubmit }) {
 - The kit is tree-shaken: importing it costs nothing for code that does not use it, and it stays out of the boot chunk.
 
 The Biome plugin `tools/biome/ime-safe-enter.grit` reports `e.key`, `e.code` (also `NumpadEnter`), `keyCode` or `which` compared with Enter, and `case 'Enter'`, also via `e?.key` outside `src/ui-kit/ime/`. Where Enter is not text entry (for example a button), suppress it on that line with `// biome-ignore lint/plugin: <reason>`. It is syntactic: it only checks members read off event-like names (`e`, `ev`, `event`, `*Event`, `nativeEvent`), so `item.key` is ignored but a destructured `{ key }` or an alias is not followed.
+
+## Components (group 1: primitives)
+
+`Button`, `IconButton`, `Icon`, `Kbd`, `Chip`, `Avatar`, `AvatarStack`, `Stack`, `Skeleton`, `ProgressBar`, `Tooltip` live in `components/<Name>/` and are exported from the barrel. Each has `<Name>.css` (plain CSS, `dq-` classes, full property set, tokens only), stories, and a test with an axe check (`test/axe.js`).
+
+- Each component installs its own stylesheet on first mount through `primitives/use-kit-styles.js` (the `StylesContext` installer from the app), so CSS stays out of the boot chunk and is removed with the last instance. Without an installer (unit tests) it is a no-op; stories wrap in `test/kit-frame.jsx`.
+- Visible text and aria labels come from i18n (`common.*`, `a11y.*`) or from already-translated props (`label`, `content`).
+- `Icon` ships a small built-in path set (`ICON_NAMES`); the SVG-file generator in `icons/` is not built yet.

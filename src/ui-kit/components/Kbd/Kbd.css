@@ -1,0 +1,31 @@
+.dq-kbdwrap,
+.dq-kbdgroup {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  gap: var(--dq-space-2);
+  color: inherit;
+}
+
+.dq-kbd {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: calc(var(--dq-leading-2xs) + var(--dq-space-2));
+  margin: 0;
+  padding: 0 var(--dq-space-2);
+  border: 0;
+  border-radius: var(--dq-radius-xs);
+  background: var(--dq-bg-sunken);
+  box-shadow: inset 0 0 0 var(--dq-border-width) var(--dq-border-default);
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-2xs);
+  font-weight: 500;
+  line-height: var(--dq-leading-2xs);
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  white-space: nowrap;
+}

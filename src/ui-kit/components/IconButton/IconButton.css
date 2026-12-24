@@ -1,0 +1,101 @@
+.dq-iconbutton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--dq-control-h);
+  height: var(--dq-control-h);
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-hit-min);
+  margin: 0;
+  padding: 0;
+  border: var(--dq-border-width) solid transparent;
+  border-radius: var(--dq-radius-md);
+  background: transparent;
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-sm);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    background-color var(--dq-dur-fast) var(--dq-ease-standard),
+    transform var(--dq-dur-fast) var(--dq-ease-standard);
+}
+
+.dq-iconbutton[data-size='sm'] {
+  width: var(--dq-control-h-sm);
+  height: var(--dq-control-h-sm);
+}
+
+.dq-iconbutton[data-variant='secondary'] {
+  border-color: var(--dq-border-default);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+}
+
+.dq-iconbutton[data-variant='primary'] {
+  border-color: var(--dq-accent-solid);
+  background: var(--dq-accent-solid);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-iconbutton[data-variant='danger'] {
+  border-color: var(--dq-danger-solid);
+  background: var(--dq-danger-solid);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-iconbutton[data-hovered] {
+  background: var(--dq-bg-hover);
+  color: var(--dq-text-primary);
+}
+
+.dq-iconbutton[data-variant='primary'][data-hovered] {
+  background: var(--dq-accent-solid-hover);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-iconbutton[data-variant='danger'][data-hovered] {
+  background: var(--dq-danger-text);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-iconbutton[data-pressed] {
+  background: var(--dq-bg-active);
+  transform: scale(0.98);
+}
+
+.dq-iconbutton[aria-pressed='true'] {
+  background: var(--dq-bg-selected);
+  color: var(--dq-accent-text);
+}
+
+.dq-iconbutton[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-iconbutton[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-iconbutton {
+    transition: none;
+  }
+
+  .dq-iconbutton[data-pressed] {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-iconbutton[data-focus-visible] {
+    outline-color: Highlight;
+  }
+}

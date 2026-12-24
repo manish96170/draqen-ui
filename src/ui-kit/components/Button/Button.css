@@ -1,0 +1,191 @@
+.dq-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: var(--dq-gap);
+  width: auto;
+  min-width: var(--dq-hit-min);
+  height: auto;
+  min-height: var(--dq-control-h);
+  margin: 0;
+  padding: 0 var(--dq-pad-x);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-sm);
+  font-weight: 500;
+  line-height: var(--dq-leading-sm);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    background-color var(--dq-dur-fast) var(--dq-ease-standard),
+    border-color var(--dq-dur-fast) var(--dq-ease-standard),
+    transform var(--dq-dur-fast) var(--dq-ease-standard);
+}
+
+.dq-button[data-size='sm'] {
+  min-height: var(--dq-control-h-sm);
+  padding: 0 var(--dq-space-4);
+  font-size: var(--dq-text-xs);
+  line-height: var(--dq-leading-xs);
+}
+
+.dq-button[data-size='lg'] {
+  min-height: var(--dq-control-h-lg);
+}
+
+.dq-button--full {
+  display: flex;
+  width: 100%;
+}
+
+.dq-button[data-variant='primary'] {
+  border-color: var(--dq-accent-solid);
+  background: var(--dq-accent-solid);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-button[data-variant='danger'] {
+  border-color: var(--dq-danger-solid);
+  background: var(--dq-danger-solid);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-button[data-variant='ghost'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--dq-text-primary);
+}
+
+.dq-button[data-variant='link'] {
+  min-width: 0;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--dq-text-link);
+  text-decoration: underline;
+}
+
+.dq-button[data-hovered] {
+  background: var(--dq-bg-hover);
+  border-color: var(--dq-border-strong);
+}
+
+.dq-button[data-variant='primary'][data-hovered] {
+  border-color: var(--dq-accent-solid-hover);
+  background: var(--dq-accent-solid-hover);
+}
+
+.dq-button[data-variant='danger'][data-hovered] {
+  border-color: var(--dq-danger-text);
+  background: var(--dq-danger-text);
+}
+
+.dq-button[data-variant='ghost'][data-hovered] {
+  border-color: transparent;
+}
+
+.dq-button[data-variant='link'][data-hovered] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.dq-button[data-pressed] {
+  background: var(--dq-bg-active);
+  transform: scale(0.98);
+}
+
+.dq-button[data-variant='primary'][data-pressed] {
+  background: var(--dq-accent-solid-hover);
+}
+
+.dq-button[data-variant='danger'][data-pressed] {
+  background: var(--dq-danger-text);
+}
+
+.dq-button[data-focus-visible] {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dq-button[data-pending] {
+  cursor: progress;
+}
+
+.dq-button__label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-button__spin {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--dq-space-5);
+  height: var(--dq-space-5);
+  margin: 0;
+  padding: 0;
+  border: var(--dq-space-1) solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--dq-radius-full);
+  opacity: 0;
+  animation:
+    dq-button-spin 700ms linear infinite,
+    dq-button-spin-in 1ms linear 300ms forwards;
+}
+
+@keyframes dq-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dq-button-spin-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-button {
+    transition: none;
+  }
+
+  .dq-button[data-pressed] {
+    transform: none;
+  }
+
+  .dq-button__spin {
+    animation:
+      dq-button-spin 2400ms linear infinite,
+      dq-button-spin-in 1ms linear 300ms forwards;
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-button {
+    border-color: ButtonText;
+  }
+
+  .dq-button[data-focus-visible] {
+    outline-color: Highlight;
+  }
+}

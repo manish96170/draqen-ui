@@ -1,0 +1,60 @@
+.dq-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--dq-radius-full);
+  background: var(--dq-bg-active);
+  color: var(--dq-text-on-accent);
+  font-family: var(--dq-font-sans);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.dq-avatar[data-shape='square'] {
+  border-radius: var(--dq-radius-sm);
+}
+
+.dq-avatar[data-empty] {
+  color: var(--dq-text-secondary);
+}
+
+.dq-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  object-fit: cover;
+}
+
+.dq-avatar--more {
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-2xs);
+}
+
+.dq-avatarstack {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-avatarstack > * {
+  margin-inline-start: calc(var(--dq-space-3) * -1);
+  box-shadow: 0 0 0 var(--dq-space-1) var(--dq-bg-surface);
+}
+
+.dq-avatarstack > :first-child {
+  margin-inline-start: 0;
+}

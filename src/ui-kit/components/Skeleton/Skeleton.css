@@ -1,0 +1,35 @@
+.dq-skeleton-wrap {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--dq-space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.dq-skeleton {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--dq-radius-sm);
+  background: linear-gradient(90deg, var(--dq-bg-hover), var(--dq-bg-active), var(--dq-bg-hover));
+  background-size: 200% 100%;
+  animation: dq-skeleton-shimmer 1400ms linear infinite;
+}
+
+.dq-skeleton[data-circle] {
+  border-radius: var(--dq-radius-full);
+}
+
+@keyframes dq-skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-skeleton {
+    animation: none;
+  }
+}
