@@ -1,7 +1,9 @@
 {
   "a11y.avatar.aria": {
     "note": "Accessible name of a person's avatar image; the visible initials are not read.",
-    "args": { "name": "person's full name, or the word for unassigned" }
+    "args": {
+      "name": "person's full name, or the word for unassigned"
+    }
   },
   "a11y.avatar.stack.aria": {
     "note": "Accessible name of a group of overlapping avatars.",
@@ -12,10 +14,18 @@
   },
   "a11y.chip.remove.aria": {
     "note": "Accessible name of the remove button inside a chip.",
-    "args": { "label": "text of the chip being removed" }
+    "args": {
+      "label": "text of the chip being removed"
+    }
+  },
+  "a11y.overlay.close.aria": {
+    "note": "Accessible name of the close button in a dialog or drawer header.",
+    "maxLen": 16
   },
   "a11y.shortcut.aria": {
     "note": "Read aloud for a keyboard shortcut hint.",
-    "args": { "keys": "key labels such as Ctrl+K, already localised" }
+    "args": {
+      "keys": "key labels such as Ctrl+K, already localised"
+    }
   }
 }
