@@ -29,7 +29,9 @@ describe('DatePicker', () => {
   it('shows the translated empty text, then the value in the formatting locale', async () => {
     const a = await mountOverlay(<DatePicker label="Due date" onChange={() => {}} />);
     expect(a.host.querySelector('button')?.textContent).toContain('Set date');
-    expect(a.host.querySelector('button')?.getAttribute('aria-label')).toBe('Due date: No date');
+    const name = a.host.querySelector('button')?.getAttribute('aria-label') ?? '';
+    expect(name).toContain(a.host.querySelector('button')?.textContent ?? '?');
+    expect(a.host.querySelector('button')?.getAttribute('aria-label')).toBe('Due date: Set date');
     const b = await mountOverlay(
       <DatePicker label="Due date" value="2026-03-12" onChange={() => {}} />,
     );

@@ -1,9 +1,9 @@
 import { useId } from 'react';
-import { useT } from '@/platform/i18n/react.js';
 import { useImeSafeEnter } from '../../ime/use-ime-safe-enter.js';
+import { PickerInput } from './PickerInput.jsx';
 import { PickerList } from './PickerList.jsx';
 import { PickerNotes } from './PickerNotes.jsx';
-import { onPickerEnter, onPickerKey } from './keys.js';
+import { onPickerEnter } from './keys.js';
 import { usePickerState } from './usePickerState.js';
 
 /**
@@ -13,33 +13,14 @@ import { usePickerState } from './usePickerState.js';
  *   limit: number, options?: any[], load?: any, value: any }} p
  */
 export function PickerBody({ label, placeholder, ...state }) {
-  const t = useT();
   const listId = useId();
+  const notesId = `${listId}-notes`;
   const s = usePickerState(state);
   const ctx = { ...s, multi: state.multi, close: state.close, onChange: state.onChange };
   const ime = useImeSafeEnter((e) => onPickerEnter(e, ctx));
   return (
     <div className="dq-picker">
-      <input
-        {...ime}
-        className="dq-picker__search"
-        type="text"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={s.shown[s.active] ? `${listId}-${s.active}` : undefined}
-        aria-label={label}
-        placeholder={placeholder ?? t('common.search.field.placeholder')}
-        autoComplete="off"
-        spellCheck={false}
-        value={s.query}
-        onChange={(e) => s.setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          ime.onKeyDown(e);
-          onPickerKey(e, ctx);
-        }}
-      />
+      <PickerInput {...{ label, placeholder, listId, notesId, ime }} s={s} ctx={ctx} />
       <PickerList
         id={listId}
         label={label}
@@ -51,7 +32,13 @@ export function PickerBody({ label, placeholder, ...state }) {
         setActiveId={s.setActiveId}
         pick={s.pick}
       />
-      <PickerNotes shown={s.shown.length} more={s.more} loading={s.loading} failed={s.failed} />
+      <PickerNotes
+        id={notesId}
+        shown={s.shown.length}
+        more={s.more}
+        loading={s.loading}
+        failed={s.failed}
+      />
     </div>
   );
 }

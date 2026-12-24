@@ -187,12 +187,66 @@ describe('Picker', () => {
     }
   });
 
+  it('hides previous-query options while loading and after an error', async () => {
+    vi.useFakeTimers();
+    try {
+      let fail = false;
+      const load = vi.fn(() => (fail ? Promise.reject(new Error('x')) : Promise.resolve(options)));
+      await open({ options: undefined, load });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10);
+      });
+      expect(ids().length).toBe(4);
+      fail = true;
+      type('ap');
+      expect(ids()).toEqual([]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect(ids()).toEqual([]);
+      expect(q('.dq-picker__note')?.textContent).toBe('Could not load results');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('scrolls the highlighted option into view (nearest)', async () => {
+    const spy = vi.fn();
+    Element.prototype.scrollIntoView = spy;
+    await open();
+    spy.mockClear();
+    press('ArrowDown');
+    expect(spy).toHaveBeenCalledWith({ block: 'nearest', behavior: 'instant' });
+  });
+
+  it('links notes to the input and announces the cap note and the error once', async () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({ id: `i${i}`, label: `Item ${i}` }));
+    vi.useFakeTimers();
+    try {
+      await open({ options: many, limit: 100 });
+      const notes = /** @type {Element} */ (
+        q(`[id="${input().getAttribute('aria-describedby')}"]`)
+      );
+      expect(notes.textContent).toContain('50 more, type to narrow');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(400);
+      });
+      expect(q('[role="status"]')?.textContent).toBe('100 results 50 more, type to narrow');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows an inline error row when load fails', async () => {
     await open({ options: undefined, load: () => Promise.reject(new Error('x')) });
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 5));
+      await new Promise((r) => setTimeout(r, 800));
     });
     expect(q('.dq-picker__note')?.textContent).toBe('Could not load results');
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    expect(q('[role="status"]')?.textContent).toBe('Could not load results');
   });
 
   it('has no axe violations and ships forced-colors rules', async () => {

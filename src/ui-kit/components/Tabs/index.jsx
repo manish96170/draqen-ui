@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useFormat } from '@/platform/i18n/react.js';
 import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
@@ -37,6 +38,7 @@ export function Tabs({
 }) {
   useKitStyles('tabs', css);
   const fmt = useFormat();
+  const refs = useRef(/** @type {Map<string, HTMLElement>} */ (new Map()));
   const enabled = items.filter((t) => !t.disabled);
   const onKeyDown = (/** @type {import('react').KeyboardEvent<HTMLElement>} */ e) => {
     if (e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -47,7 +49,7 @@ export function Tabs({
     e.preventDefault();
     const next = enabled[to];
     if (activation === 'auto') onChange(next.id);
-    document.getElementById(tabId(idBase, next.id))?.focus();
+    refs.current.get(next.id)?.focus();
   };
   const active = items.some((t) => t.id === value && !t.disabled) ? value : enabled[0]?.id;
   return (
@@ -58,6 +60,10 @@ export function Tabs({
           type="button"
           role="tab"
           id={tabId(idBase, t.id)}
+          ref={(el) => {
+            if (el) refs.current.set(t.id, el);
+            else refs.current.delete(t.id);
+          }}
           aria-selected={t.id === value}
           aria-controls={t.id === value ? panelId(idBase, t.id) : undefined}
           disabled={t.disabled}

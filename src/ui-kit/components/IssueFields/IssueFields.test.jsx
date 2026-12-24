@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
 import { click, focus, mountOverlay, press } from '../../test/overlay.testkit.jsx';
@@ -71,6 +72,15 @@ describe('IssueFields', () => {
     expect(opts()[0]).toBe('Unassigned');
     click(/** @type {Element} */ (document.querySelector('[role="option"]')));
     expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it('AssigneePicker with load keeps Unassigned available', async () => {
+    const load = vi.fn(() => Promise.resolve([{ id: 'u2', name: 'Grace Hopper' }]));
+    await open(<AssigneePicker members={[]} value={null} load={load} onChange={() => {}} />);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(opts()).toEqual(['Unassigned', 'GHGrace Hopper']);
   });
 
   it('LabelPicker: multi, summarises the selection and toggles without closing', async () => {

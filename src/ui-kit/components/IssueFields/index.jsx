@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useT } from '@/platform/i18n/react.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import { Avatar } from '../Avatar/index.jsx';
@@ -87,19 +88,30 @@ export function PriorityPicker({ value = 0, onChange, bare, ...shell }) {
   );
 }
 
-/** Assignee picker; `members` are `{ id, name, src? }`; value `null` is unassigned. @param {{ members: { id: string, name: string, src?: string }[], value?: string | null, onChange: (id: string | null) => void, load?: any } & PickerShell} p */
+/** @param {{ id: string, name: string, src?: string }} m */
+const memberOption = (m) => ({
+  id: m.id,
+  label: m.name,
+  leading: <Avatar id={m.id} name={m.name} src={m.src} size={16} decorative />,
+});
+
+/** Wraps a remote member search so the Unassigned option is always first. @param {any} load @param {any} none */
+const withNone = (load, none) =>
+  load &&
+  ((/** @type {string} */ q, /** @type {any} */ ctx) =>
+    load(q, ctx).then((/** @type {any[]} */ r) => [none, ...r.map(memberOption)]));
+
+/** Assignee picker; `members` are `{ id, name, src? }`; value `null` is unassigned. @param {{ members: { id: string, name: string, src?: string }[], value?: string | null, onChange: (id: string | null) => void, load?: (q: string, ctx: { signal: AbortSignal }) => Promise<{ id: string, name: string, src?: string }[]> } & PickerShell} p */
 export function AssigneePicker({ members, value, onChange, bare, load, ...shell }) {
   const t = useT();
   const none = t('common.state.unassigned.label');
   const cur = members.find((m) => m.id === value);
-  const options = [
-    { id: '', label: none, leading: <Avatar size={16} decorative /> },
-    ...members.map((m) => ({
-      id: m.id,
-      label: m.name,
-      leading: <Avatar id={m.id} name={m.name} src={m.src} size={16} decorative />,
-    })),
-  ];
+  const noneOption = { id: '', label: none, leading: <Avatar size={16} decorative /> };
+  const options = [noneOption, ...members.map(memberOption)];
+  const loadWithNone = useMemo(
+    () => withNone(load, { id: '', label: none, leading: <Avatar size={16} decorative /> }),
+    [load, none],
+  );
   const trigger = (
     <FieldTrigger
       name={t('a11y.issue.assignee.trigger.aria', { name: cur?.name ?? none })}
@@ -112,10 +124,10 @@ export function AssigneePicker({ members, value, onChange, bare, load, ...shell 
   return (
     <Picker
       {...shell}
-      load={load}
+      load={loadWithNone}
       label={t('common.issue.assignee.label')}
       placeholder={t('common.issue.assignee.placeholder')}
-      options={options}
+      options={load ? undefined : options}
       value={value ?? ''}
       onChange={(v) => onChange(v || null)}
       trigger={trigger}

@@ -18,7 +18,10 @@ const MAX_LABELS = 2;
  * @param {{ id: string, selected?: boolean, onSelect?: (id: string, on: boolean) => void, onOpen?: (id: string) => void }} h
  */
 export function issueRowKeyDown(e, h) {
-  if (e.target !== e.currentTarget || e.nativeEvent.isComposing) return;
+  const t = /** @type {HTMLElement} */ (e.target);
+  const own =
+    t === e.currentTarget || t.hasAttribute('data-row') || t.hasAttribute('data-issue-id');
+  if (!own || e.nativeEvent.isComposing) return;
   // biome-ignore lint/plugin: Enter on the focused row (not a text field) opens the issue
   if (e.key === 'Enter') h.onOpen?.(h.id);
   else if (e.key === ' ') h.onSelect?.(h.id, !h.selected);

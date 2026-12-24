@@ -35,11 +35,7 @@ export function DatePicker({ value, onChange, label, min, max, placeholder, disa
     ? fmt.dateOnly(parsed.toString())
     : (placeholder ?? t('common.date.set.label'));
   const field = trigger ?? (
-    <Button
-      icon="calendar"
-      isDisabled={disabled}
-      aria-label={`${label}: ${parsed ? text : t('common.date.none.label')}`}
-    >
+    <Button icon="calendar" isDisabled={disabled} aria-label={`${label}: ${text}`}>
       {text}
     </Button>
   );

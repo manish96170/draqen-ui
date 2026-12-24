@@ -4,7 +4,8 @@ import { axeViolations } from '../../test/axe.js';
 import { click, focus, mountOverlay, press } from '../../test/overlay.testkit.jsx';
 import { PriorityIcon } from '../PriorityIcon/index.jsx';
 import { StatusIcon } from '../StatusIcon/index.jsx';
-import { GroupHeaderRow, IssueRow } from './index.jsx';
+import { VirtualList } from '../VirtualList/index.jsx';
+import { GroupHeaderRow, IssueRow, issueRowKeyDown } from './index.jsx';
 
 const issue = {
   id: 'i1',
@@ -108,5 +109,37 @@ describe('GroupHeaderRow', () => {
     click(b);
     expect(onToggle).toHaveBeenCalled();
     expect(await axeViolations(h.host)).toEqual([]);
+  });
+});
+
+describe('IssueRow inside a VirtualList', () => {
+  it('Enter opens and Space selects the active row through onRowKeyDown', async () => {
+    const onOpen = vi.fn();
+    const onSelect = vi.fn();
+    const items = [issue, { ...issue, id: 'i2', key: 'ENG-13' }];
+    await mountOverlay(
+      <VirtualList
+        role="list"
+        label="Issues"
+        count={2}
+        rowHeight={32}
+        rowKey={(i) => items[i].id}
+        onRowKeyDown={(e, i) =>
+          issueRowKeyDown(/** @type {any} */ (e), {
+            id: items[i].id,
+            selected: false,
+            onSelect,
+            onOpen,
+          })
+        }
+        renderRow={(i) => <IssueRow issue={items[i]} tabIndex={-1} />}
+      />,
+    );
+    focus(/** @type {HTMLElement} */ (document.querySelector('[data-row="0"]')));
+    press('ArrowDown');
+    press('Enter');
+    expect(onOpen).toHaveBeenCalledWith('i2');
+    press(' ');
+    expect(onSelect).toHaveBeenCalledWith('i2', true);
   });
 });

@@ -54,5 +54,9 @@ export function usePickerOptions({ options = [], load, query, debounceMs = 150 }
   }, [load, query, debounceMs]);
   const local = useMemo(() => filterOptions(options, query), [options, query]);
   if (!load) return { items: local, loading: false, failed: false };
-  return { items: remote?.items ?? [], loading: !failed && remote?.q !== query, failed };
+  return {
+    items: remote?.q === query && !failed ? remote.items : [],
+    loading: !failed && remote?.q !== query,
+    failed,
+  };
 }

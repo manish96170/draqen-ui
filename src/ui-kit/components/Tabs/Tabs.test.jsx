@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
+import { mountShadow } from '../../test/mount-shadow.testkit.jsx';
 import { focus, press } from '../../test/overlay.testkit.jsx';
 import { TabPanel, Tabs } from './index.jsx';
 
@@ -85,5 +86,15 @@ describe('Tabs', () => {
     press('ArrowRight', undefined, { isComposing: true });
     expect(document.activeElement).toBe(tabs(h)[0]);
     expect(await axeViolations(h)).toEqual([]);
+  });
+
+  it('moves focus between tabs inside a shadow root', async () => {
+    const shadow = await mountShadow(<Demo />);
+    const t = () => [...shadow.querySelectorAll('[role="tab"]')];
+    focus(/** @type {HTMLElement} */ (t()[0]));
+    press('ArrowRight', t()[0]);
+    expect(shadow.activeElement).toBe(t()[1]);
+    press('End', t()[1]);
+    expect(shadow.activeElement).toBe(t()[3]);
   });
 });
