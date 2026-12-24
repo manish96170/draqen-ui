@@ -42,8 +42,7 @@ function unitTests({ files, src, impacted }) {
   const universe = new Set(files);
   /** @type {Set<string>} */
   const unit = new Set();
-  for (const f of impacted)
-    if (isTest(f) && /^(src|scripts|tools|eslint-rules)\//.test(f)) unit.add(f);
+  for (const f of impacted) if (isTest(f) && /^(src|scripts|tools)\//.test(f)) unit.add(f);
   for (const f of src) addDirectoryTests({ f, files, unit, universe });
   return [...unit].filter((t) => universe.has(t)).sort();
 }

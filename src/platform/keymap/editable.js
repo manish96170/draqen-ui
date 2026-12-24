@@ -12,7 +12,7 @@ const NON_TEXT_INPUTS = new Set([
 /** @param {unknown} target @returns {boolean} whether typing goes into this element */
 export function isEditableTarget(target) {
   const el = /** @type {HTMLElement | null} */ (target);
-  if (!el || el.nodeType !== 1) return false;
+  if (el?.nodeType !== 1) return false;
   const tag = el.tagName;
   if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
   if (tag === 'INPUT') return !NON_TEXT_INPUTS.has(/** @type {HTMLInputElement} */ (el).type);

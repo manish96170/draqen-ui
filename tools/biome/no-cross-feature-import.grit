@@ -1,0 +1,16 @@
+language js(typescript, jsx)
+
+or {
+  `import $_ from $src`,
+  `import $src`,
+  `export $_ from $src`,
+  `import($src)`
+} where {
+  $filename <: r".*src/features/([^/]+)/.*"($self),
+  or {
+    $src <: r"^['\"]@/features/([^/'\"]+)(?:/[^'\"]*)?['\"]$"($target),
+    $src <: r"^['\"](?:\.\.?/)+(?:[^'\"]*/)?features/([^/'\"]+)/[^'\"]*['\"]$"($target)
+  },
+  $target <: not $self,
+  register_diagnostic(span=$src, message="Cross-feature import: use platform APIs or events, not another feature.", severity="error")
+}

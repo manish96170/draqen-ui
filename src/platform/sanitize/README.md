@@ -1,7 +1,7 @@
 # platform/sanitize (F26-U42)
 
-The only module that may insert an HTML string into the UI (ADR-007, design-system 6.14). The ESLint rule
-`draqen/no-raw-html` bans `dangerouslySetInnerHTML`, `innerHTML`/`outerHTML` writes, `insertAdjacentHTML`,
+The only module that may insert an HTML string into the UI (ADR-007, design-system 6.14). The Biome plugin
+`tools/biome/no-raw-html.grit` bans `dangerouslySetInnerHTML`, `innerHTML`/`outerHTML` writes, `insertAdjacentHTML`,
 `setHTMLUnsafe` and `document.write` everywhere else.
 
 - `setSanitizedHtml(el, html, {profile})`: replaces the children of `el` (light DOM element or shadow root) with sanitised nodes. Preferred: no reparse, so no mutation XSS.

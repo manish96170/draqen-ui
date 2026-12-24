@@ -1,0 +1,5 @@
+language js(typescript, jsx)
+
+`document.body` as $bad where {
+  register_diagnostic(span=$bad, message="No document.body portals: render inside the Shadow DOM (design-system 4).", severity="error")
+}

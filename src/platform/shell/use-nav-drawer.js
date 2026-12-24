@@ -11,6 +11,7 @@ export function useNavDrawer() {
   const mainRef = useRef(/** @type {HTMLElement | null} */ (null));
   const toggleRef = useRef(/** @type {HTMLButtonElement | null} */ (null));
   const { path } = useRoute();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the trigger that closes the drawer
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     const app = appRef.current;

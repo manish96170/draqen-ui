@@ -34,7 +34,9 @@ export function useImeSafeEnter(onEnter, options = {}) {
     composing.current = false;
   };
   // A missed compositionend (focus moved away mid-composition) must not block Enter for good.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only writes refs; cleanup runs on unmount
   useEffect(() => reset, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset only writes refs and is stable by construction
   return useMemo(() => {
     const imeEnter = (/** @type {import('react').KeyboardEvent<any>} */ e) =>
       e.key === 'Enter' && (composing.current || isImeEnter(e, endedAt.current));

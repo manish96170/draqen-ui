@@ -103,7 +103,7 @@ describe('useImeSafeEnter recovery and capture', () => {
     const root = createRoot(host);
     act(() =>
       root.render(
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+        // biome-ignore lint/a11y/noStaticElementInteractions: probes that Enter bubbles to an outer handler
         <div onKeyDown={outer}>
           <Field onEnter={() => {}} />
         </div>,

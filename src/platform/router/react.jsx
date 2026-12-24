@@ -78,6 +78,7 @@ function useIntent(to, enabled) {
   const timer = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
   const clear = () => void (timer.current && clearTimeout(timer.current));
   const warm = () => void (enabled && router.prefetch(to));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: clear only reads a ref; cleanup runs on unmount
   useEffect(() => clear, []);
   return {
     enter: () => {

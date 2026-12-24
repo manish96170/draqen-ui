@@ -15,7 +15,7 @@ const split = (path) => path.split('/').filter(Boolean);
  */
 export function parseTo(to) {
   if (typeof to !== 'string' || to.length > MAX_PATH || !/^\/(?![/\\])/.test(to)) return null;
-  // eslint-disable-next-line no-control-regex
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting control characters is the point
   if (/[\u0000-\u001f\u007f\\]/.test(to)) return null;
   const hash = to.indexOf('#');
   const noHash = hash < 0 ? to : to.slice(0, hash);

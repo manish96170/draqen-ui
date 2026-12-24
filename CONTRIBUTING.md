@@ -10,7 +10,7 @@ Binding docs live in the `docs` repo: `ci-cd.md`, `features/F26-ui-shell-sync-en
 4. Conventional Commits `type(scope): summary`, footer `Unit: F08-U12`. Never push to `main`; merge queue after CODEOWNERS review.
 5. You edit only `src/features/<your-feature>/` and `e2e/tests/<your-feature>/`. Platform, ui-kit, scripts and CI changes go through their owners.
 
-## Small files and imports (ESLint enforced)
+## Small files and imports (Biome and `scripts/check-max-lines.mjs` enforced)
 
 - Plain JS + JSDoc (`// @ts-check`, `npm run typecheck`); no TypeScript sources.
 - Components <= 150 lines, hooks (`use*.js`) <= 100, ui-kit files <= 200, functions <= 40, one component per file.

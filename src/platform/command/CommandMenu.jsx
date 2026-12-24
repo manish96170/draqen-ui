@@ -34,9 +34,10 @@ function useResults(registry, isOpen, input, route) {
     }),
     [t, route, permissions, entitlements],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: context re-runs the query when the command context changes
   const result = useMemo(
     () => (isOpen ? queryCommands(registry, input, ctx) : { items: [], later: null }),
-    [isOpen, registry, input, ctx, context], // eslint-disable-line react-hooks/exhaustive-deps
+    [isOpen, registry, input, ctx, context],
   );
   const [late, setLate] = useState(
     /** @type {{ result: unknown, items: import('./registry.js').Ranked[] } | null} */ (null),
