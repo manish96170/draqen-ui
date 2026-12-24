@@ -146,13 +146,13 @@
     {
       "kind": "ui",
       "fg": "status-triage",
-      "on": ["bg-surface", "bg-raised"],
+      "on": ["bg-surface", "bg-raised", "bg-hover", "bg-selected"],
       "$why": "status and priority glyphs on list rows, selected rows and cards (WCAG 1.4.11, 3:1)"
     },
     {
       "kind": "ui",
       "fg": "status-backlog",
-      "on": ["bg-surface", "bg-raised"]
+      "on": ["bg-surface", "bg-raised", "bg-hover", "bg-selected"]
     },
     {
       "kind": "ui",
@@ -162,17 +162,17 @@
     {
       "kind": "ui",
       "fg": "status-started",
-      "on": ["bg-surface", "bg-raised"]
+      "on": ["bg-surface", "bg-raised", "bg-hover", "bg-selected"]
     },
     {
       "kind": "ui",
       "fg": "status-completed",
-      "on": ["bg-surface", "bg-raised"]
+      "on": ["bg-surface", "bg-raised", "bg-hover", "bg-selected"]
     },
     {
       "kind": "ui",
       "fg": "status-canceled",
-      "on": ["bg-surface", "bg-raised"]
+      "on": ["bg-surface", "bg-raised", "bg-hover", "bg-selected"]
     },
     {
       "kind": "ui",

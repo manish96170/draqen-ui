@@ -70,4 +70,70 @@ describe('FilterChips', () => {
     const host = await mountKit(<FilterChips filters={F} onRemove={() => {}} onClear={() => {}} />);
     expect(await axeViolations(host)).toEqual([]);
   });
+
+  it('restores focus to focusFallback (id or ref) when the last chip goes', async () => {
+    /** @param {any} fb */
+    const App = (fb) => {
+      const [fs, setFs] = useState([F[0]]);
+      return (
+        <>
+          <button type="button" id="fb">
+            Add filter
+          </button>
+          <FilterChips filters={fs} onRemove={() => setFs([])} {...fb} />
+        </>
+      );
+    };
+    const host = await mountKit(<App focusFallback="fb" />);
+    const x = /** @type {HTMLElement} */ (host.querySelector('.dq-chip__x'));
+    focus(x);
+    press('Delete', x);
+    expect(document.activeElement?.id).toBe('fb');
+    const ref = { current: /** @type {HTMLElement | null} */ (null) };
+    const host2 = await mountKit(
+      <>
+        <button
+          type="button"
+          ref={(e) => {
+            ref.current = e;
+          }}
+        >
+          Other
+        </button>
+        <App focusFallback={ref} />
+      </>,
+    );
+    const x2 = /** @type {HTMLElement} */ (host2.querySelectorAll('.dq-chip__x')[0]);
+    focus(x2);
+    press('Delete', x2);
+    expect(document.activeElement).toBe(ref.current);
+  });
+
+  it('restores focus after Clear all, and exposes list roles', async () => {
+    const App = () => {
+      const [fs, setFs] = useState(F);
+      return (
+        <>
+          <button type="button" id="fb2">
+            Add filter
+          </button>
+          <FilterChips
+            filters={fs}
+            onRemove={() => {}}
+            onClear={() => setFs([])}
+            focusFallback="fb2"
+          />
+        </>
+      );
+    };
+    const host = await mountKit(<App />);
+    expect(host.querySelector('ul')?.getAttribute('role')).toBe('list');
+    expect(host.querySelector('li')?.getAttribute('role')).toBe('listitem');
+    const b = /** @type {HTMLElement} */ (
+      [...host.querySelectorAll('button')].find((e) => e.textContent === 'Clear all')
+    );
+    focus(b);
+    click(b);
+    expect(document.activeElement?.id).toBe('fb2');
+  });
 });

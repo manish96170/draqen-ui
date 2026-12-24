@@ -47,3 +47,7 @@
     color: CanvasText;
   }
 }
+
+.dq-sla[data-state='met'] {
+  color: var(--dq-success-text);
+}

@@ -78,6 +78,13 @@
     "note": "Hint shown inside an empty search input.",
     "maxLen": 24
   },
+  "common.sla.announce.label": {
+    "note": "Read aloud once when an SLA changes state; the state is its name (On track, At risk, Breached, Paused, Met).",
+    "args": {
+      "state": "name of the new SLA state"
+    },
+    "maxLen": 40
+  },
   "common.sla.at_risk.label": {
     "note": "Accessible name of the clock icon of an SLA that is close to its deadline.",
     "maxLen": 16
@@ -96,6 +103,10 @@
     },
     "maxLen": 24
   },
+  "common.sla.met.label": {
+    "note": "Shown when an SLA target was reached in time.",
+    "maxLen": 12
+  },
   "common.sla.none.label": {
     "note": "Shown in place of a countdown when the item has no SLA.",
     "maxLen": 12
@@ -107,6 +118,10 @@
   "common.sla.paused.label": {
     "note": "Shown instead of a countdown while the SLA clock is stopped.",
     "maxLen": 12
+  },
+  "common.sla.state_breached.label": {
+    "note": "Name of the breached SLA state, shown when no overdue time is known.",
+    "maxLen": 16
   },
   "common.split.side.label": {
     "note": "Accessible name of the secondary panel beside the main content (for example a live preview).",

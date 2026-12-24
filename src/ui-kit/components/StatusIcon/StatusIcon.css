@@ -44,8 +44,14 @@
   color: var(--dq-status-canceled);
 }
 
+/* An admin colour comes in as a custom property, so the forced-colors rule below still wins. */
+.dq-status[data-custom] {
+  color: var(--dq-status-custom);
+}
+
 @media (forced-colors: active) {
-  .dq-status {
+  .dq-status,
+  .dq-status[data-custom] {
     color: CanvasText;
     forced-color-adjust: none;
   }

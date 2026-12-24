@@ -21,7 +21,8 @@ const CROSS = 'M4.8 4.8l4.4 4.4M9.2 4.8l-4.4 4.4';
 /** Pie wedge from 12 o'clock, clockwise, for `p` in (0, 1). @param {number} p */
 function pie(p) {
   if (p >= 1) return <circle cx="7" cy="7" r="3" fill="currentColor" />;
-  if (p <= 0) return null;
+  if (p <= 0)
+    return <path d="M7 7V4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />;
   const a = p * 2 * Math.PI;
   const x = (7 + 3 * Math.sin(a)).toFixed(2);
   const y = (7 - 3 * Math.cos(a)).toFixed(2);
@@ -98,7 +99,12 @@ export function StatusIcon({
       className="dq-status"
       data-category={cat}
       data-size={size}
-      style={color ? { color } : undefined}
+      data-custom={color ? '' : undefined}
+      style={
+        color
+          ? /** @type {import('react').CSSProperties} */ ({ '--dq-status-custom': color })
+          : undefined
+      }
       viewBox="0 0 14 14"
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : name}

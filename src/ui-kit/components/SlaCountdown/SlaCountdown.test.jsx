@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
+import { createRoot } from 'react-dom/client';
+import { act } from 'react';
 import { describe, expect, it } from 'vitest';
+import { I18nProvider } from '@/platform/i18n/react.js';
+import { createKitI18n } from '../../test/kit-i18n.js';
 import { axeViolations } from '../../test/axe.js';
 import { mountKit } from '../../test/mount.testkit.jsx';
 import css from './SlaCountdown.css?dq';
@@ -43,7 +47,8 @@ describe('SlaCountdown', () => {
     const host = await mountKit(<SlaCountdown minutes={90} kind="First response" warnAt={60} />);
     expect(host.textContent).toContain('First response');
     expect(state(host)).toBe('ok');
-    expect(host.querySelector('[aria-live], [role="status"], [role="timer"]')).toBeNull();
+    expect(host.querySelector('[aria-live], [role="timer"]')).toBeNull();
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('');
     expect(await axeViolations(host)).toEqual([]);
   });
 
@@ -51,5 +56,51 @@ describe('SlaCountdown', () => {
     expect(css.shadow).toContain('--dq-danger-text');
     expect(css.shadow).toContain('--dq-warning-text');
     expect(css.shadow).toMatch(/forced-colors:\s*active/);
+  });
+
+  it('takes an authoritative state, independent of minutes (paused with no due, at risk early)', async () => {
+    const paused = await mountKit(<SlaCountdown minutes={null} state="paused" />);
+    expect(state(paused)).toBe('paused');
+    expect(paused.textContent).toContain('Paused');
+    const risk = await mountKit(<SlaCountdown minutes={600} state="at_risk" />);
+    expect(state(risk)).toBe('warning');
+    expect(risk.textContent).toContain('10h left');
+    const run = await mountKit(<SlaCountdown minutes={5} state="running" />);
+    expect(state(run)).toBe('ok');
+    const met = await mountKit(<SlaCountdown minutes={null} state="met" />);
+    expect(state(met)).toBe('met');
+    expect(met.textContent).toContain('Met');
+    const none = await mountKit(<SlaCountdown minutes={20} state="none" />);
+    expect(state(none)).toBe('none');
+    const breached = await mountKit(<SlaCountdown minutes={null} state="breached" />);
+    expect(breached.textContent).toContain('Breached');
+  });
+
+  it('announces a state change once, politely, and not on minute ticks', async () => {
+    const i18n = await createKitI18n();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    /** @param {number} m @param {string} st */
+    const draw = (m, st) =>
+      act(() =>
+        root.render(
+          <I18nProvider i18n={i18n}>
+            <SlaCountdown minutes={m} state={/** @type {any} */ (st)} />
+          </I18nProvider>,
+        ),
+      );
+    const live = () => host.querySelector('[role="status"]');
+    draw(100, 'running');
+    expect(live()?.textContent).toBe('');
+    draw(99, 'running');
+    expect(live()?.textContent).toBe('');
+    draw(50, 'at_risk');
+    expect(live()?.textContent).toBe('SLA status: At risk');
+    draw(-1, 'breached');
+    expect(live()?.textContent).toBe('SLA status: Breached');
+    expect(live()?.getAttribute('aria-live')).toBeNull();
+    act(() => root.unmount());
+    host.remove();
   });
 });

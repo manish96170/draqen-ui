@@ -194,12 +194,12 @@
   --dq-info-solid: var(--dq-accent-9);
   --dq-info-subtle: var(--dq-accent-3);
   --dq-info-text: var(--dq-accent-11);
-  --dq-status-triage: #df7925;
-  --dq-status-backlog: var(--dq-neutral-9);
+  --dq-status-triage: #c9660f;
+  --dq-status-backlog: var(--dq-neutral-10);
   --dq-status-unstarted: var(--dq-neutral-10);
-  --dq-status-started: var(--dq-warning-9);
-  --dq-status-completed: var(--dq-success-9);
-  --dq-status-canceled: var(--dq-neutral-9);
+  --dq-status-started: #b07300;
+  --dq-status-completed: #2a9360;
+  --dq-status-canceled: var(--dq-neutral-10);
   --dq-priority-urgent: var(--dq-danger-9);
   --dq-priority-high: var(--dq-neutral-11);
   --dq-priority-medium: var(--dq-neutral-11);
