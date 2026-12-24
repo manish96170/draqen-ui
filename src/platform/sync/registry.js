@@ -1,5 +1,7 @@
 // Adapter registry (F26 8.3, U12). Entities without an adapter are server-first: loaded through RTK Query, never
 // stored in the engine. The registry accepts adapters later without structural change, but is closed at boot.
+// Wiring is deliberately not here (U12 scope = registry + adapters): feature manifests carry `entities` (defineFeature)
+// and the engine host (U13/U16) registers them, then calls `close()` once at `sync.start()`; until then nothing runs.
 import { coreAdapters } from './adapters/core/index.js';
 
 /** @typedef {import('./adapter.js').Entity} Entity */

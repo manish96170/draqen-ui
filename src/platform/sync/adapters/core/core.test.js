@@ -102,9 +102,9 @@ const FIXTURES = {
     row: { id: 'fc1', team_id: 't1', required: ['priority'], hidden: [] },
   },
   Terminology: {
-    raw: { id: 'term', terms: { issue: 'Ticket' }, other: 1 },
+    raw: { id: 'term', issue: 'Ticket', project: 'Initiative' },
     id: 'term',
-    row: { id: 'term', terms: { issue: 'Ticket' } },
+    row: { id: 'term', issue: 'Ticket', project: 'Initiative' },
   },
   Branding: {
     raw: { id: 'brand', app_name: 'Acme Tracker', accent: '#2563eb', css: 'x' },
@@ -117,9 +117,23 @@ const FIXTURES = {
     row: { id: 'sync.max_issues', key: 'sync.max_issues', value: 50000, locked: false },
   },
   Prefs: {
-    raw: { theme: 'system', density: 'compact', version: 12, extra: 1 },
+    raw: {
+      values: { theme: 'dark' },
+      effective: { theme: 'dark', density: 'compact' },
+      sources: { theme: 'user' },
+      locked: ['density'],
+      version: 12,
+      extra: 1,
+    },
     id: 'me',
-    row: { id: 'me', theme: 'system', density: 'compact', version: 12 },
+    row: {
+      id: 'me',
+      values: { theme: 'dark' },
+      effective: { theme: 'dark', density: 'compact' },
+      sources: { theme: 'user' },
+      locked: ['density'],
+      version: 12,
+    },
   },
   Notification: {
     raw: {
@@ -165,6 +179,8 @@ describe('core adapters', () => {
       const row = a.normalize(fx.raw);
       for (const [name, spec] of Object.entries(a.indexes)) {
         expect(typeof spec.key, name).toBe('string');
+        const probe = a.normalize({ ...fx.raw, [spec.key]: 'x' });
+        expect(Object.keys(probe), `${type} index ${name}`).toContain(spec.key);
       }
       if (fx.search !== undefined) expect(a.search(row)).toBe(fx.search);
       else expect(a.search).toBeUndefined();

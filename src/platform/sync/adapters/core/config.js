@@ -14,7 +14,9 @@ export const FieldConfig = metadata('FieldConfig', 'fieldConfigs', {
 });
 
 export const Terminology = metadata('Terminology', 'terminology', {
-  keep: ['id', 'terms'],
+  keep: [],
+  // Flat map of terms (`{id:'term', issue:'Ticket'}`, browser-database 5.3): small and free-form, kept whole.
+  normalize: (raw) => ({ ...raw }),
 });
 
 export const Branding = metadata('Branding', 'branding', {
@@ -30,9 +32,13 @@ export const Setting = metadata('Setting', 'settings', {
   indexes: { key: 'key' },
 });
 
-// The signed-in user's synced preferences; one row, id `me`.
+// The signed-in user's synced preferences; one row, id `me`, shaped like `PrefsView` (F26 openapi): values,
+// effective, sources, locked, version.
 export const Prefs = metadata('Prefs', 'prefs', {
-  keep: ['id', 'theme', 'density', 'locale', 'version'],
+  keep: [],
   idOf: () => 'me',
-  normalize: (raw) => ({ ...pick(raw, ['theme', 'density', 'locale', 'version']), id: 'me' }),
+  normalize: (raw) => ({
+    ...pick(raw, ['values', 'effective', 'sources', 'locked', 'version']),
+    id: 'me',
+  }),
 });

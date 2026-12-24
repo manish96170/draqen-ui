@@ -41,10 +41,10 @@
     "limit": "6.6 kB"
   },
   {
-    "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate, core adapters; allocation 10 KB, F26 9.15)",
+    "name": "sync engine chunk (lazy: IndexedDB wrapper, memory fallback, upgrades, hydrate, core adapters; measured 7.2 kB, allocation 10 KB, F26 9.15)",
     "path": "dist/chunks/engine-*.js",
     "gzip": true,
-    "limit": "8 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "shortcut help dialog chunk (lazy, opened with ? or from the command menu)",
@@ -80,7 +80,7 @@
     "name": "i18n runtime + locale set (lazy, ICU parser, formatters, fallback chain)",
     "path": ["dist-i18n/i18n-runtime.js", "dist-i18n/chunks/locale-set-*.js"],
     "gzip": true,
-    "limit": "8 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "i18n React bindings + rich text (lazy)",

@@ -1,6 +1,7 @@
 // Store layout of the browser databases (F26 8.2.1). Pure data, so scripts/schema-snapshot.mjs can load it in Node.
 // Adding a store or an index means bumping the version in ../schema-version.js (CI: `npm run check:schema`).
 import { QUEUE_SCHEMA_VERSION, SCHEMA_VERSION } from '../schema-version.js';
+import { toV2 } from './migrations.js';
 import { coreAdapters } from '../adapters/core/index.js';
 
 /** @typedef {{ keyPath: string | string[], unique?: boolean, multiEntry?: boolean }} IndexDef */
@@ -82,7 +83,7 @@ export const MAIN_SCHEMA = {
   name: 'main',
   version: SCHEMA_VERSION,
   stores: mainStores(),
-  migrations: {},
+  migrations: { 2: toV2 },
   onCreate: onCreateMain,
   // `drafts` holds local-only comment drafts (F26 8.2.1, F05 RULE-23): nothing on the server to re-fetch.
   protect: ['drafts'],
