@@ -11,6 +11,9 @@ const IGNORED_DIRS = new Set([
   'coverage',
   'playwright-report',
   'dist-shortcuts',
+  'dist-i18n',
+  'tmp',
+  'egm-review',
   '.git',
 ]);
 const IGNORED_FILES = new Set(['src/features/index.generated.js']);

@@ -14,6 +14,9 @@ const valid = [
   'const p = <div dangerouslySetInnerHtml />;',
   'await setSanitizedHtml(el, html);',
   'const k = { name: "innerHTML" };',
+  'const a = el.innerHTML, b = el.outerHTML; use(el["innerHTML"]);',
+  'if (el.innerHTML === h) go();',
+  'window.document.head.append(n);',
 ];
 const invalid = [
   'const x = <div dangerouslySetInnerHTML={{ __html: h }} />;',
@@ -29,6 +32,19 @@ const invalid = [
   'el.setHTMLUnsafe(html);',
   'document.write(html);',
   'document.writeln(html);',
+  'el.innerHTML ||= h;',
+  'el.innerHTML ??= h;',
+  'el.innerHTML &&= h;',
+  'el.outerHTML += h;',
+  'el.outerHTML ||= h;',
+  'el["outerHTML"] += h;',
+  'document["write"](h);',
+  "document['writeln'](h);",
+  'window.document.write(h);',
+  'el["insertAdjacentHTML"](h);',
+  "el['insertAdjacentHTML']('beforeend', h);",
+  'el?.["insertAdjacentHTML"](h);',
+  'el["setHTMLUnsafe"](h);',
 ];
 const name = (/** @type {number} */ i) => `src/platform/case-${i}.jsx`;
 const files = (/** @type {string[]} */ list, dir = 'src/platform') =>

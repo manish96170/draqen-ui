@@ -52,7 +52,7 @@
         "noExcessiveCognitiveComplexity": {
           "level": "error",
           "options": {
-            "maxAllowedComplexity": 30
+            "maxAllowedComplexity": 20
           }
         },
         "noExcessiveLinesPerFunction": {
@@ -92,6 +92,10 @@
   },
   "plugins": [],
   "overrides": [
+    {
+      "includes": ["**/*.{js,jsx,mjs}"],
+      "plugins": ["./tools/biome/no-cond-assign.grit"]
+    },
     {
       "includes": ["**/*.{js,jsx,mjs}", "!src/ui-kit/ime/**"],
       "plugins": ["./tools/biome/ime-safe-enter.grit"]

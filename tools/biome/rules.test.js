@@ -69,3 +69,31 @@ describe('max-params, function length and cognitive complexity', () => {
     expect(out['src/a.test.js'].some((m) => /parameters/.test(m))).toBe(true);
   });
 });
+
+describe('assignment in a condition (former no-cond-assign)', () => {
+  const RULE = /Assignment in a condition/;
+  const bad = [
+    'if (a = b) go();',
+    'while (a = next()) go();',
+    'do go(); while (a = b);',
+    'x = (a = b) ? 1 : 2; y = a = b ? 1 : 2; z = (c = d ? 1 : 2);',
+  ];
+  const files = {
+    'src/bad0.js': bad[0],
+    'src/bad1.js': bad[1],
+    'src/bad2.js': bad[2],
+    'src/ok0.js': 'if ((a = b)) go();',
+    'src/ok1.js': 'if (a === b) go();',
+    'src/ok2.js': 'while ((a = next())) go();',
+  };
+  it('flags bare assignments only; parenthesised ones pass', () => {
+    expect(countMatching(files, RULE)).toEqual({
+      'src/bad0.js': 1,
+      'src/bad1.js': 1,
+      'src/bad2.js': 1,
+      'src/ok0.js': 0,
+      'src/ok1.js': 0,
+      'src/ok2.js': 0,
+    });
+  });
+});
