@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria/PortalProvider';
 import { afterEach } from 'vitest';
@@ -25,15 +25,25 @@ const CATALOGS = /** @type {Record<string, any>} */ ({ a11y, common, prefs });
 const cleanups = [];
 afterEach(() => void cleanups.splice(0).forEach((fn) => fn()));
 
+/** @type {(c: any) => void} */
+let setClient = () => {};
+/** @param {{ initial: any, children: import('react').ReactNode }} props */
+function ClientSlot({ initial, children }) {
+  const [client, set] = useState(initial);
+  setClient = set;
+  return <PrefsContext.Provider value={client}>{children}</PrefsContext.Provider>;
+}
+
 export const wait = (ms = 10) =>
   act(async () => void (await new Promise((r) => setTimeout(r, ms))));
 
-/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number }} [o] */
+/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number, late?: boolean }} [o] */
 export async function mountPrefs({
   path = '/preferences',
   adapter,
   shadow = false,
   delay = 0,
+  late = false,
 } = {}) {
   const i18n = createI18n({
     locale: 'en',
@@ -60,9 +70,9 @@ export async function mountPrefs({
       <PortalProvider getContainer={() => layer}>
         <I18nProvider i18n={i18n}>
           <RouterProvider router={router}>
-            <PrefsContext.Provider value={client}>
+            <ClientSlot initial={late ? null : client}>
               <Outlet />
-            </PrefsContext.Provider>
+            </ClientSlot>
           </RouterProvider>
         </I18nProvider>
       </PortalProvider>,
@@ -72,5 +82,5 @@ export async function mountPrefs({
     act(() => root.unmount());
     host.remove();
   });
-  return { scope, mem, client, router, layer };
+  return { scope, mem, client, router, layer, provide: () => act(async () => setClient(client)) };
 }

@@ -38,10 +38,9 @@ describe('PreferencesPage', () => {
     await wait(30);
     expect(client.getSnapshot().effective.theme).toBe('dark');
     expect(mem.state.values.theme).toBe('dark');
-    const status = [...scope.querySelectorAll('[role=status]')].find((e) =>
-      e.className.includes('dq-prefs__saved'),
+    await vi.waitFor(() =>
+      expect(q(scope, '.dq-prefs__saved')?.textContent).toBe('Saved (this session only)'),
     );
-    expect(status?.textContent).toBe('Saved');
   });
 
   it('a locked setting is disabled and says why in words with an icon, not colour only', async () => {
@@ -60,7 +59,7 @@ describe('PreferencesPage', () => {
   it('a failed save rolls back, keeps the page usable and shows one error with Try again', async () => {
     const m = await ready();
     await vi.waitFor(() => expect(radio(m.scope, 'Dark')).toBeTruthy());
-    const failing = (/** @type {any} */ body) =>
+    const failing = () =>
       Promise.reject(Object.assign(new Error('down'), { status: 500, code: 'server_error' }));
     m.mem.save = failing;
     click(radio(m.scope, 'Dark'));
@@ -105,5 +104,49 @@ describe('PreferencesPage', () => {
     const { scope } = await ready({ adapter: down });
     expect(scope.textContent).toContain('Preferences are unavailable');
     expect(scope.querySelector('[role=alert]')).not.toBeNull();
+  });
+
+  it('shows a skeleton, not a crash, while the prefs client does not exist yet', async () => {
+    const m = await mountPrefs({ late: true });
+    await wait(30);
+    expect(m.scope.querySelector('.dq-skeleton')).not.toBeNull();
+    expect(m.scope.querySelector('[role=tablist]')).toBeNull();
+    await m.provide();
+    await vi.waitFor(() => expect(m.scope.querySelector('[role=tablist]')).not.toBeNull());
+  });
+
+  it('says plainly that the memory adapter keeps preferences for this session only', async () => {
+    const { scope } = await ready();
+    expect(scope.textContent).toContain('this session only');
+    expect(q(scope, '.dq-banner')).not.toBeNull();
+  });
+
+  it('announces consecutive saves again (the live region is cleared in between)', async () => {
+    const { scope } = await ready();
+    await vi.waitFor(() => expect(radio(scope, 'Dark')).toBeTruthy());
+    const status = () => q(scope, '.dq-prefs__saved')?.textContent;
+    click(radio(scope, 'Dark'));
+    await vi.waitFor(() => expect(status()).toBe('Saved (this session only)'));
+    /** @type {string[]} */ const seen = [];
+    const mo = new MutationObserver(() => seen.push(status() ?? ''));
+    mo.observe(/** @type {Node} */ (q(scope, '.dq-prefs__saved')), {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+    click(radio(scope, 'Light'));
+    await vi.waitFor(() => expect(seen).toContain(''));
+    await vi.waitFor(() => expect(status()).toBe('Saved (this session only)'));
+    mo.disconnect();
+    expect(seen).toContain('');
+  });
+
+  it('offers only languages whose catalogues are shipped', async () => {
+    const { languageOptions } = await import('./languages.js');
+    expect(languageOptions(['en'], false).map((o) => o.id)).toEqual(['en']);
+    expect(languageOptions(['en', 'fr', 'en-XA'], false).map((o) => o.id)).toEqual(['en', 'fr']);
+    expect(languageOptions(['en', 'en-XA'], true).map((o) => o.id)).toEqual(['en', 'en-XA']);
+    const shipped = await import('./languages.js');
+    expect(shipped.shippedLanguages().map((o) => o.id)).toEqual(['en']);
   });
 });

@@ -4,8 +4,8 @@ import { lazy, Suspense, useId } from 'react';
 import { useI18n, useNamespaces, useT } from '@/platform/i18n/react.js';
 import { useNavigate, useParams } from '@/platform/router/react.jsx';
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
-import { EmptyState, Skeleton, TabPanel, Tabs, ToastProvider } from '@/ui-kit';
-import { usePrefs } from '../prefs-context.js';
+import { Banner, EmptyState, Skeleton, TabPanel, Tabs, ToastProvider } from '@/ui-kit';
+import { useOptionalPrefsClient, usePrefs, usePrefsClient } from '../prefs-context.js';
 import { DEFAULT_SECTION, SECTIONS, sectionIds } from './sections.js';
 import { useSaveFeedback } from './use-save-feedback.js';
 import css from './prefs.css?dq';
@@ -25,6 +25,13 @@ function SectionBody({ id }) {
       <Built />
     </Suspense>
   );
+}
+
+/** Without the real API the preferences last for this session only: say so on the page. */
+function MockNotice() {
+  const t = useT();
+  if (usePrefsClient().durable) return null;
+  return <Banner tone="info">{t('prefs.mock.notice.body')}</Banner>;
 }
 
 function Content() {
@@ -49,6 +56,7 @@ function Content() {
       <TabPanel id={active} value={active} idBase={idBase}>
         <SectionBody id={active} />
       </TabPanel>
+      <MockNotice />
       <p className="dq-prefs__saved" role="status">
         {saved}
       </p>
@@ -56,14 +64,10 @@ function Content() {
   );
 }
 
-/** Waits for the prefs client (it starts with the session) before showing controls. */
-export default function PreferencesPage() {
-  useNamespaces(['prefs']);
-  useInstallStyles('prefs', css);
+/** The page once the client exists and has loaded. */
+function Loaded() {
   const t = useT();
   const { status } = usePrefs();
-  const ready = useI18n().has('prefs.page.title');
-  if (!ready) return <Skeleton lines={6} />;
   if (status === 'error')
     return (
       <EmptyState
@@ -78,4 +82,14 @@ export default function PreferencesPage() {
       <Content />
     </ToastProvider>
   );
+}
+
+/** Waits for the strings and for the prefs client (it starts with the session, so a direct visit can come first). */
+export default function PreferencesPage() {
+  useNamespaces(['prefs']);
+  useInstallStyles('prefs', css);
+  const ready = useI18n().has('prefs.page.title');
+  const client = useOptionalPrefsClient();
+  if (!ready || !client) return <Skeleton lines={6} />;
+  return <Loaded />;
 }

@@ -22,9 +22,15 @@ export function useSaveFeedback() {
   useEffect(
     () =>
       client.on((e) => {
-        if (e.type === 'saved') return setStatus(t('prefs.save.saved.status'));
+        if (e.type === 'saved') {
+          // Cleared first, then set on the next frame, so a second save is announced again.
+          // i18n-key: prefs.save.saved.status, prefs.save.session.status
+          const text = t(client.durable ? 'prefs.save.saved.status' : 'prefs.save.session.status');
+          setStatus('');
+          return void setTimeout(() => setStatus(text), 50);
+        }
         const locked = e.code === 'setting_locked';
-        const retry = () => void client.set(e.patch ?? {}, { immediate: true });
+        const retry = () => void client.retry(e);
         setStatus('');
         toast.push({
           kind: 'error',

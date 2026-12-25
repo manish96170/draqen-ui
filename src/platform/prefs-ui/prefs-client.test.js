@@ -182,4 +182,82 @@ describe('prefs client', () => {
     await client.set({ theme: 'dark' });
     expect(fn).not.toHaveBeenCalled();
   });
+
+  it('never regresses to an older view returned by a delayed save', async () => {
+    const mem = createMemoryPrefsAdapter();
+    const old = await mem.load();
+    const client = await ready({
+      load: mem.load,
+      save: async () => ({
+        ...old,
+        version: 2,
+        values: { theme: 'dark' },
+        effective: { theme: 'dark' },
+      }),
+    });
+    mem.state.values = { density: 'comfortable' };
+    mem.state.version = 9;
+    const gate = client.set({ theme: 'dark' }, { immediate: true });
+    await client.load();
+    await gate;
+    expect(client.getSnapshot().version).toBe(9);
+    expect(client.getSnapshot().values.density).toBe('comfortable');
+  });
+
+  it('a failed batch reports only the keys it still owns, so Try again cannot overwrite newer edits', async () => {
+    const g = gated(createMemoryPrefsAdapter());
+    const client = await ready(g);
+    const events = /** @type {any[]} */ ([]);
+    client.on((e) => events.push(e));
+    void client.set({ theme: 'dark', density: 'comfortable' }, { immediate: true });
+    await tick();
+    void client.set({ theme: 'light' }, { immediate: true });
+    g.calls[0].go(fail(500));
+    await tick();
+    const failed = events.find((e) => e.type === 'failed');
+    expect(failed.keys).toEqual(['density']);
+    expect(failed.patch).toEqual({ density: 'comfortable' });
+  });
+
+  it('retry sends only keys whose value is still the one that failed', async () => {
+    const mem = createMemoryPrefsAdapter();
+    const client = await ready(mem);
+    const save = vi.spyOn(mem, 'save');
+    const failure = {
+      type: /** @type {const} */ ('failed'),
+      keys: ['theme', 'density'],
+      patch: { theme: 'dark', density: 'comfortable' },
+      base: { theme: null, density: null },
+    };
+    await client.set({ theme: 'light' }); // user moved on after the failure
+    save.mockClear();
+    expect(await client.retry(failure)).toEqual({ ok: true });
+    const body = save.mock.calls[0][0];
+    expect(body.density).toBe('comfortable');
+    expect(body.theme).toBeUndefined();
+  });
+
+  it('reuses the idempotency key when the same body is sent again after a failure', async () => {
+    const mem = createMemoryPrefsAdapter();
+    const keys = /** @type {string[]} */ ([]);
+    let n = 0;
+    const client = await ready({
+      load: mem.load,
+      save: (/** @type {any} */ b, /** @type {any} */ o) => {
+        keys.push(o.idempotencyKey);
+        return n++ === 0 ? Promise.reject(fail(0, 'network_error')) : mem.save(b, o);
+      },
+    });
+    await client.set({ theme: 'dark' });
+    await client.set({ theme: 'dark' });
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
+    await client.set({ theme: 'light' });
+    expect(keys[2]).not.toBe(keys[1]);
+  });
+
+  it('knows whether the adapter persists', async () => {
+    expect((await ready(createMemoryPrefsAdapter())).durable).toBe(false);
+    expect((await ready({ ...createMemoryPrefsAdapter(), durable: true })).durable).toBe(true);
+  });
 });

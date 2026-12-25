@@ -12,6 +12,7 @@ export function createMemoryPrefsAdapter(init) {
   const state = createPrefsState(init);
   return {
     state,
+    durable: false,
     load: async () => viewOf(state),
     async save(body) {
       const out = applyPatch(state, body);
@@ -29,6 +30,7 @@ export function createMemoryPrefsAdapter(init) {
  */
 export function createHttpPrefsAdapter(http) {
   return {
+    durable: true,
     load: () => http.get('/v1/me/prefs'),
     save: (body, { idempotencyKey }) =>
       http.patch('/v1/me/prefs', body, { headers: { 'idempotency-key': idempotencyKey } }),

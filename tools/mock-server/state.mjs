@@ -24,6 +24,7 @@ export function createState() {
   return {
     teams: TEAMS,
     issues: seedIssues(12),
+    idempotent: /** @type {Map<string, { status: number, body: unknown }>} */ (new Map()),
     prefs: createPrefsState({ locked: ['density'] }),
     tokens: /** @type {Set<string>} */ (new Set()),
     issued: 0,

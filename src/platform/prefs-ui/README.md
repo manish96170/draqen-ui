@@ -14,6 +14,13 @@ from `routes.js` (two routes: the router has no optional segment), not from a fe
 | `prefs-start.js` | Lazy boot of the above once the session is ready; `VITE_DRAQEN_PREFS_API=true` switches to the real `/v1/me/prefs` adapter. |
 | `page/` | Page shell (tabs, live "Saved" region, error toast with Try again), `AppearanceSection`, `PrefField` (locked state: disabled control, lock icon and reason text). |
 
+## Known limits until F26-U27
+
+- **Session-only storage.** Without `VITE_DRAQEN_PREFS_API=true` the memory adapter is used (`durable: false`): nothing survives a reload. No safe local store exists yet (localStorage is forbidden; the engine `kv` is not exposed to the page), so the page shows a "Demo mode" banner and announces "Saved (this session only)" instead of claiming a durable save. With the HTTP adapter (`durable: true`) it says "Saved".
+- **Stored only, not applied live:** `date_format`, `time_format` (the i18n formats seam has no user override yet). Theme, high contrast, density, text size, language, time zone and number format apply at once. `first_weekday` is stored and not read by the date components yet.
+- Languages offered are the ones with a shipped catalogue (today `en`); pseudo-locales appear in dev builds only.
+- Idempotency: one key per logical save, reused when the same body is re-sent after an unknown outcome (network error, 5xx).
+
 ## Slice 1 done
 
 Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the client, page shell, Appearance and regional.

@@ -1,5 +1,6 @@
 import { useLocale, useT } from '@/platform/i18n/react.js';
 import { INHERIT, PrefField } from './PrefField.jsx';
+import { shippedLanguages } from './languages.js';
 
 const NUMBER_FORMATS = ['en-US', 'en-GB', 'en-IN', 'de-DE', 'fr-FR'];
 const DATE_FORMATS = ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY'];
@@ -104,9 +105,9 @@ function FormatFields() {
 
 function RegionGroup() {
   const t = useT();
-  const { locale, supported } = useLocale();
+  const { locale } = useLocale();
   const inherit = { id: INHERIT, label: t('prefs.option.inherit.label') };
-  const languages = supported.map((l) => ({ id: l.code, label: l.nativeName }));
+  const languages = shippedLanguages();
   const zoneOptions = zones().map((id) => ({ id, label: id.replaceAll('_', ' ') }));
   return (
     <Group title={t('prefs.appearance.group.region.title')}>

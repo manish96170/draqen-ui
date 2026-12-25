@@ -1,7 +1,7 @@
 import { Link, useRoute } from '@/platform/router/react.jsx';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useI18n, useNamespaces, useT } from '@/platform/i18n/react.js';
-import { defaultLayoutStore, useLayout } from './layout-store.js';
+import { defaultLayoutStore, useLayout, useLayoutError } from './layout-store.js';
 import { resolveSidebar } from './resolve.js';
 import { toSidebarNav, visibleGroups } from './to-sidebar-nav.js';
 
@@ -60,6 +60,7 @@ function SidebarBody({ nav, id, store }) {
   const t = useT();
   const layoutStore = store ?? defaultLayoutStore();
   const layout = useLayout(layoutStore);
+  const failed = useLayoutError(layoutStore);
   const [editing, setEditing] = useState(false);
   const sidebar = useMemo(() => resolveSidebar(toSidebarNav(nav), null, layout), [nav, layout]);
   return (
@@ -80,6 +81,9 @@ function SidebarBody({ nav, id, store }) {
           ))
         )}
       </div>
+      <p className="dq-nav-note" role="status">
+        {failed ? t('shell.sidebar.customize.failed.message') : ''}
+      </p>
       {nav.groups.length ? (
         <button
           type="button"

@@ -16,3 +16,6 @@ export function usePrefs() {
   const client = usePrefsClient();
   return useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
 }
+
+/** The client, or null while the app is still starting it (the page shows a skeleton meanwhile). */
+export const useOptionalPrefsClient = () => useContext(PrefsContext);

@@ -6,18 +6,19 @@
 // and the failed patch (for Retry); values are never logged.
 import { buildSnapshot, claimBatch, edit, joined } from './prefs-edits.js';
 import { isValidPref } from './prefs-model.js';
-import { codeOf, sendWithRetry } from './prefs-send.js';
+import { codeOf, createKeyring, sendWithRetry } from './prefs-send.js';
 
 /** @typedef {import('./prefs-model.js').PrefsView} PrefsView */
 /** @typedef {import('./prefs-edits.js').SetResult} SetResult */
 /** @typedef {import('./prefs-send.js').Batch} Batch */
-/** @typedef {{ load(): Promise<PrefsView>, save(body: Record<string, any>, o: { idempotencyKey: string }): Promise<PrefsView> }} PrefsAdapter */
-/** @typedef {{ type: 'saved' | 'failed', keys: string[], patch?: Record<string, unknown>, code?: string }} PrefsEvent */
+/** @typedef {{ durable?: boolean, load(): Promise<PrefsView>, save(body: Record<string, any>, o: { idempotencyKey: string }): Promise<PrefsView> }} PrefsAdapter */
+/** @typedef {{ type: 'saved' | 'failed', keys: string[], patch?: Record<string, unknown>, base?: Record<string, unknown>, code?: string }} PrefsEvent */
 export const SAVE_DELAY_MS = 400;
 
 export class PrefsClient {
   /** @type {PrefsAdapter} */ #adapter;
   #delay;
+  #keys = createKeyring();
   /** @type {PrefsView | null} */ #saved = null;
   /** @type {import('./prefs-edits.js').PrefsSnapshot['status']} */ #status = 'idle';
   #rev = 0;
@@ -74,12 +75,37 @@ export class PrefsClient {
     return keys;
   }
 
-  /** @param {Batch} batch @param {string} code */
+  /** Only the keys this batch still owned are reported: a newer edit of a key is not part of the failure. @param {Batch} batch @param {string} code */
   #reject(batch, code) {
-    const patch = Object.fromEntries([...batch].map(([k, b]) => [k, b.value]));
     const keys = this.#settle(batch, { ok: false, code });
     this.#publish();
-    if (keys.length) for (const h of this.#handlers) h({ type: 'failed', keys, patch, code });
+    if (!keys.length) return;
+    const patch = Object.fromEntries(keys.map((k) => [k, batch.get(k)?.value]));
+    const base = Object.fromEntries(keys.map((k) => [k, this.#snap.values[k] ?? null]));
+    for (const h of this.#handlers) h({ type: 'failed', keys, patch, base, code });
+  }
+
+  /**
+   * Sends a failed patch again, minus keys that changed since the failure (the user moved on, or a newer edit is
+   * pending): `base` holds each key's value when it failed.
+   * @param {PrefsEvent} failure @returns {Promise<SetResult>}
+   */
+  retry = (failure) => {
+    const same = (/** @type {unknown} */ a, /** @type {unknown} */ b) =>
+      JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    const patch = Object.fromEntries(
+      Object.entries(failure.patch ?? {}).filter(
+        ([k]) =>
+          !this.#edits.has(k) && same(this.#snap.values[k], failure.base ? failure.base[k] : null),
+      ),
+    );
+    return Object.keys(patch).length
+      ? this.set(patch, { immediate: true })
+      : Promise.resolve({ ok: true });
+  };
+
+  get durable() {
+    return this.#adapter.durable === true;
   }
 
   async #drain() {
@@ -90,12 +116,14 @@ export class PrefsClient {
       adapter: this.#adapter,
       batch,
       version: () => this.#saved?.version,
+      keys: this.#keys,
       reload: this.load,
     });
     const gone = new Map([...all].filter(([k]) => out.locked.includes(k)));
     if (gone.size) this.#reject(gone, 'setting_locked');
     if (out.view) {
-      this.#saved = out.view;
+      // A response that arrives after a newer view was installed (by load()) never moves the state back.
+      if (!this.#saved || out.view.version >= this.#saved.version) this.#saved = out.view;
       const keys = this.#settle(batch, { ok: true });
       this.#publish();
       if (keys.length) for (const h of this.#handlers) h({ type: 'saved', keys });

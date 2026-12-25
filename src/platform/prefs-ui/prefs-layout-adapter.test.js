@@ -61,3 +61,41 @@ describe('sidebar layout through the prefs client', () => {
     vi.useRealTimers();
   });
 });
+
+describe('layout store reconciliation and errors', () => {
+  it('adopts a value pushed during a save once the save settles, unless a newer edit exists', async () => {
+    let release = () => {};
+    /** @type {any} */ let value = null;
+    const subs = new Set(/** @type {(() => void)[]} */ ([]));
+    const store = createLayoutStore(
+      {
+        get: () => value,
+        subscribe: (fn) => (subs.add(fn), () => subs.delete(fn)),
+        set: () => new Promise((r) => (release = () => r(undefined))),
+      },
+      { delay: 0 },
+    );
+    store.set(/** @type {any} */ (layout('mine')));
+    const flushed = store.flush();
+    await new Promise((r) => setTimeout(r, 5));
+    value = layout('server-normalised');
+    subs.forEach((f) => f());
+    expect(store.get()).toEqual(layout('mine'));
+    release();
+    await flushed;
+    expect(store.get()).toEqual(layout('server-normalised'));
+  });
+
+  it('exposes a rolled-back save failure as an error state that the next edit clears', async () => {
+    const store = createLayoutStore(
+      { get: () => null, set: () => Promise.reject(new Error('x')) },
+      { delay: 0 },
+    );
+    store.set(/** @type {any} */ (layout('a')));
+    await store.flush();
+    expect(store.get()).toBeNull();
+    expect(store.getError()).toBe(true);
+    store.set(/** @type {any} */ (layout('b')));
+    expect(store.getError()).toBe(false);
+  });
+});

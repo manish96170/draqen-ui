@@ -64,4 +64,45 @@ describe('prefs applied to the app', () => {
     await client.set({ theme: 'light' });
     expect(theme.set.mock.calls.length).toBe(calls);
   });
+
+  it('resetting the time zone and number format to inherited clears the formatter override', async () => {
+    const client = createPrefsClient(createMemoryPrefsAdapter(), { delay: 0 });
+    await client.load();
+    const i18n = /** @type {any} */ ({ locale: 'en', setLocale: vi.fn(), setFormat: vi.fn() });
+    bindPrefs({
+      client,
+      rootEl: document.createElement('div'),
+      theme: { set() {} },
+      i18n,
+      host: () => ({ theme: null, density: null }),
+    });
+    await client.set({ timezone: 'Asia/Kolkata', number_format: 'de-DE' });
+    await client.set({ timezone: null, number_format: null });
+    expect(i18n.setFormat).toHaveBeenLastCalledWith({
+      timeZone: undefined,
+      formatLocale: undefined,
+    });
+  });
+
+  it('the last language the user picked wins when an earlier switch is still loading (en -> fr -> en)', async () => {
+    const client = createPrefsClient(createMemoryPrefsAdapter(), { delay: 0 });
+    await client.load();
+    /** @type {string[]} */
+    const calls = [];
+    const i18n = /** @type {any} */ ({
+      locale: 'en',
+      setLocale: (/** @type {string} */ l) => (calls.push(l), new Promise(() => {})),
+      setFormat() {},
+    });
+    bindPrefs({
+      client,
+      rootEl: document.createElement('div'),
+      theme: { set() {} },
+      i18n,
+      host: () => ({ theme: null, density: null }),
+    });
+    await client.set({ ui_language: 'fr' });
+    await client.set({ ui_language: 'en' });
+    expect(calls).toEqual(['fr', 'en']);
+  });
 });

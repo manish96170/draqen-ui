@@ -49,6 +49,10 @@
       "source": "who set the lock: workspace, role, or another value"
     }
   },
+  "prefs.mock.notice.body": {
+    "note": "Banner on the preferences page while no server stores them.",
+    "maxLen": 90
+  },
   "prefs.number_format.label": {
     "note": "Label of the number format choice.",
     "maxLen": 20
@@ -132,6 +136,10 @@
   "prefs.save.saved.status": {
     "note": "Short message read out by screen readers after a preference was saved.",
     "maxLen": 12
+  },
+  "prefs.save.session.status": {
+    "note": "Short message read out after a preference was kept in memory only (demo mode), so it is lost on reload.",
+    "maxLen": 30
   },
   "prefs.section.accessibility.label": {
     "note": "Tab name: accessibility preferences.",

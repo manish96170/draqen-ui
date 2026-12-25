@@ -37,6 +37,7 @@ function applyFlags(rootEl, s) {
  */
 export function bindPrefs({ client, rootEl, theme, i18n, host }) {
   let lastLang = '';
+  let lastFormat = '';
   const apply = () => {
     const s = client.getSnapshot();
     const h = host();
@@ -46,11 +47,18 @@ export function bindPrefs({ client, rootEl, theme, i18n, host }) {
     const zone = chosen(s, 'timezone');
     const fmt = chosen(s, 'number_format');
     const formatLocale = typeof fmt === 'string' && fmt !== 'locale' ? fmt : undefined;
-    if (typeof zone === 'string' || formatLocale) i18n.setFormat({ timeZone: zone, formatLocale });
+    const timeZone = typeof zone === 'string' ? zone : undefined;
+    const sig = `${timeZone}|${formatLocale}`;
+    if (sig !== lastFormat) {
+      lastFormat = sig;
+      i18n.setFormat({ timeZone, formatLocale });
+    }
     const lang = chosen(s, 'ui_language');
     if (typeof lang === 'string' && lang !== lastLang) {
       lastLang = lang;
-      if (lang !== i18n.locale) void i18n.setLocale(lang);
+      // Always asked, even for the current language: the runtime lets the newest call win, so going back to the
+      // current language cancels a slower switch that is still loading.
+      void i18n.setLocale(lang);
     }
   };
   apply();
