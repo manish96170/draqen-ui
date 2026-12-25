@@ -1,4 +1,6 @@
 {
+  "dnd.board.dropped.message": "Dropped {name} in {column}, position {position} of {total}.",
+  "dnd.board.moved.message": "Moved {name} to {column}, position {position} of {total}",
   "dnd.reorder.cancelled.message": "Cancelled. {name} is back at position {position} of {total}.",
   "dnd.reorder.dropped.message": "Dropped {name} at position {position} of {total}.",
   "dnd.reorder.limit.message": "{name} cannot move further. Position {position} of {total}.",

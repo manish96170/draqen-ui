@@ -1,4 +1,97 @@
 {
+  "common.board.column.label": {
+    "note": "Accessible name of one board column: its title and how many cards it holds.",
+    "args": {
+      "title": "column title, already translated",
+      "count": "number of cards in the column"
+    }
+  },
+  "common.board.empty.label": {
+    "note": "Text of a board column that has no cards.",
+    "maxLen": 30
+  },
+  "common.board.more.label": {
+    "note": "Button at the end of a long board column that shows more cards.",
+    "args": {
+      "count": "number of cards not shown"
+    },
+    "maxLen": 16
+  },
+  "common.board.move_bottom.label": {
+    "note": "Menu entry on a board card: put the card last in its column.",
+    "maxLen": 24
+  },
+  "common.board.move_down.label": {
+    "note": "Menu entry on a board card: move the card one place down in its column.",
+    "maxLen": 24
+  },
+  "common.board.move_to.label": {
+    "note": "Menu entry on a board card: move the card to another column.",
+    "args": {
+      "column": "column title, already translated"
+    },
+    "maxLen": 40
+  },
+  "common.board.move_top.label": {
+    "note": "Menu entry on a board card: put the card first in its column.",
+    "maxLen": 24
+  },
+  "common.board.move_up.label": {
+    "note": "Menu entry on a board card: move the card one place up in its column.",
+    "maxLen": 24
+  },
+  "common.comment.activity.label": {
+    "note": "Accessible name of the comment thread region.",
+    "maxLen": 24
+  },
+  "common.comment.composer.label": {
+    "note": "Accessible name of the comment text box.",
+    "maxLen": 30
+  },
+  "common.comment.composer.placeholder": {
+    "note": "Placeholder of the empty comment text box.",
+    "maxLen": 40
+  },
+  "common.comment.empty.label": {
+    "note": "Shown when an issue has no comments.",
+    "maxLen": 30
+  },
+  "common.comment.error.label": {
+    "note": "Inline error under a composer when sending failed; the unsent text stays in the box.",
+    "maxLen": 60
+  },
+  "common.comment.external.hint": {
+    "note": "Line under the visibility switch while the comment will be seen by the customer.",
+    "maxLen": 60
+  },
+  "common.comment.external.label": {
+    "note": "Option of the comment visibility switch: the customer can read the comment.",
+    "maxLen": 32
+  },
+  "common.comment.internal.hint": {
+    "note": "Line under the visibility switch while the comment is staff-only.",
+    "maxLen": 60
+  },
+  "common.comment.internal.label": {
+    "note": "Option of the comment visibility switch and tag on a staff-only comment.",
+    "maxLen": 24
+  },
+  "common.comment.posted.message": {
+    "note": "Announced to screen readers after a comment was sent.",
+    "maxLen": 30
+  },
+  "common.comment.submit.label": {
+    "note": "Button that posts a comment.",
+    "maxLen": 16
+  },
+  "common.comment.submit_internal.label": {
+    "note": "Button that posts an internal note.",
+    "maxLen": 16
+  },
+  "common.comment.visibility.label": {
+    "note": "Accessible name of the switch that chooses who can see a comment.",
+    "maxLen": 30
+  },
   "common.count.more.label": {
     "note": "Overflow count on a stack of avatars, e.g. +2 more.",
     "args": {
@@ -82,6 +175,22 @@
     "note": "Placeholder of the search box in the assignee picker.",
     "maxLen": 24
   },
+  "common.issue.cycle.label": {
+    "note": "Label of the cycle row in the issue details panel.",
+    "maxLen": 16
+  },
+  "common.issue.cycle.placeholder": {
+    "note": "Placeholder of the cycle picker search box.",
+    "maxLen": 24
+  },
+  "common.issue.due.label": {
+    "note": "Label of the due date row in the issue details panel.",
+    "maxLen": 20
+  },
+  "common.issue.estimate.label": {
+    "note": "Label of the estimate row in the issue details panel.",
+    "maxLen": 16
+  },
   "common.issue.labels.add.label": {
     "note": "Text of the label picker button when no label is set.",
     "maxLen": 16
@@ -94,12 +203,24 @@
     "note": "Placeholder of the search box in the label picker.",
     "maxLen": 24
   },
+  "common.issue.none.label": {
+    "note": "Value of an issue field that is not set (no project, no cycle, no estimate).",
+    "maxLen": 16
+  },
   "common.issue.priority.label": {
     "note": "Name of the priority picker and field.",
     "maxLen": 16
   },
   "common.issue.priority.placeholder": {
     "note": "Placeholder of the search box in the priority picker.",
+    "maxLen": 24
+  },
+  "common.issue.project.label": {
+    "note": "Label of the project row in the issue details panel.",
+    "maxLen": 16
+  },
+  "common.issue.project.placeholder": {
+    "note": "Placeholder of the project picker search box.",
     "maxLen": 24
   },
   "common.issue.status.label": {
@@ -137,6 +258,76 @@
     "args": {
       "count": "number of options shown"
     }
+  },
+  "common.reply.body.label": {
+    "note": "Accessible name of the reply text box.",
+    "maxLen": 20
+  },
+  "common.reply.canned.label": {
+    "note": "Button that opens a list of saved reply texts.",
+    "maxLen": 24
+  },
+  "common.reply.error.label": {
+    "note": "Inline error under the reply composer when sending failed; the unsent text stays in the box.",
+    "maxLen": 60
+  },
+  "common.reply.external.hint": {
+    "note": "Line under the reply switch while the reply will be sent to the customer.",
+    "maxLen": 60
+  },
+  "common.reply.from.label": {
+    "note": "Line above the reply text showing the sender address.",
+    "args": {
+      "address": "sender name and email address"
+    },
+    "maxLen": 60
+  },
+  "common.reply.label": {
+    "note": "Accessible name of the reply composer region.",
+    "maxLen": 16
+  },
+  "common.reply.macros.label": {
+    "note": "Button that opens the list of macros (saved multi-step actions).",
+    "maxLen": 16
+  },
+  "common.reply.mode.label": {
+    "note": "Accessible name of the switch between a reply to the customer and an internal note.",
+    "maxLen": 24
+  },
+  "common.reply.mode_external.label": {
+    "note": "Option of the reply switch: the reply is emailed to the customer.",
+    "maxLen": 32
+  },
+  "common.reply.mode_internal.label": {
+    "note": "Option of the reply switch: a staff-only note.",
+    "maxLen": 24
+  },
+  "common.reply.placeholder": {
+    "note": "Placeholder of the empty reply text box.",
+    "maxLen": 30
+  },
+  "common.reply.preview.label": {
+    "note": "Heading of the preview showing the reply translated into the customer's language.",
+    "args": {
+      "language": "language name"
+    },
+    "maxLen": 50
+  },
+  "common.reply.send.label": {
+    "note": "Button that sends the reply.",
+    "maxLen": 12
+  },
+  "common.reply.send_as.label": {
+    "note": "Button that opens a menu of send actions that also change the issue status.",
+    "maxLen": 28
+  },
+  "common.reply.sent.message": {
+    "note": "Announced to screen readers after a reply was sent.",
+    "maxLen": 24
+  },
+  "common.reply.translate.label": {
+    "note": "Switch that shows the reply translated for the customer.",
+    "maxLen": 28
   },
   "common.search.field.label": {
     "note": "Accessible name of the search input.",

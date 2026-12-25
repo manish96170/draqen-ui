@@ -22,6 +22,12 @@
       "label": "text of the chip being removed"
     }
   },
+  "a11y.comment.delete.aria": {
+    "note": "Accessible name of the delete button on a comment.",
+    "args": {
+      "name": "comment author"
+    }
+  },
   "a11y.filters.active.aria": {
     "note": "Accessible name of the list of filter chips above a list.",
     "maxLen": 24
@@ -30,6 +36,12 @@
     "note": "Accessible name of the button that opens the assignee picker.",
     "args": {
       "name": "current assignee name, or the word for unassigned"
+    }
+  },
+  "a11y.issue.cycle.trigger.aria": {
+    "note": "Accessible name of the cycle picker button.",
+    "args": {
+      "name": "current cycle or None"
     }
   },
   "a11y.issue.labels.trigger.aria": {
@@ -43,6 +55,15 @@
     "args": {
       "name": "current priority name"
     }
+  },
+  "a11y.issue.project.trigger.aria": {
+    "note": "Accessible name of the project picker button.",
+    "args": {
+      "name": "current project or None"
+    }
+  },
+  "a11y.issue.properties.aria": {
+    "note": "Accessible name of the details panel of one issue."
   },
   "a11y.issue.row.actions.aria": {
     "note": "Accessible name of the more-actions button on an issue row or card.",
