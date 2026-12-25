@@ -1,0 +1,58 @@
+// Applies the effective prefs to the running app at once (no reload): theme, density, text size, language, time zone
+// and number format. A key that only has its default (`sources[key] === 'default'`) does not override the host: the
+// host's `theme` and `density` attributes and the negotiated language stay in charge until somebody sets a value.
+import {
+  applyTextScale,
+  DEFAULT_TEXT_SCALE,
+  isTextScaleStep,
+} from '@/platform/theme/text-scale.js';
+import { normalizeDensity } from '@/platform/theme/theme.js';
+
+/** @param {import('./prefs-edits.js').PrefsSnapshot} s @param {string} key @returns {any} the value, or undefined while it is only the default */
+const chosen = (s, key) => (s.sources[key] === 'default' ? undefined : s.effective[key]);
+
+/** @param {import('./prefs-edits.js').PrefsSnapshot} s @param {string | null | undefined} host the host's theme attribute */
+export function themeOf(s, host) {
+  if (s.effective.high_contrast === true) return 'high-contrast';
+  const theme = chosen(s, 'theme');
+  return ['light', 'dark', 'system'].includes(theme) ? theme : (host ?? null);
+}
+
+/** @param {import('./prefs-edits.js').PrefsSnapshot} s @param {string | null | undefined} host */
+export const densityOf = (s, host) =>
+  normalizeDensity(
+    ['compact', 'comfortable'].includes(chosen(s, 'density')) ? chosen(s, 'density') : host,
+  );
+
+/** @param {HTMLElement} rootEl @param {import('./prefs-edits.js').PrefsSnapshot} s */
+function applyFlags(rootEl, s) {
+  const step = chosen(s, 'font_size');
+  applyTextScale(rootEl, isTextScaleStep(step) ? step : DEFAULT_TEXT_SCALE);
+}
+
+/**
+ * Applies now and on every change of the prefs client. `apply` re-runs it (call it when the host attributes change).
+ * @param {{ client: import('./prefs-client.js').PrefsClient, rootEl: HTMLElement, theme: { set(t: string | null): void },
+ *   i18n: import('@/platform/i18n/runtime.js').I18n, host: () => { theme: string | null, density: string | null } }} o
+ */
+export function bindPrefs({ client, rootEl, theme, i18n, host }) {
+  let lastLang = '';
+  const apply = () => {
+    const s = client.getSnapshot();
+    const h = host();
+    theme.set(themeOf(s, h.theme));
+    rootEl.setAttribute('data-density', densityOf(s, h.density));
+    applyFlags(rootEl, s);
+    const zone = chosen(s, 'timezone');
+    const fmt = chosen(s, 'number_format');
+    const formatLocale = typeof fmt === 'string' && fmt !== 'locale' ? fmt : undefined;
+    if (typeof zone === 'string' || formatLocale) i18n.setFormat({ timeZone: zone, formatLocale });
+    const lang = chosen(s, 'ui_language');
+    if (typeof lang === 'string' && lang !== lastLang) {
+      lastLang = lang;
+      if (lang !== i18n.locale) void i18n.setLocale(lang);
+    }
+  };
+  apply();
+  return { apply, dispose: client.subscribe(apply) };
+}

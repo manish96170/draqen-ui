@@ -123,3 +123,41 @@ test('telemetry: needs a token, validates the batch like the real sink and keeps
   expect(telemetry.batches).toBe(1);
   expect(telemetry.events).toEqual(batch.events);
 });
+
+test('prefs: GET returns the view, PATCH merges, resets with null, rejects locked keys and stale versions', async () => {
+  const call = scoped();
+  const token = (await call('/v1/auth/session', { method: 'POST' })).body.access_token;
+  const get = await call('/v1/me/prefs', { token });
+  expect(get.body).toMatchObject({
+    version: 1,
+    locked: ['density'],
+    sources: { theme: 'default' },
+  });
+  const set = await call('/v1/me/prefs', {
+    method: 'PATCH',
+    token,
+    body: { theme: 'dark', expected_version: 1 },
+  });
+  expect(set.body).toMatchObject({
+    version: 2,
+    effective: { theme: 'dark' },
+    sources: { theme: 'user' },
+  });
+  const stale = await call('/v1/me/prefs', {
+    method: 'PATCH',
+    token,
+    body: { theme: 'light', expected_version: 1 },
+  });
+  expect(stale.status).toBe(409);
+  expect(stale.body.extensions.current.version).toBe(2);
+  const locked = await call('/v1/me/prefs', {
+    method: 'PATCH',
+    token,
+    body: { density: 'comfortable' },
+  });
+  expect(locked.status).toBe(422);
+  expect(locked.body.fields).toEqual({ density: 'setting_locked' });
+  const reset = await call('/v1/me/prefs', { method: 'PATCH', token, body: { theme: null } });
+  expect(reset.body.effective.theme).toBe('system');
+  expect((await call('/v1/me/prefs')).status).toBe(401);
+});

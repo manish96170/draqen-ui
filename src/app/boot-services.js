@@ -6,6 +6,7 @@ import { createRouter } from '@/platform/router/router.js';
 import { createHttp } from '@/platform/api/http.js';
 import { injectReducer } from '@/platform/features/inject.js';
 import { createStore } from '@/platform/store/create-store.js';
+import { PREFS_ROUTES } from '@/platform/prefs-ui/routes.js';
 
 export { features };
 
@@ -63,7 +64,7 @@ export function createAppRouter(rootEl, props, onFeatures, guardContext) {
         })
       : createMemoryHistory('/');
   const router = createRouter({
-    routes: features.flatMap((f) => f.routes),
+    routes: [...features.flatMap((f) => f.routes), ...PREFS_ROUTES],
     history,
     basePath,
     guardContext,
@@ -82,7 +83,7 @@ export function createAppRouter(rootEl, props, onFeatures, guardContext) {
   if (devFeatureLoaders.length) {
     void Promise.all(devFeatureLoaders.map((load) => load())).then((mods) => {
       const all = [...features, ...mods.map((m) => m.default)];
-      router.setRoutes(all.flatMap((f) => f.routes));
+      router.setRoutes([...all.flatMap((f) => f.routes), ...PREFS_ROUTES]);
       onFeatures?.(all);
     });
   }

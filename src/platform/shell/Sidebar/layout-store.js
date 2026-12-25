@@ -1,14 +1,14 @@
 // The user's sidebar layout (`shell_layout`) with optimistic apply and a debounced write through an injected
-// prefs adapter (the real `PATCH /v1/me/prefs` client arrives with the prefs units; until then the default
-// adapter keeps the value in memory). A failed write rolls the layout back to the last saved value.
+// adapter. The app injects the prefs client's adapter (`prefs-ui/prefs-layout-adapter.js`); the memory adapter below
+// is the default for tests and for a page without a session. A failed write rolls the layout back to the last saved
+// value. An adapter with `subscribe` can push a value that arrived from elsewhere (first load, another tab); it is
+// taken only while no edit of this store is waiting or in flight, so it never overwrites a newer local edit.
 import { useSyncExternalStore } from 'react';
 
 /** @typedef {import('./resolve.js').Layout} Layout */
-/** @typedef {{ get(): Layout, set(layout: Layout): void | Promise<void> }} LayoutAdapter */
+/** @typedef {{ get(): Layout, set(layout: Layout): void | Promise<void>, subscribe?(fn: () => void): () => void }} LayoutAdapter */
 export const SAVE_DELAY_MS = 600;
 
-// TODO(F26-U22/U27): memory-only on purpose. No prefs store or `PATCH /v1/me/prefs` client exists yet, so edits
-// last until reload. Replace with an adapter that writes `shell_layout` when the prefs units land.
 /** @param {Layout} [initial] @returns {LayoutAdapter} */
 export function createMemoryLayoutAdapter(initial = null) {
   /** @type {Layout} */
@@ -21,6 +21,9 @@ export function createMemoryLayoutAdapter(initial = null) {
   };
 }
 
+const same = (/** @type {Layout} */ a, /** @type {Layout} */ b) =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * @param {LayoutAdapter} adapter
  * @param {{ delay?: number, onError?: (e: unknown) => void }} [options]
@@ -32,20 +35,23 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
   let current = saved;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  /** @type {Set<() => void>} */
-  const listeners = new Set();
-  const emit = () => {
-    for (const l of listeners) l();
-  };
+  const listeners = new Set(/** @type {(() => void)[]} */ ([]));
+  const emit = () => listeners.forEach((l) => l());
   let version = 0;
-  /** @type {Promise<void>} */
+  let inflight = 0;
   let chain = Promise.resolve();
+  adapter.subscribe?.(() => {
+    const idle = timer === undefined && inflight === 0;
+    if (idle && !same(adapter.get() ?? null, current))
+      (saved = current = adapter.get() ?? null), emit();
+  });
   // Saves run one after another. A failure rolls back only when no newer edit exists; otherwise the newer
   // edit (already queued) supersedes it.
   const flush = () => {
     timer = undefined;
     const sending = current;
     const sent = version;
+    inflight += 1;
     chain = chain.then(async () => {
       try {
         await adapter.set(sending);
@@ -56,6 +62,8 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
           emit();
         }
         onError?.(e);
+      } finally {
+        inflight -= 1;
       }
     });
     return chain;

@@ -88,6 +88,21 @@ export function boot(ctx) {
   }
 }
 
+/** What the prefs services need from the boot: the theme binding, the host attributes and the re-apply hook. @param {{ set(t: string | null): void }} theme @param {() => AppProps} props */
+const prefsChrome = (theme, props) => ({
+  theme,
+  host: () => ({ theme: props().theme, density: props().density }),
+  hooks: { apply: /** @type {(() => void) | null} */ (null) },
+});
+
+/** Telemetry (host opt-in) and the debug HUD live in one lazy chunk; a failure there never reaches the app. @param {BootContext} ctx @param {any} services @param {ReturnType<typeof createDisposers>} d */
+function startObservabilityLazily(ctx, services, d) {
+  if (ctx.props.debug || ctx.props.telemetry != null)
+    import('@/platform/telemetry/start.js')
+      .then((m) => m.startObservability(ctx, services, d.add, () => d.done))
+      .catch(() => {});
+}
+
 /** Renders the providers once i18n and the gate strings exist; later calls re-render with new props. @param {BootContext} ctx @param {ReturnType<typeof createDisposers>} d */
 function createView(ctx, d) {
   const { rootEl, appEl } = ctx;
@@ -96,23 +111,28 @@ function createView(ctx, d) {
   d.add(() => root.unmount());
   const services = createAppServices(rootEl, ctx.props, d.add, ctx.getTokenProvider);
   const { router, auth } = services;
-  // Telemetry (host opt-in) and the debug HUD live in one lazy chunk; a failure there never reaches the app.
-  if (ctx.props.debug || ctx.props.telemetry != null)
-    import('@/platform/telemetry/start.js')
-      .then((m) => m.startObservability(ctx, services, d.add, () => d.done))
-      .catch(() => {});
+  startObservabilityLazily(ctx, services, d);
   /** @type {import('@/platform/i18n/runtime.js').I18n | null} */
   let i18n = null;
   let current = ctx.props;
+  const chrome = prefsChrome(theme, () => current);
   /** @param {AppProps} p */
   const render = (p) => {
     current = p;
     theme.set(p.theme);
     rootEl.setAttribute('data-density', normalizeDensity(p.density));
+    chrome.hooks.apply?.();
     if (d.done || !i18n) return;
     root.render(
       <StrictMode>
-        <Tree p={p} ctx={ctx} services={services} i18n={i18n} installStyle={style} />
+        <Tree
+          p={p}
+          ctx={ctx}
+          services={services}
+          i18n={i18n}
+          installStyle={style}
+          chrome={chrome}
+        />
       </StrictMode>,
     );
   };
