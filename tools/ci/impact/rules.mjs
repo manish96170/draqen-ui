@@ -36,7 +36,14 @@ export const BUILD_ONLY = /^(\.size-limit|perf-budget)\.json$/;
  * (tools/ci/impact/guard.test.js enforces it).
  */
 export const PATH_TESTS = /** @type {Array<[RegExp, string[]]>} */ ([
-  [/^src\/.*\.css$/, ['src/platform/shell/check-css.test.js', 'tools/dq-css.test.js']],
+  [
+    /^src\/.*\.css$/,
+    [
+      'src/platform/shell/check-css.test.js',
+      'tools/dq-css.test.js',
+      'src/platform/responsive/breakpoint-css.test.js',
+    ],
+  ],
   [
     /^src\/platform\/theme\/[^/]+\.(json|css)$/,
     ['scripts/check-contrast.test.js', 'src/platform/theme/tokens.test.js'],
