@@ -1,0 +1,7 @@
+.dq-props {
+  display: grid;
+  box-sizing: border-box;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+}

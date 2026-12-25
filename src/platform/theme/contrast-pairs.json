@@ -216,6 +216,36 @@
     },
     {
       "kind": "text",
+      "fg": "text-primary",
+      "on": ["warning-subtle"],
+      "$why": "internal-note surface of the comment thread and reply composer"
+    },
+    {
+      "kind": "text",
+      "fg": "danger-text",
+      "on": ["warning-subtle"],
+      "$why": "send error inside the internal-note composer"
+    },
+    {
+      "kind": "ui",
+      "fg": "focus-ring",
+      "on": ["warning-subtle"],
+      "$why": "focus ring on controls inside the internal-note surface"
+    },
+    {
+      "kind": "ui",
+      "fg": "accent-solid",
+      "on": ["bg-sunken"],
+      "$why": "board column drop highlight and drop line, switch selected border on the sunken track"
+    },
+    {
+      "kind": "ui",
+      "fg": "warning-text",
+      "on": ["warning-subtle"],
+      "$why": "border of the internal-note surface (1.4.11)"
+    },
+    {
+      "kind": "text",
       "fg": "text-secondary",
       "on": ["bg-hover"]
     }
