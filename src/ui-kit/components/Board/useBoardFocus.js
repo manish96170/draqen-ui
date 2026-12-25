@@ -18,8 +18,10 @@ export function cardTarget(root, id) {
  * @param {import('react').RefObject<HTMLElement | null>} root
  * @param {import('react').RefObject<string | null>} focusRequest
  * @param {unknown} columns changes on every data update
+ * @param {() => void} endLift called when focus really left the board
+ * @returns {{ track: (e: import('react').FocusEvent<HTMLElement>) => void, onBlur: (e: import('react').FocusEvent<HTMLElement>) => void }}
  */
-export function useBoardFocus(root, focusRequest, columns) {
+export function useBoardFocus(root, focusRequest, columns, endLift) {
   const last = useRef(/** @type {{ id: string, columnId: string, index: number } | null} */ (null));
   const track = useCallback((/** @type {import('react').FocusEvent<HTMLElement>} */ e) => {
     const li = /** @type {HTMLElement | null} */ (
@@ -34,6 +36,13 @@ export function useBoardFocus(root, focusRequest, columns) {
       index: cards.indexOf(li),
     };
   }, []);
+  const onBlur = useCallback(() => {
+    setTimeout(() => {
+      const el = root.current;
+      const active = el && /** @type {Document | ShadowRoot} */ (el.getRootNode()).activeElement;
+      if (el && !focusRequest.current && !(active && el.contains(active))) endLift();
+    }, 0);
+  }, [root, focusRequest, endLift]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs after each data update
   useLayoutEffect(() => {
     const el = root.current;
@@ -55,5 +64,5 @@ export function useBoardFocus(root, focusRequest, columns) {
     )?.focus();
     last.current = null;
   }, [columns]);
-  return track;
+  return { track, onBlur };
 }

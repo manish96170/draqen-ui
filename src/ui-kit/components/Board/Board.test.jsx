@@ -84,7 +84,7 @@ describe('Board', () => {
     expect(ids(col(host, 'todo'))).toEqual(['i2', 'i1', 'i3']);
     expect(document.activeElement).toBe(card(host, 'i1'));
     press(' ');
-    expect(live(host)).toContain('Dropped ENG-1 at position 2 of 3');
+    expect(live(host)).toContain('Dropped ENG-1 in Todo, position 2 of 3');
     expect(moves).toHaveBeenCalledTimes(1);
     expect(moves.mock.calls[0][0]).toEqual({
       id: 'i1',

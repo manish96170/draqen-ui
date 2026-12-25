@@ -1,0 +1,92 @@
+{
+  "dnd.board.cancelled.message": {
+    "note": "Spoken when a board move is cancelled with Escape and the card is back where it was.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "column": "column title, already translated",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.board.dropped.message": {
+    "note": "Spoken when a card is dropped in a board column.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "column": "column title, already translated",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.board.moved.message": {
+    "note": "Spoken when a card moves to another column or place on a board.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "column": "column title, already translated",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.board.picked_up.message": {
+    "note": "Spoken when a board card is lifted with the keyboard, with the keys to use.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "column": "column title, already translated",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.reorder.cancelled.message": {
+    "note": "Spoken when a list reorder is cancelled with Escape.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.reorder.dropped.message": {
+    "note": "Spoken when a list item is dropped.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.reorder.limit.message": {
+    "note": "Spoken when an item cannot move further up or down.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.reorder.move_down.label": {
+    "note": "Accessible name of the button that moves an item one place down.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12"
+    },
+    "maxLen": 40
+  },
+  "dnd.reorder.move_up.label": {
+    "note": "Accessible name of the button that moves an item one place up.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12"
+    },
+    "maxLen": 40
+  },
+  "dnd.reorder.moved.message": {
+    "note": "Spoken when a list item moves to a new position.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  },
+  "dnd.reorder.picked_up.message": {
+    "note": "Spoken when a list item is lifted with the keyboard, with the keys to use.",
+    "args": {
+      "name": "card or item name, e.g. ENG-12",
+      "position": "1-based position",
+      "total": "number of items in the list or column"
+    }
+  }
+}

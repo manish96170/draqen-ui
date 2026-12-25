@@ -1,6 +1,8 @@
 {
+  "dnd.board.cancelled.message": "Cancelled. {name} is back in {column}, position {position} of {total}.",
   "dnd.board.dropped.message": "Dropped {name} in {column}, position {position} of {total}.",
   "dnd.board.moved.message": "Moved {name} to {column}, position {position} of {total}",
+  "dnd.board.picked_up.message": "Picked up {name}. {column}, position {position} of {total}. Up and down arrows change the position, left and right arrows change the column, Space drops, Escape cancels.",
   "dnd.reorder.cancelled.message": "Cancelled. {name} is back at position {position} of {total}.",
   "dnd.reorder.dropped.message": "Dropped {name} at position {position} of {total}.",
   "dnd.reorder.limit.message": "{name} cannot move further. Position {position} of {total}.",

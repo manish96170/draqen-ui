@@ -12,16 +12,21 @@ import { useFocusAfterDelete } from './useFocusAfterDelete.js';
  * an error). `Mod+Enter` sends (plain Enter is a line break, and an Enter that confirms an IME candidate does
  * nothing). The draft survives re-renders. `canInternal` false hides internal notes (a customer sees external
  * only, no switch); `customerFacing` false means internal only. `onDelete(id)` adds a delete button and keeps
- * focus in the list. `renderBody(comment)` replaces the plain-text body (for example rich text).
+ * focus in the list. Internal comments are never rendered when `canInternal` is false (the server must still not
+ * send them). The composer starts internal (the safe choice) unless the app passes `defaultVisibility` (the
+ * staff member's last used value, F05 `comments.default_visibility`); `onVisibilityChange` reports each choice so
+ * the app can store it. `renderBody(comment)` replaces the plain-text body (for example rich text).
  * @typedef {{ comments: { id: string, author: { id: string, name: string }, body: string, internal?: boolean,
  *   createdAt: string }[], onSubmit: (c: { body: string, internal: boolean }) => unknown, canInternal?: boolean,
  *   customerFacing?: boolean, onDelete?: (id: string) => void, renderBody?: (c: any) => import('react').ReactNode,
- *   defaultInternal?: boolean }} CommentThreadProps
+ *   defaultVisibility?: 'internal' | 'external', onVisibilityChange?: (v: 'internal' | 'external') => void }} CommentThreadProps
  * @param {CommentThreadProps} props
  */
 export function CommentThread(props) {
   useKitStyles('comment-thread', css);
-  const { comments, onDelete, renderBody } = props;
+  const { onDelete, renderBody } = props;
+  const canInternal = props.canInternal ?? true;
+  const comments = canInternal ? props.comments : props.comments.filter((c) => !c.internal);
   const t = useT();
   const list = useRef(/** @type {HTMLOListElement | null} */ (null));
   const field = useRef(/** @type {HTMLTextAreaElement | null} */ (null));
@@ -45,9 +50,10 @@ export function CommentThread(props) {
       </ol>
       <Composer
         onSubmit={props.onSubmit}
-        canInternal={props.canInternal ?? true}
+        canInternal={canInternal}
         customerFacing={props.customerFacing ?? true}
-        defaultInternal={props.defaultInternal ?? false}
+        defaultVisibility={props.defaultVisibility}
+        onVisibilityChange={props.onVisibilityChange}
         fieldRef={field}
       />
     </section>

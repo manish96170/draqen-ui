@@ -6,6 +6,8 @@ import { Column } from './Column.jsx';
 import css from './Board.css?dq';
 import { useBoardFocus } from './useBoardFocus.js';
 import { useBoardMoves } from './useBoardMoves.js';
+import { useBoardLift } from './lift.js';
+import { useLimits } from './useLimits.js';
 import { useBoardApi } from './useBoardApi.js';
 
 /**
@@ -36,15 +38,18 @@ export function Board({
   useKitStyles('board', css);
   const t = useT();
   const root = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const moves = useBoardMoves({ columns, onMove, nameOf, t });
-  const track = useBoardFocus(root, moves.focusRequest, columns);
-  const { api, step, pointer, limits } = useBoardApi({
+  const lim = useLimits(perColumn);
+  const moves = useBoardMoves({ columns, onMove, nameOf, t, reveal: lim.reveal });
+  const lift = useBoardLift({ columns, moves });
+  const focus = useBoardFocus(root, moves.focusRequest, columns, lift.end);
+  const { api, step, pointer } = useBoardApi({
     columns,
     onMove,
     nameOf,
     renderCard,
-    perColumn,
+    onMore: lim.more,
     moves,
+    lift,
     root,
   });
   const cols = columns.map((c) => ({ id: c.id, title: c.title }));
@@ -55,7 +60,8 @@ export function Board({
       className="dq-board"
       role="group"
       aria-label={label}
-      onFocus={track}
+      onFocus={focus.track}
+      onBlur={focus.onBlur}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && pointer.dragging()) pointer.cancel();
       }}
@@ -64,7 +70,7 @@ export function Board({
         <Column
           key={col.id}
           col={col}
-          shown={col.items.slice(0, limits[col.id] ?? perColumn)}
+          shown={col.items.slice(0, lim.limit(col.id))}
           cols={cols}
           api={api}
           step={step}

@@ -68,7 +68,7 @@ describe('CommentThread', () => {
   });
 
   it('the visibility switch is a radiogroup with text, icon and a check on the selected option; arrows change it', async () => {
-    const { host } = await mountOverlay(<Demo />);
+    const { host } = await mountOverlay(<Demo defaultVisibility="external" />);
     const radios = () => [...host.querySelectorAll('.dq-vis__opt')];
     expect(host.querySelector('[role="radiogroup"]')?.getAttribute('aria-label')).toBe(
       'Comment visibility',
@@ -95,7 +95,7 @@ describe('CommentThread', () => {
 
   it('sends with Mod+Enter, plain Enter and an IME Enter do not; draft survives re-renders; announces once', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    const { host } = await mountOverlay(<Demo onSubmit={onSubmit} />);
+    const { host } = await mountOverlay(<Demo defaultVisibility="external" onSubmit={onSubmit} />);
     const t = box(host);
     focus(t);
     type(t, 'Hello there');
@@ -168,5 +168,38 @@ describe('CommentThread', () => {
     const shadow = await mountShadow(<Demo onSubmit={() => {}} />);
     expect(shadow.querySelectorAll('input[type="radio"]').length).toBe(2);
     expect(shadow.querySelector('[role="radiogroup"]')).not.toBeNull();
+  });
+
+  it('never renders internal comments when canInternal is false', async () => {
+    const { host } = await mountOverlay(<Demo canInternal={false} onSubmit={() => {}} />);
+    expect(host.textContent).not.toContain('Internal thing');
+    expect(host.querySelector('[data-internal]')).toBeNull();
+    expect(host.textContent).toContain('Public thing');
+  });
+
+  it('staff default to internal until a last-used visibility is given', async () => {
+    const onSubmit = vi.fn();
+    const a = await mountOverlay(<Demo onSubmit={onSubmit} />);
+    expect(a.host.querySelector('.dq-ct__composer')?.hasAttribute('data-internal')).toBe(true);
+    const b = await mountOverlay(<Demo defaultVisibility="external" onSubmit={onSubmit} />);
+    expect(b.host.querySelector('.dq-ct__composer:not([data-internal])')).not.toBeNull();
+  });
+
+  it('a second send while the first is pending is ignored', async () => {
+    let done = () => {};
+    const onSubmit = vi.fn(
+      () =>
+        new Promise((r) => {
+          done = () => r(undefined);
+        }),
+    );
+    const { host } = await mountOverlay(<Demo defaultVisibility="external" onSubmit={onSubmit} />);
+    const t = box(host);
+    type(t, 'once');
+    press('Enter', t, { metaKey: true });
+    press('Enter', t, { metaKey: true });
+    click(sendBtn(host));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await act(async () => done());
   });
 });

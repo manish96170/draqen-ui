@@ -28,12 +28,13 @@ function visibilityOptions(t, canInternal, customerFacing) {
 /**
  * Composer of the thread: visibility switch (only when there is a choice), text box, send button.
  * @param {{ onSubmit: (c: { body: string, internal: boolean }) => unknown, canInternal: boolean, customerFacing: boolean,
- *   defaultInternal: boolean, fieldRef: import('react').RefObject<HTMLTextAreaElement | null> }} p
+ *   defaultVisibility?: string, onVisibilityChange?: (v: any) => void, fieldRef: import('react').RefObject<HTMLTextAreaElement | null> }} p
  */
-export function Composer({ onSubmit, canInternal, customerFacing, defaultInternal, fieldRef }) {
+export function Composer(p) {
+  const { onSubmit, canInternal, customerFacing, defaultVisibility, fieldRef } = p;
   const t = useT();
   const options = visibilityOptions(t, canInternal, customerFacing);
-  const [mode, setMode] = useState(defaultInternal || !customerFacing ? 'internal' : 'external');
+  const [mode, setMode] = useState(defaultVisibility ?? 'internal');
   const visibility = options.some((o) => o.id === mode) ? mode : (options[0]?.id ?? 'external');
   const internal = visibility === 'internal';
   const d = useDraftSend(
@@ -47,7 +48,10 @@ export function Composer({ onSubmit, canInternal, customerFacing, defaultInterna
         <VisibilitySwitch
           label={t('common.comment.visibility.label')}
           value={visibility}
-          onChange={setMode}
+          onChange={(v) => {
+            setMode(v);
+            p.onVisibilityChange?.(v);
+          }}
           options={options}
         />
       )}

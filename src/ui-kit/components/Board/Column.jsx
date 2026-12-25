@@ -45,22 +45,72 @@ export function cardActions({ t, cols, id, colId, index, total, go }) {
   ];
 }
 
-/** Keydown on a card: board column moves first, then the reorder kit's own keys. Returns the handler factory.
- * @param {ReturnType<typeof useReorderKeyboard>} kit @param {string} colId @param {(id: string, colId: string, d: number) => void} step */
-function useCardKeys(kit, colId, step) {
+/**
+ * Keydown on a card. The lift belongs to the board (a lifted card changes column, so it cannot live in one
+ * column's reorder kit): Space lifts, Up/Down change the position, Left/Right (mirrored in RTL) the column,
+ * Home/End first and last, Space or Enter drops, Escape restores the original place. `[` and `]` move columns at
+ * any time. Alt+Arrow is left to the reorder kit.
+ * @param {ReturnType<typeof useReorderKeyboard>} kit
+ * @param {{ id: string, step: (id: string, colId: string, d: number) => void, go: Function,
+ *   lift: ReturnType<typeof import('./lift.js').useBoardLift>, total: number, index: (id: string) => number }} o
+ */
+function useCardKeys(kit, { id: colId, step, go, lift, total, index }) {
   return (/** @type {string} */ id) =>
     (/** @type {import('react').KeyboardEvent<HTMLElement>} */ e) => {
-      if (e.target === e.currentTarget && !composing(e) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        const rtl = isRtl(e.currentTarget);
-        const d = columnStep(e.key, kit.liftedId === id, rtl);
-        if (d) {
-          e.preventDefault();
-          e.stopPropagation();
-          return step(id, colId, d);
-        }
-      }
-      /** @type {any} */ (kit.itemProps(id)).onKeyDown(e);
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey && !composing(e);
+      if (e.target !== e.currentTarget || !plain)
+        return /** @type {any} */ (kit.itemProps(id)).onKeyDown?.(e);
+      const lifted = lift.liftedId === id;
+      const d = columnStep(e.key, lifted, isRtl(e.currentTarget));
+      const to = lifted ? verticalTarget(e.key, index(id), total) : null;
+      const act = d
+        ? () => step(id, colId, d)
+        : to !== null
+          ? () => go(id, colId, to)
+          : lifeKey(e.key, lifted, lift, id);
+      if (!act) return /** @type {any} */ (kit.itemProps(id)).onKeyDown?.(e);
+      e.preventDefault();
+      e.stopPropagation();
+      act();
     };
+}
+
+/** Target position of Up/Down/Home/End while lifted, else null. @param {string} key @param {number} at @param {number} total */
+function verticalTarget(key, at, total) {
+  if (key === 'ArrowUp') return Math.max(0, at - 1);
+  if (key === 'ArrowDown') return Math.min(total - 1, at + 1);
+  if (key === 'Home') return 0;
+  return key === 'End' ? total - 1 : null;
+}
+
+/** The lift action of Space, Enter or Escape, or undefined. @param {string} key @param {boolean} lifted @param {ReturnType<typeof import('./lift.js').useBoardLift>} lift @param {string} id */
+function lifeKey(key, lifted, lift, id) {
+  if (!lifted) return key === ' ' ? () => lift.pick(id) : undefined;
+  if (key === ' ' || key === 'Enter') return () => lift.drop(id);
+  return key === 'Escape' ? () => lift.cancel(id) : undefined;
+}
+
+/** One card of a column with its drag, lift and menu props. @param {any} p */
+function CardItem({ it, i, kit, keysOf, over, rest, api, cols, col, t, total }) {
+  return (
+    <li
+      className="dq-board__card"
+      data-card-id={it.id}
+      data-drop={over && rest[over.index]?.id === it.id ? 'before' : undefined}
+      data-dragging={api.drag?.id === it.id ? '' : undefined}
+    >
+      {api.renderCard(it, {
+        reorder: {
+          ...kit.itemProps(it.id),
+          'data-lifted': api.lift.liftedId === it.id ? '' : undefined,
+          onKeyDown: keysOf(it.id),
+        },
+        pointerProps: api.pointerProps(it.id),
+        dragging: api.drag?.id === it.id,
+        actions: cardActions({ t, cols, id: it.id, colId: col.id, index: i, total, go: api.go }),
+      })}
+    </li>
+  );
 }
 
 /**
@@ -70,6 +120,7 @@ function useCardKeys(kit, colId, step) {
  * @param {{ col: { id: string, title: string, items: any[] }, shown: any[], cols: { id: string, title: string }[],
  *   api: { renderCard: (item: any, p: any) => import('react').ReactNode, nameOf: (i: any) => string,
  *   go: (id: string, columnId: string, at: number, quiet?: boolean) => void, pointerProps: (id: string) => any,
+ *   lift: ReturnType<typeof import('./lift.js').useBoardLift>,
  *   drag: { id: string, over: { columnId: string, index: number } | null } | null, onMore: (id: string) => void },
  *   step: (id: string, colId: string, d: number) => void }} p
  */
@@ -77,37 +128,27 @@ export function Column({ col, shown, cols, api, step }) {
   const t = useT();
   const fmt = useFormat();
   const byId = new Map(shown.map((i) => [i.id, i]));
+  const ids = shown.map((i) => i.id);
   const kit = useReorderKeyboard({
-    ids: shown.map((i) => i.id),
+    ids,
     nameOf: (id) => api.nameOf(byId.get(id)),
     onMove: (id, to) => api.go(id, col.id, to, true),
   });
-  const keysOf = useCardKeys(kit, col.id, step);
+  const keysOf = useCardKeys(kit, {
+    id: col.id,
+    step,
+    go: api.go,
+    lift: api.lift,
+    total: shown.length,
+    index: (id) => ids.indexOf(id),
+  });
   const over = api.drag?.over?.columnId === col.id ? api.drag.over : null;
   const rest = shown.filter((i) => i.id !== api.drag?.id);
   const card = (/** @type {any} */ it, /** @type {number} */ i) => (
-    <li
+    <CardItem
       key={it.id}
-      className="dq-board__card"
-      data-card-id={it.id}
-      data-drop={over && rest[over.index]?.id === it.id ? 'before' : undefined}
-      data-dragging={api.drag?.id === it.id ? '' : undefined}
-    >
-      {api.renderCard(it, {
-        reorder: { ...kit.itemProps(it.id), onKeyDown: keysOf(it.id) },
-        pointerProps: api.pointerProps(it.id),
-        dragging: api.drag?.id === it.id,
-        actions: cardActions({
-          t,
-          cols,
-          id: it.id,
-          colId: col.id,
-          index: i,
-          total: shown.length,
-          go: api.go,
-        }),
-      })}
-    </li>
+      {...{ it, i, kit, keysOf, over, rest, api, cols, col, t, total: shown.length }}
+    />
   );
   return (
     <section
@@ -120,7 +161,7 @@ export function Column({ col, shown, cols, api, step }) {
         <span>{col.title}</span>
         <span className="dq-board__count">{fmt.number(col.items.length)}</span>
       </h3>
-      <ul className="dq-board__cards" aria-label={col.title}>
+      <ul className="dq-board__cards" aria-label={col.title} tabIndex={-1}>
         {shown.map(card)}
         {over && over.index >= rest.length && <li className="dq-board__end" aria-hidden="true" />}
       </ul>

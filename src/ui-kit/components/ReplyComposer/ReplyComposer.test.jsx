@@ -139,4 +139,31 @@ describe('ReplyComposer', () => {
     const shadow = await mountShadow(<ReplyComposer {...base} onSend={() => {}} />);
     expect(shadow.querySelector('textarea')).not.toBeNull();
   });
+
+  it('sends exactly what the preview shows: merged body and the previewed translation', async () => {
+    const onSend = vi.fn();
+    const { host } = await mountOverlay(<ReplyComposer {...base} onSend={onSend} />);
+    type(box(host), 'Hello {{customer.name}}');
+    click(/** @type {Element} */ (host.querySelector('input[type="checkbox"]')));
+    const shown = host.querySelector('.dq-reply__preview p')?.textContent;
+    press('Enter', box(host), { metaKey: true });
+    await settle();
+    expect(onSend).toHaveBeenCalledWith({
+      body: 'Hello Globex',
+      internal: false,
+      status: undefined,
+      translation: { language: 'Spanish', text: shown },
+    });
+    expect(shown).toBe('[es] Hello Globex');
+  });
+
+  it('without the preview only the merged body is sent', async () => {
+    const onSend = vi.fn();
+    const { host } = await mountOverlay(<ReplyComposer {...base} onSend={onSend} />);
+    type(box(host), 'Hi {{customer.name}}');
+    press('Enter', box(host), { metaKey: true });
+    await settle();
+    expect(onSend.mock.calls[0][0].body).toBe('Hi Globex');
+    expect(onSend.mock.calls[0][0].translation).toBeUndefined();
+  });
 });

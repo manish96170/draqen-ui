@@ -48,7 +48,6 @@ function advance(d, e, root) {
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < THRESHOLD) return null;
     d.active = true;
     d.cols = measure(root, d.id);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
   }
   const over = hit(d.cols, e.clientX, e.clientY);
   if (over?.columnId === d.over?.columnId && over?.index === d.over?.index) return null;
@@ -56,10 +55,22 @@ function advance(d, e, root) {
   return over;
 }
 
+/** Scrolling moves the cached targets: measure again while a drag is active. @param {import('react').RefObject<HTMLElement | null>} root @param {import('react').RefObject<any>} s */
+function useRemeasureOnScroll(root, s) {
+  useEffect(() => {
+    const el = root.current;
+    const again = () => {
+      if (s.current?.active && el) s.current.cols = measure(el, s.current.id);
+    };
+    el?.addEventListener('scroll', again, { capture: true, passive: true });
+    return () => el?.removeEventListener('scroll', again, { capture: true });
+  }, [root, s]);
+}
+
 /**
  * Pointer drag of cards between and within columns (mouse and pen; touch scrolls and uses the card's actions menu).
- * Starts after 4 px of movement, captures the pointer on the card, measures rects once, then hit-tests by
- * arithmetic. `pointerProps(id)` goes on the card; `drag` is `{ id, over: { columnId, index } }` while dragging.
+ * Captures the pointer on pointerdown, starts after 4 px of movement, measures rects once (again on scroll), then
+ * hit-tests by arithmetic. `pointerProps(id)` goes on the card; `drag` is `{ id, over: { columnId, index } }` while dragging.
  * @param {import('react').RefObject<HTMLElement | null>} root
  * @param {(id: string, columnId: string, index: number) => void} onDrop
  */
@@ -84,6 +95,7 @@ export function useBoardPointer(root, onDrop) {
     [onDrop],
   );
   useEffect(() => () => void (s.current = null), []);
+  useRemeasureOnScroll(root, s);
   const move = (/** @type {PointerEvent & { currentTarget: HTMLElement }} */ e) => {
     const next = advance(s.current, e, root.current);
     if (next) setDrag({ id: s.current.id, over: next });
@@ -91,6 +103,7 @@ export function useBoardPointer(root, onDrop) {
   const pointerProps = (/** @type {string} */ id) => ({
     onPointerDown: (/** @type {any} */ e) => {
       s.current = begin(id, e.nativeEvent) ?? s.current;
+      if (s.current?.id === id) e.currentTarget.setPointerCapture?.(e.pointerId);
     },
     onPointerMove: move,
     onPointerUp: () => end(true),

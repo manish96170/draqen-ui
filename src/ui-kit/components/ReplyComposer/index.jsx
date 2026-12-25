@@ -64,6 +64,37 @@ function ReplyHead({ mode, onMode, canInternal, fromLine }) {
 }
 
 /**
+ * Draft and send of the composer. What the customer receives is computed in one place (`outgoing`: merge fields,
+ * then the translation while the preview is on), and both the preview and the send use it, so they cannot differ.
+ * The original-language text is not sent; `translation` carries the previewed text and its language.
+ * @param {ReplyComposerProps} props @param {boolean} internal @param {boolean} preview
+ */
+function useOutgoing(props, internal, preview) {
+  const t = useT();
+  const { onSend, mergeContext = {}, translate } = props;
+  const lang = props.translateLang ?? '';
+  const wanted = Boolean(translate && !internal && preview);
+  const outgoing = (/** @type {string} */ body) => {
+    const merged = mergeFields(body, mergeContext);
+    return wanted && translate ? { body: merged, translated: translate(merged) } : { body: merged };
+  };
+  const d = useDraftSend(
+    (p) => {
+      const out = outgoing(p.body);
+      const translation =
+        out.translated === undefined
+          ? {}
+          : { translation: { language: lang, text: out.translated } };
+      return onSend({ ...p, body: out.body, internal, ...translation });
+    },
+    t('common.reply.sent.message'),
+    props.inputRef,
+  );
+  const shown = wanted ? (outgoing(d.text.trim()).translated ?? null) : null;
+  return { d, shown, lang };
+}
+
+/**
  * Agent reply composer: external reply or internal note, canned responses (`Picker`), macros and send-and-set-status
  * (`Menu`), merge fields (`{{customer.name}}` from `mergeContext`) and a translate-my-reply preview. Store-free:
  * libraries arrive as props, `onSend({ body, internal, status? })` may be async (a rejection keeps the draft and
@@ -82,24 +113,17 @@ function ReplyHead({ mode, onMode, canInternal, fromLine }) {
  */
 export function ReplyComposer(props) {
   useKitStyles('reply-composer', css);
-  const { onSend, canned = [], mergeContext = {}, fromLine, canInternal = true, translate } = props;
+  const { canned = [], mergeContext = {}, fromLine, canInternal = true } = props;
   const t = useT();
   const [mode, setMode] = useState('external');
   const [preview, setPreview] = useState(false);
   const internal = canInternal && mode === 'internal';
-  const d = useDraftSend(
-    (p) => onSend({ ...p, internal }),
-    t('common.reply.sent.message'),
-    props.inputRef,
-  );
+  const { d, shown, lang } = useOutgoing(props, internal, preview);
   const insert = (/** @type {string} */ id) => {
     const body = canned.find((x) => x.id === id)?.body;
     if (body) d.setText((x) => appendBlock(x, mergeFields(body, mergeContext)));
     d.field.current?.focus();
   };
-  const shown =
-    translate && !internal && preview ? translate(mergeFields(d.text, mergeContext)) : null;
-  const lang = props.translateLang ?? '';
   return (
     <section
       className="dq-reply"
