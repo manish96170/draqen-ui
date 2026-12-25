@@ -1,4 +1,24 @@
 {
+  "shell.customer.command.section": {
+    "note": "Heading of the customer portal destinations in the command menu.",
+    "maxLen": 16
+  },
+  "shell.customer.nav.aria": {
+    "note": "Accessible name of the navigation landmark in the customer portal top bar.",
+    "maxLen": 28
+  },
+  "shell.customer.nav.knowledge_base.label": {
+    "note": "Tab of the customer portal top bar that opens the help articles.",
+    "maxLen": 20
+  },
+  "shell.customer.nav.my_tickets.label": {
+    "note": "Tab of the customer portal top bar that lists the customer's own support requests.",
+    "maxLen": 16
+  },
+  "shell.customer.nav.new_ticket.label": {
+    "note": "Tab of the customer portal top bar that opens the form to ask for support.",
+    "maxLen": 16
+  },
   "shell.history.recent.empty": {
     "note": "Message in the history popover when no issue has been opened yet.",
     "maxLen": 40
@@ -27,6 +47,10 @@
     "note": "Accessible name of the tab list in the history popover.",
     "maxLen": 20
   },
+  "shell.sidebar.customize.failed.message": {
+    "note": "Polite status under the sidebar after saving a customised layout failed; the layout went back.",
+    "maxLen": 60
+  },
   "shell.topbar.back.aria": {
     "note": "Accessible name and tooltip of the top bar button that goes to the previous page.",
     "maxLen": 24
@@ -38,25 +62,5 @@
   "shell.topbar.recent.aria": {
     "note": "Accessible name and tooltip of the top bar clock button that opens the history popover.",
     "maxLen": 24
-  },
-  "shell.customer.nav.aria": {
-    "note": "Accessible name of the navigation landmark in the customer portal top bar.",
-    "maxLen": 28
-  },
-  "shell.customer.nav.knowledge_base.label": {
-    "note": "Tab of the customer portal top bar that opens the help articles.",
-    "maxLen": 20
-  },
-  "shell.customer.nav.my_tickets.label": {
-    "note": "Tab of the customer portal top bar that lists the customer's own support requests.",
-    "maxLen": 16
-  },
-  "shell.customer.nav.new_ticket.label": {
-    "note": "Tab of the customer portal top bar that opens the form to ask for support.",
-    "maxLen": 16
-  },
-  "shell.customer.command.section": {
-    "note": "Heading of the customer portal destinations in the command menu.",
-    "maxLen": 16
   }
 }

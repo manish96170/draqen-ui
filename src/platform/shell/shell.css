@@ -483,3 +483,10 @@
   outline: var(--dq-focus-width) solid var(--dq-focus-ring);
   outline-offset: var(--dq-focus-offset);
 }
+
+.dq-nav-note {
+  margin: 0;
+  padding: 0 var(--dq-space-4);
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-xs);
+}

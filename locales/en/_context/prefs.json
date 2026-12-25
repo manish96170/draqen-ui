@@ -1,0 +1,196 @@
+{
+  "prefs.appearance.group.look.title": {
+    "note": "Heading of the group with theme, density and text size.",
+    "maxLen": 20
+  },
+  "prefs.appearance.group.region.title": {
+    "note": "Heading of the group with language, time zone and formats.",
+    "maxLen": 24
+  },
+  "prefs.date_format.label": {
+    "note": "Label of the date format choice.",
+    "maxLen": 20
+  },
+  "prefs.density.label": {
+    "note": "Label of the choice between compact and comfortable spacing.",
+    "maxLen": 16
+  },
+  "prefs.first_weekday.label": {
+    "note": "Label of the choice of the first day of the week in calendars.",
+    "maxLen": 28
+  },
+  "prefs.font_size.label": {
+    "note": "Label of the choice of text size (small, medium, large).",
+    "maxLen": 16
+  },
+  "prefs.high_contrast.hint": {
+    "note": "Help text under the high contrast switch.",
+    "maxLen": 70
+  },
+  "prefs.high_contrast.label": {
+    "note": "Label of the switch for the high contrast theme.",
+    "maxLen": 20
+  },
+  "prefs.language.label": {
+    "note": "Label of the interface language choice.",
+    "maxLen": 16
+  },
+  "prefs.load.failed.body": {
+    "note": "Error text when preferences cannot be loaded.",
+    "maxLen": 80
+  },
+  "prefs.load.failed.title": {
+    "note": "Error title when preferences cannot be loaded.",
+    "maxLen": 32
+  },
+  "prefs.lock.reason.label": {
+    "note": "Text shown next to a setting an administrator controls, with a lock icon. It follows the setting, so it ends the sentence about who set it.",
+    "args": {
+      "source": "who set the lock: workspace, role, or another value"
+    }
+  },
+  "prefs.mock.notice.body": {
+    "note": "Banner on the preferences page while no server stores them.",
+    "maxLen": 90
+  },
+  "prefs.number_format.label": {
+    "note": "Label of the number format choice.",
+    "maxLen": 20
+  },
+  "prefs.option.comfortable.label": {
+    "note": "Density option with more space around items.",
+    "maxLen": 16
+  },
+  "prefs.option.compact.label": {
+    "note": "Density option with less space around items.",
+    "maxLen": 16
+  },
+  "prefs.option.dark.label": {
+    "note": "Theme option: dark colours.",
+    "maxLen": 12
+  },
+  "prefs.option.hour12.label": {
+    "note": "Time format option, 12-hour clock with AM and PM.",
+    "maxLen": 14
+  },
+  "prefs.option.hour24.label": {
+    "note": "Time format option, 24-hour clock.",
+    "maxLen": 14
+  },
+  "prefs.option.inherit.label": {
+    "note": "Option meaning: use the value the workspace administrator chose.",
+    "maxLen": 24
+  },
+  "prefs.option.large.label": {
+    "note": "Text size option, larger than normal.",
+    "maxLen": 12
+  },
+  "prefs.option.light.label": {
+    "note": "Theme option: light colours.",
+    "maxLen": 12
+  },
+  "prefs.option.locale.label": {
+    "note": "Option meaning: format dates, times or numbers the way the chosen language does.",
+    "maxLen": 28
+  },
+  "prefs.option.medium.label": {
+    "note": "Text size option, the normal size.",
+    "maxLen": 12
+  },
+  "prefs.option.small.label": {
+    "note": "Text size option, smaller than normal.",
+    "maxLen": 12
+  },
+  "prefs.option.system.label": {
+    "note": "Theme option: follow the light or dark setting of the user's device.",
+    "maxLen": 20
+  },
+  "prefs.page.title": {
+    "note": "Title of the personal preferences page.",
+    "maxLen": 16
+  },
+  "prefs.planned.body": {
+    "note": "Text of a preferences section that is not built yet.",
+    "maxLen": 40
+  },
+  "prefs.planned.title": {
+    "note": "Title of a preferences section that is not built yet.",
+    "maxLen": 16
+  },
+  "prefs.save.failed.body": {
+    "note": "Error toast text after a preference could not be saved; the change was reverted.",
+    "maxLen": 60
+  },
+  "prefs.save.failed.title": {
+    "note": "Error toast title after a preference could not be saved.",
+    "maxLen": 24
+  },
+  "prefs.save.locked.body": {
+    "note": "Error toast text when an administrator locked a setting while the user was changing it.",
+    "maxLen": 80
+  },
+  "prefs.save.retry.label": {
+    "note": "Button in the error toast that sends the change again.",
+    "maxLen": 14
+  },
+  "prefs.save.saved.status": {
+    "note": "Short message read out by screen readers after a preference was saved.",
+    "maxLen": 12
+  },
+  "prefs.save.session.status": {
+    "note": "Short message read out after a preference was kept in memory only (demo mode), so it is lost on reload.",
+    "maxLen": 30
+  },
+  "prefs.section.accessibility.label": {
+    "note": "Tab name: accessibility preferences.",
+    "maxLen": 20
+  },
+  "prefs.section.account.label": {
+    "note": "Tab name: profile, sessions and security.",
+    "maxLen": 24
+  },
+  "prefs.section.appearance.label": {
+    "note": "Tab name: theme, density, language and regional formats.",
+    "maxLen": 28
+  },
+  "prefs.section.behaviour.label": {
+    "note": "Tab name: how the app behaves (default home, comment key).",
+    "maxLen": 16
+  },
+  "prefs.section.layout.label": {
+    "note": "Tab name: sidebar layout.",
+    "maxLen": 12
+  },
+  "prefs.section.notifications.label": {
+    "note": "Tab name: notification preferences.",
+    "maxLen": 18
+  },
+  "prefs.section.shortcuts.label": {
+    "note": "Tab name: keyboard shortcuts.",
+    "maxLen": 14
+  },
+  "prefs.section.translation.label": {
+    "note": "Tab name: automatic translation preferences.",
+    "maxLen": 16
+  },
+  "prefs.sections.aria": {
+    "note": "Accessible name of the tab list of preference sections.",
+    "maxLen": 28
+  },
+  "prefs.theme.hint": {
+    "note": "Help text under the theme choice.",
+    "maxLen": 70
+  },
+  "prefs.theme.label": {
+    "note": "Label of the theme choice (light, dark, match device).",
+    "maxLen": 12
+  },
+  "prefs.time_format.label": {
+    "note": "Label of the time format choice.",
+    "maxLen": 16
+  },
+  "prefs.timezone.label": {
+    "note": "Label of the time zone choice.",
+    "maxLen": 16
+  }
+}

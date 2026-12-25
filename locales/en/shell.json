@@ -70,6 +70,7 @@
   "shell.shortcut.scope.editor": "Editor",
   "shell.shortcut.scope.global": "General",
   "shell.sidebar.customize.done.label": "Done customizing",
+  "shell.sidebar.customize.failed.message": "Your sidebar change could not be saved and was undone.",
   "shell.sidebar.customize.hide.label": "Hide {name}",
   "shell.sidebar.customize.locked.label": "Locked",
   "shell.sidebar.customize.reset.label": "Reset to default",

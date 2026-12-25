@@ -245,3 +245,19 @@ describe('Shell sidebar customise a11y', () => {
     expect(/** @type {HTMLElement} */ (document.activeElement).dataset.reorderId).toBe('demo.home');
   });
 });
+
+describe('Shell sidebar save failure', () => {
+  it('says politely that a failed save was undone', async () => {
+    const { createLayoutStore } = await import('./Sidebar/layout-store.js');
+    const store = createLayoutStore(
+      { get: () => null, set: () => Promise.reject(new Error('x')) },
+      { delay: 0 },
+    );
+    const { host } = await mount({ layoutStore: store });
+    store.set(/** @type {any} */ ({ v: 1 }));
+    await act(async () => void (await store.flush()));
+    expect(host.querySelector('nav [role=status]')?.textContent).toBe(
+      'Your sidebar change could not be saved and was undone.',
+    );
+  });
+});

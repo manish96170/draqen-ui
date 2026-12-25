@@ -1,14 +1,14 @@
 // The user's sidebar layout (`shell_layout`) with optimistic apply and a debounced write through an injected
-// prefs adapter (the real `PATCH /v1/me/prefs` client arrives with the prefs units; until then the default
-// adapter keeps the value in memory). A failed write rolls the layout back to the last saved value.
+// adapter. The app injects the prefs client's adapter (`prefs-ui/prefs-layout-adapter.js`); the memory adapter below
+// is the default for tests and for a page without a session. A failed write rolls the layout back to the last saved
+// value. An adapter with `subscribe` can push a value that arrived from elsewhere (first load, another tab); it is
+// taken only while no edit of this store is waiting or in flight, so it never overwrites a newer local edit.
 import { useSyncExternalStore } from 'react';
 
 /** @typedef {import('./resolve.js').Layout} Layout */
-/** @typedef {{ get(): Layout, set(layout: Layout): void | Promise<void> }} LayoutAdapter */
+/** @typedef {{ get(): Layout, set(layout: Layout): void | Promise<void>, subscribe?(fn: () => void): () => void }} LayoutAdapter */
 export const SAVE_DELAY_MS = 600;
 
-// TODO(F26-U22/U27): memory-only on purpose. No prefs store or `PATCH /v1/me/prefs` client exists yet, so edits
-// last until reload. Replace with an adapter that writes `shell_layout` when the prefs units land.
 /** @param {Layout} [initial] @returns {LayoutAdapter} */
 export function createMemoryLayoutAdapter(initial = null) {
   /** @type {Layout} */
@@ -21,7 +21,38 @@ export function createMemoryLayoutAdapter(initial = null) {
   };
 }
 
+/** @param {LayoutAdapter} adapter @param {Layout} layout @returns {Promise<null | { error: unknown }>} */
+const trySave = (adapter, layout) =>
+  Promise.resolve()
+    .then(() => adapter.set(layout))
+    .then(
+      () => null,
+      (error) => ({ error }),
+    );
+
+const same = (/** @type {Layout} */ a, /** @type {Layout} */ b) =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 /**
+ * A value pushed by the adapter is taken when the store has no edit waiting or in flight; otherwise it is kept and
+ * taken after the save settles (call the returned function then), unless a newer local edit exists by then.
+ * @param {LayoutAdapter} adapter @param {{ busy(): boolean, current(): Layout, take(l: Layout): void }} h
+ */
+function pushReconciler(adapter, h) {
+  let pushed = false;
+  const reconcile = () => {
+    if (!pushed || h.busy()) return;
+    pushed = false;
+    const next = adapter.get() ?? null;
+    if (!same(next, h.current())) h.take(next);
+  };
+  adapter.subscribe?.(() => ((pushed = true), reconcile()));
+  return reconcile;
+}
+
+/**
+ * Saves run one after another. A failure rolls back only when no newer edit exists (the newer one supersedes it)
+ * and sets `getError()`.
  * @param {LayoutAdapter} adapter
  * @param {{ delay?: number, onError?: (e: unknown) => void }} [options]
  */
@@ -32,36 +63,34 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
   let current = saved;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  /** @type {Set<() => void>} */
-  const listeners = new Set();
-  const emit = () => {
-    for (const l of listeners) l();
-  };
-  let version = 0;
-  /** @type {Promise<void>} */
-  let chain = Promise.resolve();
-  // Saves run one after another. A failure rolls back only when no newer edit exists; otherwise the newer
-  // edit (already queued) supersedes it.
+  const listeners = new Set(/** @type {(() => void)[]} */ ([]));
+  const emit = () => listeners.forEach((l) => l());
+  let [version, inflight, failed, chain] = [0, 0, false, Promise.resolve()];
+  const reconcile = pushReconciler(adapter, {
+    busy: () => timer !== undefined || inflight > 0,
+    current: () => current,
+    take: (next) => ((saved = current = next), emit()),
+  });
   const flush = () => {
     timer = undefined;
-    const sending = current;
-    const sent = version;
+    const [sending, sent] = [current, version];
+    inflight += 1;
     chain = chain.then(async () => {
-      try {
-        await adapter.set(sending);
-        saved = sending;
-      } catch (e) {
-        if (sent === version) {
-          current = saved;
-          emit();
-        }
-        onError?.(e);
+      const err = await trySave(adapter, sending);
+      if (err === null) saved = sending;
+      else {
+        if (sent === version) ([current, failed] = [saved, true]), emit();
+        onError?.(err.error);
       }
+      inflight -= 1;
+      reconcile();
     });
     return chain;
   };
   return {
     get: () => current,
+    /** True after a save failed and the layout was rolled back; the next edit clears it. */
+    getError: () => failed,
     subscribe(/** @type {() => void} */ fn) {
       listeners.add(fn);
       return () => void listeners.delete(fn);
@@ -71,6 +100,7 @@ export function createLayoutStore(adapter, { delay = SAVE_DELAY_MS, onError } = 
       if (next === current) return;
       current = next;
       version += 1;
+      failed = false;
       emit();
       clearTimeout(timer);
       timer = setTimeout(flush, delay);
@@ -88,3 +118,7 @@ export const defaultLayoutStore = () => (shared ??= createLayoutStore(createMemo
 
 /** @param {LayoutStore} store @returns {Layout} */
 export const useLayout = (store) => useSyncExternalStore(store.subscribe, store.get, store.get);
+
+/** True after a save failed and the layout was rolled back. @param {LayoutStore} store */
+export const useLayoutError = (store) =>
+  useSyncExternalStore(store.subscribe, store.getError, store.getError);

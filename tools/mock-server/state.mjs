@@ -3,6 +3,8 @@
 
 /** @typedef {{ id: string, title: string, status: string, teamId: string, version: number }} Issue */
 
+import { createPrefsState } from '../../src/platform/prefs-ui/prefs-model.js';
+
 const TEAMS = [
   { id: 'team-1', key: 'ENG', name: 'Engineering' },
   { id: 'team-2', key: 'OPS', name: 'Operations' },
@@ -22,6 +24,8 @@ export function createState() {
   return {
     teams: TEAMS,
     issues: seedIssues(12),
+    idempotent: /** @type {Map<string, { status: number, body: unknown }>} */ (new Map()),
+    prefs: createPrefsState({ locked: ['density'] }),
     tokens: /** @type {Set<string>} */ (new Set()),
     issued: 0,
     telemetry: { batches: 0, events: /** @type {object[]} */ ([]) },

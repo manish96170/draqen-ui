@@ -1,5 +1,6 @@
 // Route table of the mock API: problem+json errors, a mock session, a few entity endpoints and the control
 // API (`/__mock/*`) with a latency and a failure knob. Pure: a request goes in, a response comes out.
+import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
 import { createState, issueToken } from './state.mjs';
 
 /** @typedef {import('./state.mjs').MockState} MockState */
@@ -90,6 +91,24 @@ function issuesRoute(s, req) {
 
 const UNAUTH = () => problem(401, 'unauthenticated');
 
+/** `PATCH /v1/me/prefs`: the shared prefs model decides (null resets, locked 422, stale version 409 with the current view). @param {MockState} s @param {MockRequest} req */
+function patchPrefs(s, req) {
+  if (!authorized(s, req)) return UNAUTH();
+  const key = req.headers['idempotency-key'];
+  const replay = key ? s.idempotent.get(`prefs:${key}`) : undefined;
+  if (replay) return replay;
+  const out = applyPatch(s.prefs, req.body ?? {});
+  if (out.ok) {
+    const res = json(out.view);
+    if (key) s.idempotent.set(`prefs:${key}`, res);
+    return res;
+  }
+  return problem(out.status, out.code, undefined, {
+    ...(out.fields && { fields: out.fields }),
+    ...(out.current && { extensions: { current: out.current } }),
+  });
+}
+
 const TELEMETRY_KINDS = ['error', 'vital', 'timing', 'event'];
 const TELEMETRY_MAX_BYTES = 64 * 1024;
 const EVENT_KEYS = ['t', 'kind', 'name', 'value', 'route_id', 'request_id', 'code', 'attrs'];
@@ -161,6 +180,8 @@ const API = {
     authorized(s, req)
       ? json({ items: [{ id: 'example.nav', route: '/_example', group: 'dev' }] })
       : UNAUTH(),
+  'GET /me/prefs': (s, req) => (authorized(s, req) ? json(viewOf(s.prefs)) : UNAUTH()),
+  'PATCH /me/prefs': patchPrefs,
   'POST /telemetry/ui': postTelemetry,
   'GET /teams': (s, req) => (authorized(s, req) ? json({ items: s.teams }) : UNAUTH()),
 };
