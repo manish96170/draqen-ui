@@ -9,6 +9,11 @@ import { toSidebarNav, visibleGroups } from './to-sidebar-nav.js';
 const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
 const Customize = lazy(() => import('./Customize.jsx'));
 
+/** Link text, in a span the tablet rail shrinks to its initial (manifests carry no icon). @param {{ label: string }} props */
+export function NavText({ label }) {
+  return <span className="dq-nav-text">{label}</span>;
+}
+
 /**
  * One nav group: optional heading, then its links. An item waits for its namespace (no raw keys
  * flash by); an unknown group renders without a heading. The current page gets `aria-current`.
@@ -40,10 +45,10 @@ function NavGroupView({ group: { group, items }, id }) {
                 aria-current={item.routeId === routeId ? 'page' : undefined}
               >
                 {/* Labels are the labelKey of the feature manifests, checked by the registry generator. */}
-                {
+                <NavText
                   // i18n-key: shell.sidebar.nav.aria
-                  t(item.labelKey)
-                }
+                  label={t(item.labelKey)}
+                />
               </Link>
             </li>
           ))}
@@ -104,29 +109,35 @@ function SidebarBody({ nav, id, store }) {
  * Sidebar landmark: the registry nav items per group, then the settings slot at the bottom.
  * @param {{ nav: import('../nav.js').ShellNav, id: string, open: boolean,
  *   settings?: import('react').ReactNode, commands?: import('@/platform/command/registry.js').CommandRegistry,
- *   store?: import('./layout-store.js').LayoutStore }} props
+ *   store?: import('./layout-store.js').LayoutStore, variant?: 'drawer' }} props
  * The workspace menu is at the top and the user menu at the bottom; both wait for the app services (`commands`).
+ * `variant="drawer"` is the phone drawer content: no grid slot, and the menu host lives in the phone layout.
  */
-export function Sidebar({ nav, id, open, settings, commands, store }) {
+export function Sidebar({ nav, id, open, settings, commands, store, variant }) {
   const t = useT();
   useNamespaces(nav.namespaces);
   const settingsNode =
     settings ??
     (nav.settingsTo ? (
       <Link className="dq-nav-link" to={nav.settingsTo}>
-        {t('shell.sidebar.settings.label')}
+        <NavText label={t('shell.sidebar.settings.label')} />
       </Link>
     ) : null);
   return (
     <nav
       id={id}
-      data-dq-slot="sidebar"
-      data-open={open ? '' : undefined}
+      className={variant ? 'dq-sidebar-drawer' : undefined}
+      data-dq-slot={variant ? undefined : 'sidebar'}
+      data-open={open && !variant ? '' : undefined}
       aria-label={t('shell.sidebar.nav.aria')}
     >
       {commands ? (
         <Suspense fallback={null}>
-          <Menus kind="top" commands={commands} settingsTo={nav.settingsTo} />
+          <Menus
+            kind={variant ? 'workspace' : 'top'}
+            commands={commands}
+            settingsTo={nav.settingsTo}
+          />
         </Suspense>
       ) : null}
       <SidebarBody nav={nav} id={id} store={store} />

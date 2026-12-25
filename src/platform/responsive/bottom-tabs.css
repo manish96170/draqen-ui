@@ -1,0 +1,95 @@
+/* Phone bottom bar (F26-U23). Colours, sizes and motion come from --dq-* tokens. Every rule declares its complete
+   property set because a host reset (`button { all: unset }`) wipes anything left unset in light-DOM mode. No
+   position/top/left: the bar sits in the `bottom` row of the app grid, which pads for the safe area. Text is
+   --dq-text-secondary on --dq-bg-surface and the current tab --dq-accent-text on it (declared contrast pairs); the
+   current tab also gets a bar above it and the page is announced with aria-current, so colour is not the only cue. */
+.dq-tabbar {
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-tabbar__list {
+  display: flex;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dq-tabbar__item {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dq-tabbar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dq-space-1);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: var(--dq-hit-min);
+  min-height: max(3rem, var(--dq-hit-min));
+  margin: 0;
+  padding: var(--dq-space-2) var(--dq-space-1);
+  border: 0;
+  border-top: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--dq-text-secondary);
+  font-family: var(--dq-font-sans);
+  font-size: var(--dq-text-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  outline: none;
+  opacity: 1;
+}
+
+.dq-tabbar__tab:hover:not([aria-current]) {
+  background: var(--dq-bg-hover);
+}
+
+.dq-tabbar__tab[aria-current='page'] {
+  border-top-color: var(--dq-accent-solid);
+  color: var(--dq-accent-text);
+  font-weight: 600;
+}
+
+.dq-tabbar__tab:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: calc(-1 * var(--dq-focus-width));
+}
+
+.dq-tabbar__label {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dq-tabbar__tab {
+    transition: background-color var(--dq-dur-fast) var(--dq-ease-standard);
+  }
+}
+
+@media (forced-colors: active) {
+  .dq-tabbar__tab[aria-current='page'] {
+    border-top-color: Highlight;
+    color: LinkText;
+  }
+}

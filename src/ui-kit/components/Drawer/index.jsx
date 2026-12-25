@@ -6,7 +6,8 @@ import { cx } from '../../primitives/cx.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './Drawer.css?dq';
 
-// Overlay position is inline: our CSS never sets position/top/left (React Aria owns placement).
+// The dialog is named by `aria-label`: React Aria links the title heading by `document.getElementById`, which cannot see
+// into a shadow root. Overlay position is inline: our CSS never sets position/top/left (React Aria owns placement).
 /** @type {import('react').CSSProperties} */
 const overlayStyle = { position: 'fixed', inset: 0 };
 
@@ -51,7 +52,7 @@ export function Drawer({
         data-size={size}
       >
         <NestedLayer container={modalEl}>
-          <AriaDialog className="dq-drawer" ref={enterModal}>
+          <AriaDialog className="dq-drawer" aria-label={title} ref={enterModal}>
             {({ close }) => (
               <>
                 <OverlayHead

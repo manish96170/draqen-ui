@@ -20,8 +20,13 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : { command: 'npx vite --port 5173', url: 'http://localhost:5173', reuseExistingServer: true },
-  projects: names.map((name) => ({
-    name,
-    use: { ...catalog[/** @type {keyof typeof catalog} */ (name)] },
-  })),
+  projects: [
+    ...names.map((name) => ({
+      name,
+      testIgnore: /\.mobile\.spec\.js$/,
+      use: { ...catalog[/** @type {keyof typeof catalog} */ (name)] },
+    })),
+    // Phone smoke (F26-U23): chromium with a Pixel 7 viewport and touch, so `pointer: coarse` applies.
+    { name: 'mobile', testMatch: /\.mobile\.spec\.js$/, use: { ...devices['Pixel 7'] } },
+  ],
 });

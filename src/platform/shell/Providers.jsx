@@ -4,6 +4,7 @@ import { StoreProvider } from '@/platform/store/react.js';
 import { RouterProvider } from '@/platform/router/react.jsx';
 import { StylesContext } from '@/platform/shell/styles-context.js';
 import { KeymapProvider } from '@/platform/keymap/react.jsx';
+import { BreakpointProvider } from '@/platform/responsive/BreakpointProvider.jsx';
 
 // The theme needs no provider: it is bound to the app root as `data-theme` (see boot.jsx) and
 // tokens.css does the rest.
@@ -35,7 +36,7 @@ export function Providers({
           <I18nProvider i18n={i18n}>
             <RouterProvider router={router}>
               <KeymapProvider keymap={keymap} root={rootEl}>
-                {children}
+                <BreakpointProvider rootEl={rootEl}>{children}</BreakpointProvider>
               </KeymapProvider>
             </RouterProvider>
           </I18nProvider>
