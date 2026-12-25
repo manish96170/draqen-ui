@@ -130,3 +130,32 @@ describe('customer phone layout', () => {
     expect(document.activeElement).toBe(menu);
   });
 });
+
+describe('phone layout details', () => {
+  it('customer phone: no tabpanel with dangling aria-labelledby, main is named', async () => {
+    const { host } = await mountPhone({ layout: 'customer', memberType: 'customer' });
+    expect(q(host, '[role=tabpanel]')).toBeNull();
+    expect(q(host, '[aria-labelledby]')).toBeNull();
+    expect(q(host, 'main')?.getAttribute('aria-label')).toBe('Portal content');
+  });
+
+  it('a host bottom slot replaces only the tab bar: the drawer still opens', async () => {
+    const { host, layer } = await mountPhone({ bottom: <p data-testid="mine">mine</p> });
+    expect(q(host, '[data-testid=mine]')).not.toBeNull();
+    expect(q(host, 'nav.dq-tabbar')).toBeNull();
+    await click(/** @type {Element} */ (q(host, 'header .dq-nav-toggle')));
+    await settle();
+    expect(layer.querySelector('[role=dialog]')?.textContent).toContain('Demo home');
+  });
+
+  it('the Search tab opens the command menu', async () => {
+    const { host, layer } = await mountPhone();
+    const search = /** @type {HTMLElement} */ (
+      [...host.querySelectorAll('nav.dq-tabbar button')].find((b) => b.textContent === 'Search')
+    );
+    await click(search);
+    await settle();
+    await act(async () => void (await new Promise((r) => setTimeout(r, 200))));
+    expect(layer.querySelector('[role=dialog]')).not.toBeNull();
+  });
+});

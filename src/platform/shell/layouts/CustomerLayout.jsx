@@ -14,15 +14,38 @@ import customerCss from './customer.css?dq';
 const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
 const CustomerBottom = lazy(() => import('@/platform/responsive/layouts/CustomerBottom.jsx'));
 
-/** The routed page as the panel of the selected tab (a page outside the three tabs is a plain block). @param {{ tab: string, idBase: string, children?: import('react').ReactNode }} props */
-function TabPage({ tab, idBase, children }) {
-  const aria = tab
-    ? { role: 'tabpanel', id: `${idBase}-panel-${tab}`, 'aria-labelledby': `${idBase}-tab-${tab}` }
-    : {};
+/** The routed page as the panel of the selected tab (a page outside the three tabs is a plain block). @param {{ tab: string, idBase: string, tabs: boolean, children?: import('react').ReactNode }} props */
+function TabPage({ tab, idBase, tabs, children }) {
+  const aria =
+    tab && tabs
+      ? {
+          role: 'tabpanel',
+          id: `${idBase}-panel-${tab}`,
+          'aria-labelledby': `${idBase}-tab-${tab}`,
+        }
+      : {};
   return (
     <div className="dq-customer-tabpanel" {...aria}>
       {children}
     </div>
+  );
+}
+
+/** The page: a tab panel while the top tabs exist, otherwise a named main region (the phone bar is a nav, not tabs). @param {{ mainRef: import('react').Ref<HTMLElement>, tab: string, idBase: string, tabs: boolean, children?: import('react').ReactNode }} props */
+function CustomerMain({ mainRef, tab, idBase, tabs, children }) {
+  const t = useT();
+  return (
+    <main
+      data-dq-slot="main"
+      id="main"
+      ref={mainRef}
+      tabIndex={-1}
+      aria-label={tabs ? undefined : t('shell.customer.main.aria')}
+    >
+      <TabPage tab={tab} idBase={idBase} tabs={tabs}>
+        {children}
+      </TabPage>
+    </main>
   );
 }
 
@@ -52,6 +75,7 @@ export default function CustomerLayout({
   const navigate = useNavigate();
   const tab = tabOfPath(path);
   const phone = useBreakpoint() === 'phone';
+  const bar = phone && !slots.bottom;
   const workspace = useSelector(selectSession)?.workspace?.name;
   useCustomerCommands(commands);
   // i18n-key: shell.customer.nav.my_tickets.label, shell.customer.nav.new_ticket.label, shell.customer.nav.knowledge_base.label
@@ -78,7 +102,7 @@ export default function CustomerLayout({
           <Icon name="bolt" size={20} />
           <span className="dq-customer-name">{workspace || t('shell.topbar.title.default')}</span>
         </Link>
-        {phone ? null : (
+        {bar ? null : (
           <nav className="dq-customer-nav" aria-label={t('shell.customer.nav.aria')}>
             <Tabs
               items={items}
@@ -92,20 +116,18 @@ export default function CustomerLayout({
         <div className="dq-topbar-end dq-customer-end" data-dq-slot-content="topbar">
           {commands ? (
             <Suspense fallback={null}>
-              <Menus kind={phone ? 'host' : 'customer'} commands={commands} />
+              <Menus kind={bar ? 'host' : 'customer'} commands={commands} />
             </Suspense>
           ) : null}
           {slots.topBar}
         </div>
       </header>
-      <main data-dq-slot="main" id="main" ref={mainRef} tabIndex={-1}>
-        <TabPage tab={tab} idBase={idBase}>
-          {children}
-        </TabPage>
-      </main>
+      <CustomerMain mainRef={mainRef} tab={tab} idBase={idBase} tabs={!bar}>
+        {children}
+      </CustomerMain>
       {footer}
       <BottomSlot phone={phone} custom={slots.bottom}>
-        <CustomerBottom tab={tab} commands={commands} />
+        {bar ? <CustomerBottom tab={tab} commands={commands} /> : null}
       </BottomSlot>
       {limited ? overlays?.(limited) : null}
     </div>

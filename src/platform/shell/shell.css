@@ -306,13 +306,13 @@
 
 /* Breakpoints are literals (a container query cannot read custom properties): phone < 640, tablet 640 to 1023,
    desktop >= 1024 (design-system 6.10). Keep them in step with src/platform/responsive/useBreakpoint.js. */
-@container dq-app (max-width: 1023px) {
+@container dq-app (width < 1024px) {
   .dq-icon-btn.dq-nav-toggle {
     display: inline-flex;
   }
 }
 
-@container dq-app (min-width: 640px) and (max-width: 1023px) {
+@container dq-app (width >= 640px) and (width < 1024px) {
   .dq-app {
     grid-template-columns: 3.25rem minmax(0, 1fr);
   }
@@ -369,7 +369,7 @@
   }
 }
 
-@container dq-app (max-width: 639px) {
+@container dq-app (width < 640px) {
   .dq-app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;

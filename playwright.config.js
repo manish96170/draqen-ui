@@ -26,7 +26,10 @@ export default defineConfig({
       testIgnore: /\.mobile\.spec\.js$/,
       use: { ...catalog[/** @type {keyof typeof catalog} */ (name)] },
     })),
-    // Phone smoke (F26-U23): chromium with a Pixel 7 viewport and touch, so `pointer: coarse` applies.
-    { name: 'mobile', testMatch: /\.mobile\.spec\.js$/, use: { ...devices['Pixel 7'] } },
+    // Phone smoke (F26-U23): chromium with a Pixel 7 viewport and touch, so `pointer: coarse` applies. Only where
+    // chromium is selected: the cross-browser job (E2E_BROWSERS=firefox,webkit) installs no chromium.
+    ...(names.includes('chromium')
+      ? [{ name: 'mobile', testMatch: /\.mobile\.spec\.js$/, use: { ...devices['Pixel 7'] } }]
+      : []),
   ],
 });

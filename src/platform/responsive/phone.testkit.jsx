@@ -56,12 +56,13 @@ const catalogs = /** @type {Record<string, Record<string, string>>} */ ({
   demo: { 'demo.nav.home.label': 'Demo home' },
 });
 
-/** The app on a phone (a fixed breakpoint store, like the container observer would publish). @param {{ layout?: 'staff' | 'customer', bp?: string, memberType?: string, ready?: string }} [o] */
+/** The app on a phone (a fixed breakpoint store, like the container observer would publish). @param {{ layout?: 'staff' | 'customer', bp?: string, memberType?: string, ready?: string, bottom?: import('react').ReactNode }} [o] */
 export async function mountPhone({
   layout = 'staff',
   bp = 'phone',
   memberType = 'staff',
   ready = 'nav.dq-tabbar',
+  bottom,
 } = {}) {
   const i18n = createI18n({ locale: 'en', loaders: async (_l, ns) => catalogs[ns] ?? null });
   await i18n.load(['shell', 'common', 'a11y', 'demo']);
@@ -99,6 +100,7 @@ export async function mountPhone({
                     debug={false}
                     nav={nav}
                     commands={commands}
+                    slots={{ bottom }}
                   />
                 </BreakpointContext.Provider>
               </KeymapProvider>
@@ -108,8 +110,11 @@ export async function mountPhone({
       </PortalProvider>,
     ),
   );
-  await vi.waitFor(() => expect(host.querySelector(ready)).not.toBeNull(), {
-    timeout: 20000,
-  });
+  await vi.waitFor(
+    () => expect(host.querySelector(bottom ? 'header .dq-nav-toggle' : ready)).not.toBeNull(),
+    {
+      timeout: 20000,
+    },
+  );
   return { host, layer, router, commands };
 }

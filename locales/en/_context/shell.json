@@ -3,6 +3,10 @@
     "note": "Heading of the customer portal destinations in the command menu.",
     "maxLen": 16
   },
+  "shell.customer.main.aria": {
+    "note": "Accessible name of the main content region of the customer portal on phones, where the tab list is replaced by a bottom bar.",
+    "maxLen": 24
+  },
   "shell.customer.nav.aria": {
     "note": "Accessible name of the navigation landmark in the customer portal top bar.",
     "maxLen": 28

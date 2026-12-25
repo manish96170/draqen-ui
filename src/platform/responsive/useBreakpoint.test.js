@@ -38,12 +38,55 @@ describe('bpOf (container width, design-system 6.10)', () => {
   });
 });
 
+/** @param {HTMLElement} el @param {number} w */
+const sized = (el, w) =>
+  Object.defineProperty(el, 'getBoundingClientRect', {
+    value: () => ({ width: w }),
+    configurable: true,
+  });
+
 describe('createBreakpointStore', () => {
+  it('without ResizeObserver a window resize re-measures the container', () => {
+    const root = sized(document.createElement('div'), 500);
+    const store = createBreakpointStore(root, { RO: undefined, IO: undefined, win: window });
+    const stop = store.start();
+    expect(store.get()).toBe('phone');
+    sized(root, 800);
+    window.dispatchEvent(new Event('resize'));
+    expect(store.get()).toBe('tablet');
+    sized(root, 1500);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(root.getAttribute('data-bp')).toBe('desktop');
+    stop();
+    sized(root, 300);
+    window.dispatchEvent(new Event('resize'));
+    expect(store.get()).toBe('desktop');
+  });
+
+  it('a root that mounted hidden is measured when it becomes visible', () => {
+    const root = sized(document.createElement('div'), 0);
+    const hook = { notify: () => {} };
+    class IO {
+      /** @param {() => void} fn */
+      constructor(fn) {
+        hook.notify = fn;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    const store = createBreakpointStore(root, { RO: undefined, IO: /** @type {any} */ (IO) });
+    store.start();
+    expect(store.get()).toBe('desktop');
+    sized(root, 400);
+    hook.notify();
+    expect(store.get()).toBe('phone');
+  });
+
   it('reads the root width at once, sets data-bp and follows ResizeObserver, not the window', () => {
     const root = document.createElement('div');
     Object.defineProperty(root, 'clientWidth', { value: 500, configurable: true });
     const { RO, resize, disconnect } = fakeRO();
-    const store = createBreakpointStore(root, RO);
+    const store = createBreakpointStore(root, { RO, IO: undefined });
     expect(store.get()).toBe('phone');
     const seen = vi.fn();
     store.subscribe(seen);
@@ -64,7 +107,7 @@ describe('createBreakpointStore', () => {
 
   it('is desktop before layout and without ResizeObserver', () => {
     const root = document.createElement('div');
-    const store = createBreakpointStore(root, undefined);
+    const store = createBreakpointStore(root, { RO: undefined, IO: undefined });
     expect(store.get()).toBe('desktop');
     expect(() => store.start()()).not.toThrow();
     expect(root.getAttribute('data-bp')).toBe('desktop');

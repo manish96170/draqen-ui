@@ -13,6 +13,7 @@
   "shell.command.section.navigate": "Navigate",
   "shell.command.section.preferences": "Preferences",
   "shell.customer.command.section": "Portal",
+  "shell.customer.main.aria": "Portal content",
   "shell.customer.nav.aria": "Customer portal",
   "shell.customer.nav.knowledge_base.label": "Knowledge base",
   "shell.customer.nav.my_tickets.label": "My tickets",

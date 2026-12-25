@@ -14,11 +14,20 @@ const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
  * Staff phone layout (F26 9.11): the bottom bar and the sidebar as a start-side Drawer. The Drawer opens from the
  * Menu tab, the top bar button (both have a visible control, WCAG 2.5.1 and 2.5.7) and by an edge swipe. It is
  * modal: the page behind is inert and scroll-locked, Escape closes only it and focus returns to where it was.
- * @param {{ nav: import('@/platform/shell/nav.js').ShellNav, navId: string, drawer: ReturnType<typeof import('@/platform/shell/use-nav-drawer.js').useNavDrawer>,
+ * @param {{ bar?: boolean, nav: import('@/platform/shell/nav.js').ShellNav, navId: string, drawer: ReturnType<typeof import('@/platform/shell/use-nav-drawer.js').useNavDrawer>,
  *   settings?: import('react').ReactNode, commands?: import('@/platform/command/registry.js').CommandRegistry,
  *   store?: import('@/platform/shell/Sidebar/layout-store.js').LayoutStore, onSearch: () => void }} props
  */
-export default function PhoneLayout({ nav, navId, drawer, settings, commands, store, onSearch }) {
+export default function PhoneLayout({
+  bar = true,
+  nav,
+  navId,
+  drawer,
+  settings,
+  commands,
+  store,
+  onSearch,
+}) {
   const t = useT();
   const { path } = useRoute();
   const { open, setOpen, toggleRef, appRef } = drawer;
@@ -37,7 +46,7 @@ export default function PhoneLayout({ nav, navId, drawer, settings, commands, st
   }));
   return (
     <>
-      <BottomTabs items={items} label={t('shell.tabs.aria')} />
+      {bar ? <BottomTabs items={items} label={t('shell.tabs.aria')} /> : null}
       {commands ? (
         <Suspense fallback={null}>
           <Menus kind="host" commands={commands} settingsTo={nav.settingsTo} />

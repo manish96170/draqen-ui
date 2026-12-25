@@ -129,6 +129,7 @@ function StaffShell({
       <ShellFooter>{slots.footer}</ShellFooter>
       <BottomSlot phone={phone} custom={slots.bottom}>
         <PhoneLayout
+          bar={!slots.bottom}
           nav={shellNav}
           navId={navId}
           drawer={drawer}
