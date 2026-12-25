@@ -3,8 +3,11 @@ import { ChordHint } from '@/platform/keymap/ChordHint.jsx';
 import { ShortcutHelpHost } from '@/platform/chrome/ShortcutHelpHost.jsx';
 import { CommandRegistryContext } from '@/platform/command-context/use-command-context.js';
 import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
+import { openers } from '@/platform/command/open-signal.js';
 import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
+import { useBreakpoint } from '@/platform/responsive/useBreakpoint.js';
 import { useT } from '@/platform/i18n/react.js';
+import { BottomSlot } from './BottomSlot.jsx';
 import { HistoryProvider } from './history-context.jsx';
 import { Sidebar } from './Sidebar/Sidebar.jsx';
 import { TopBar } from './TopBar/TopBar.jsx';
@@ -15,11 +18,13 @@ import { useShellNav } from './use-shell-nav.js';
 const ProbeDialog = lazy(() => import('./ProbeDialog.jsx'));
 // The customer frame only loads for customers and guests.
 const CustomerLayout = lazy(() => import('./layouts/CustomerLayout.jsx'));
+// The phone frame (bottom bar and navigation drawer) only loads on a phone.
+const PhoneLayout = lazy(() => import('@/platform/responsive/layouts/PhoneLayout.jsx'));
 
 /**
  * @typedef {{ topBar?: import('react').ReactNode, settings?: import('react').ReactNode,
  *   footer?: import('react').ReactNode, bottom?: import('react').ReactNode }} ShellSlots
- * `bottom` is the place of the phone bottom bar of the customer layout (F26-U23). `topBar` fills the end of the top bar, `settings` the bottom of the sidebar (default: a link to the first
+ * `bottom` replaces the phone bottom bar (F26-U23: the shell fills it by itself on a phone). `topBar` fills the end of the top bar, `settings` the bottom of the sidebar (default: a link to the first
  * settings page of the registry), `footer` the footer (the footer is hidden while the slot is empty).
  */
 
@@ -87,6 +92,8 @@ function StaffShell({
   const own = useShellNav();
   const navId = `${useId()}-nav`;
   const drawer = useNavDrawer();
+  const phone = useBreakpoint() === 'phone';
+  const shellNav = nav ?? own;
   return (
     <div
       className="dq-app"
@@ -105,22 +112,34 @@ function StaffShell({
       >
         {slots.topBar}
       </TopBar>
-      <Sidebar
-        nav={nav ?? own}
-        id={navId}
-        open={drawer.open}
-        settings={slots.settings}
-        commands={commands}
-        store={layoutStore}
-      />
+      {phone ? null : (
+        <Sidebar
+          nav={shellNav}
+          id={navId}
+          open={drawer.open}
+          settings={slots.settings}
+          commands={commands}
+          store={layoutStore}
+        />
+      )}
       <main data-dq-slot="main" id="main" ref={drawer.mainRef} tabIndex={-1}>
         <Outlet commands={commands} />
         <Probe debug={debug} />
       </main>
       <ShellFooter>{slots.footer}</ShellFooter>
-      {commands ? (
-        <Overlays commands={commands} namespaces={namespaces} describe={describe} />
-      ) : null}
+      <BottomSlot phone={phone} custom={slots.bottom}>
+        <PhoneLayout
+          bar={!slots.bottom}
+          nav={shellNav}
+          navId={navId}
+          drawer={drawer}
+          settings={slots.settings}
+          commands={commands}
+          store={layoutStore}
+          onSearch={() => commands && openers.get(commands)?.()}
+        />
+      </BottomSlot>
+      {commands && <Overlays commands={commands} namespaces={namespaces} describe={describe} />}
     </div>
   );
 }
@@ -148,8 +167,6 @@ const CUSTOMER_SLOTS = {
     </Suspense>
   ),
 };
-
-/** @param {import('react').ComponentProps<typeof StaffShell>} props */
 
 /** @param {import('react').ComponentProps<typeof StaffShell>} props */
 function CustomerShell({ mode, mount, slots, commands, namespaces, describe }) {

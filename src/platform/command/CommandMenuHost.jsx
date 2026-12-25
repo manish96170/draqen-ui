@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { COMMAND_MENU_ACTION } from '@/platform/keymap/core-shortcuts.js';
 import { useShortcut } from '@/platform/keymap/react.jsx';
 import { useRoute } from '@/platform/router/react.jsx';
+import { openers } from './open-signal.js';
 
 const loadMenu = () => import('./CommandMenu.jsx');
 const CommandMenu = lazy(loadMenu);
@@ -20,6 +21,10 @@ export function CommandMenuHost({ registry, namespaces }) {
   const [mounted, setMounted] = useState(false);
   const { path } = useRoute();
   useEffect(() => void whenIdle(() => void loadMenu().catch(() => {})), []);
+  useEffect(() => {
+    openers.set(registry, () => (setMounted(true), setOpen(true)));
+    return () => void openers.delete(registry);
+  }, [registry]);
   useShortcut(COMMAND_MENU_ACTION, () => {
     setMounted(true);
     setOpen((o) => !o);

@@ -86,3 +86,9 @@
 .dq-customer-end .dq-menu-btn-text {
   max-width: 10rem;
 }
+
+@container dq-app (width < 640px) {
+  .dq-customer-brand {
+    flex: 1 1 auto;
+  }
+}

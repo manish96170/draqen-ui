@@ -1,7 +1,9 @@
 /* Shell skeleton. Colours, sizes and motion come from tokens.css (--dq-* tokens, see theme/README.md).
    Every rule declares its complete property set because a
    host reset such as `button { all: unset }` wipes anything left unset in light-DOM mode.
-   No position/top/left here, no container-type on the layer root, no @property, no :host-context. */
+   No position/top/left here, no container-type on .dq-root or the layer root (a layout-contained ancestor would
+   become the containing block of the fixed overlays and misplace popovers): the app container is .dq-app-mount,
+   a sibling of the layer root. No @property, no :host-context. */
 .dq-root {
   box-sizing: border-box;
   display: block;
@@ -43,6 +45,7 @@
 }
 
 .dq-app-mount {
+  container: dq-app / inline-size;
   display: block;
   height: 100%;
   min-height: 0;
@@ -53,15 +56,16 @@
 .dq-app {
   display: grid;
   grid-template-columns: 15rem 1fr;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
     'header header'
     'sidebar main'
-    'footer footer';
+    'footer footer'
+    'bottom bottom';
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
 .dq-app > [data-dq-slot] {
@@ -81,7 +85,8 @@
   display: flex;
   align-items: center;
   gap: var(--dq-space-5);
-  padding: var(--dq-space-3) var(--dq-space-6);
+  padding: calc(var(--dq-space-3) + env(safe-area-inset-top, 0px)) var(--dq-space-6)
+    var(--dq-space-3);
   border-bottom: var(--dq-border-width) solid var(--dq-border-default);
   background: var(--dq-bg-surface);
   color: var(--dq-text-primary);
@@ -187,7 +192,7 @@
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: var(--dq-row-h-sm);
+  min-height: max(var(--dq-row-h-sm), var(--dq-hit-min));
   margin: 0;
   padding: var(--dq-space-2) var(--dq-pad-x);
   border: 0;
@@ -269,37 +274,130 @@
   overflow: visible;
 }
 
-@media (max-width: 47.99rem) {
-  .dq-app {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas:
-      'header'
-      'sidebar'
-      'main'
-      'footer';
-  }
+.dq-sidebar-drawer {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--dq-text-primary);
+}
 
-  .dq-app > [data-dq-slot='header'] {
-    padding: var(--dq-space-3) var(--dq-space-5);
+.dq-app > [data-dq-slot='bottom'] {
+  grid-area: bottom;
+  min-height: calc(3rem + env(safe-area-inset-bottom, 0px));
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  border-top: var(--dq-border-width) solid var(--dq-border-default);
+  background: var(--dq-bg-surface);
+  z-index: var(--dq-z-topbar);
+}
+
+.dq-bottom-reserve {
+  display: block;
+  box-sizing: border-box;
+  min-height: max(3rem, var(--dq-hit-min));
+  margin: 0;
+  padding: 0;
+}
+
+.dq-app > [data-dq-slot='bottom'][hidden] {
+  display: none;
+}
+
+/* Breakpoints are literals (a container query cannot read custom properties): phone < 640, tablet 640 to 1023,
+   desktop >= 1024 (design-system 6.10). Keep them in step with src/platform/responsive/useBreakpoint.js. */
+@container dq-app (width < 1024px) {
+  .dq-icon-btn.dq-nav-toggle {
+    display: inline-flex;
+  }
+}
+
+@container dq-app (width >= 640px) and (width < 1024px) {
+  .dq-app {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
   }
 
   .dq-app > [data-dq-slot='sidebar'] {
-    max-height: 60%;
-    border-inline-end: 0;
-    border-bottom: var(--dq-border-width) solid var(--dq-border-default);
+    overflow-x: hidden;
+    padding: var(--dq-space-5) var(--dq-space-2);
   }
 
-  .dq-app > [data-dq-slot='sidebar']:not([data-open]) {
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-menu-btn {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  /* The rail shows the initial of each label: the text stays in the DOM, so the accessible name is unchanged. */
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-text,
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-menu-btn-text {
+    display: block;
+    flex: none;
+    width: 1.25rem;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-text::first-letter,
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-menu-btn-text::first-letter {
+    font-size: var(--dq-text-md);
+    font-weight: 600;
+  }
+
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-heading,
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-note,
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) .dq-nav-link[aria-pressed],
+  .dq-app > [data-dq-slot='sidebar']:not([data-open]) [data-dq-menu='workspace'] {
+    display: none;
+  }
+
+  .dq-app > [data-dq-slot='sidebar'][data-open] {
+    width: 15rem;
+    overflow-x: auto;
+    padding: var(--dq-space-5) var(--dq-space-4);
+    box-shadow: var(--dq-shadow-3);
+    z-index: var(--dq-z-sidebar-overlay);
+  }
+}
+
+@container dq-app (width < 640px) {
+  .dq-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'header'
+      'main'
+      'footer'
+      'bottom';
+  }
+
+  .dq-app > [data-dq-slot='header'] {
+    padding-inline: var(--dq-space-5);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .dq-app > [data-dq-slot='sidebar'] {
     display: none;
   }
 
   .dq-app > [data-dq-slot='main'] {
     padding: var(--dq-space-5);
+    touch-action: pan-y pinch-zoom;
   }
+}
 
-  .dq-icon-btn.dq-nav-toggle {
-    display: inline-flex;
+@media (forced-colors: active) {
+  .dq-app > [data-dq-slot='bottom'] {
+    border-top-color: CanvasText;
   }
 }
 

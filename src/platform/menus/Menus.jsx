@@ -12,7 +12,8 @@ import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx';
 import { isStaff } from './model.js';
 import menusCss from './menus.css?dq';
 
-/** @param {{ kind: 'top' | 'bottom' | 'help' | 'customer', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+/** `host` is the shortcuts, command entries and dialogs alone, `workspace` the workspace menu alone and `items` the customer help and profile menus alone: the phone layout mounts the host once and the menus inside its drawer.
+ * @param {{ kind: 'top' | 'bottom' | 'help' | 'customer' | 'host' | 'workspace' | 'items', commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
 export default function Menus({ kind, commands, settingsTo }) {
   const session = useSelector(selectSession);
   if (session?.status !== 'ready') return null;
@@ -20,6 +21,16 @@ export default function Menus({ kind, commands, settingsTo }) {
   if (kind === 'help' && commands)
     return <HelpMenu session={session} staff={staff} commands={commands} />;
   if (kind === 'bottom') return <UserMenu session={session} staff={staff} />;
+  if (kind === 'host' || kind === 'workspace' || kind === 'items')
+    return (
+      <Part
+        kind={kind}
+        session={session}
+        staff={staff}
+        commands={commands}
+        settingsTo={settingsTo}
+      />
+    );
   if (kind === 'customer' && commands) return <Customer session={session} commands={commands} />;
   return <Top session={session} staff={staff} commands={commands} settingsTo={settingsTo} />;
 }
@@ -46,6 +57,27 @@ function Customer({ session, commands }) {
       <MenusHost session={session} staff={false} commands={commands} />
       <HelpMenu session={session} staff={false} commands={commands} />
       <UserMenu session={session} staff={false} placement="bottom end" />
+      <LogoutPrompt />
+    </>
+  );
+}
+
+/** @param {{ kind: 'host' | 'workspace' | 'items', session: any, staff: boolean, commands?: import('@/platform/command/registry.js').CommandRegistry, settingsTo?: string | null }} props */
+function Part({ kind, session, staff, commands, settingsTo }) {
+  useInstallStyles('menus', menusCss);
+  if (kind === 'workspace')
+    return staff ? <WorkspaceMenu session={session} settingsTo={settingsTo} /> : null;
+  if (kind === 'items')
+    return commands ? (
+      <>
+        <HelpMenu session={session} staff={false} commands={commands} />
+        <UserMenu session={session} staff={false} placement="bottom end" />
+      </>
+    ) : null;
+  return (
+    <>
+      <MenusHost session={session} staff={staff} commands={commands} settingsTo={settingsTo} />
+      <WorkspaceSwitcher session={session} />
       <LogoutPrompt />
     </>
   );
