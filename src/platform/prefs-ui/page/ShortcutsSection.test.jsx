@@ -153,7 +153,9 @@ describe('Shortcuts section', () => {
   it('supports search and respects locked overrides', async () => {
     const m = await setup({ locked: ['shortcut_overrides'] });
     expect(button(m.scope, 'Record shortcut for first').disabled).toBe(true);
-    const input = /** @type {HTMLInputElement} */ (m.scope.querySelector('input[type=search]'));
+    const input = /** @type {HTMLInputElement} */ (
+      m.scope.querySelector('.dq-prefs input[type=search]')
+    );
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
     act(() => {
       setter?.call(input, 'second');

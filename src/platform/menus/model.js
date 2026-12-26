@@ -1,12 +1,12 @@
 // What the menus list, as data (ui/shell.md 2.3). Pure, no React, so the rules are testable without a DOM.
 
 export const ADMIN_ATOM = 'admin.access';
-export const SETTINGS_PATH = '/preferences';
+export { SETTINGS_PATH, PREFERENCES_PATH } from '@/platform/router/paths.js';
 export const PROFILE_PATH = '/preferences/account';
 export const MEMBERS_PATH = '/admin/members';
 export const THEMES = /** @type {const} */ (['system', 'light', 'dark', 'high-contrast']);
 
-/** Customers and guests get the reduced layout: no workspace menu, no Profile or Preferences. @param {string | null | undefined} memberType */
+/** Customers and guests get the reduced layout: no workspace menu or Profile. @param {string | null | undefined} memberType */
 export const isStaff = (memberType) => memberType !== 'customer' && memberType !== 'guest';
 
 /** @typedef {{ id: string, name: string }} WorkspaceRef */

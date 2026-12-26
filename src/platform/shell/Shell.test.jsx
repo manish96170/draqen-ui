@@ -144,12 +144,14 @@ describe('Shell navigation', () => {
     const { host } = await mount();
     const link = host.querySelector('[data-dq-slot-content=settings] a');
     expect(link?.textContent).toBe('Settings');
-    expect(link?.getAttribute('href')).toBe('/other');
+    expect(link?.getAttribute('href')).toBe('/settings');
   });
 
-  it('renders no settings block without a settings page or slot', async () => {
+  it('always offers platform settings even without a feature settings page', async () => {
     const { host } = await mount({ nav: { ...nav, settingsTo: null } });
-    expect(host.querySelector('[data-dq-slot-content=settings]')).toBeNull();
+    expect(host.querySelector('[data-dq-slot-content=settings] a')?.getAttribute('href')).toBe(
+      '/settings',
+    );
   });
 });
 

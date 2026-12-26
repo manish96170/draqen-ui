@@ -24,13 +24,22 @@ globalThis.CSS ??= /** @type {any} */ ({});
 globalThis.CSS.escape ??= (/** @type {string} */ v) => v.replace(/[^\w-]/g, '\\$&');
 
 const Page = () => <p>page</p>;
-const paths = ['/', '/other', '/inbox', '/portal/tickets', '/portal/new', '/portal/kb'];
+const paths = [
+  '/',
+  '/other',
+  '/settings',
+  '/inbox',
+  '/portal/tickets',
+  '/portal/new',
+  '/portal/kb',
+];
 export const routes = paths.map((path) => ({
   id: path,
   path,
   title: () => `T${path}`,
   chunk: async () => ({ default: Page }),
 }));
+/** @type {import('@/platform/shell/nav.js').ShellNav} */
 export const nav = {
   groups: [
     {
@@ -56,13 +65,14 @@ const catalogs = /** @type {Record<string, Record<string, string>>} */ ({
   demo: { 'demo.nav.home.label': 'Demo home' },
 });
 
-/** The app on a phone (a fixed breakpoint store, like the container observer would publish). @param {{ layout?: 'staff' | 'customer', bp?: string, memberType?: string, ready?: string, bottom?: import('react').ReactNode }} [o] */
+/** The app on a phone (a fixed breakpoint store, like the container observer would publish). @param {{ layout?: 'staff' | 'customer', bp?: string, memberType?: string, ready?: string, bottom?: import('react').ReactNode, navOverride?: typeof nav }} [o] */
 export async function mountPhone({
   layout = 'staff',
   bp = 'phone',
   memberType = 'staff',
   ready = 'nav.dq-tabbar',
   bottom,
+  navOverride = nav,
 } = {}) {
   const i18n = createI18n({ locale: 'en', loaders: async (_l, ns) => catalogs[ns] ?? null });
   await i18n.load(['shell', 'common', 'a11y', 'demo']);
@@ -98,7 +108,7 @@ export async function mountPhone({
                     mode="standalone"
                     mount="light"
                     debug={false}
-                    nav={nav}
+                    nav={navOverride}
                     commands={commands}
                     slots={{ bottom }}
                   />

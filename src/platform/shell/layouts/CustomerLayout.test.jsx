@@ -133,7 +133,7 @@ describe('CustomerLayout', () => {
     );
     expect(items).toContain('Log out');
     expect(items).not.toContain('Profile');
-    expect(items).not.toContain('Preferences');
+    expect(items).toContain('Preferences');
   });
 
   it('registers the three destinations in the command menu', async () => {

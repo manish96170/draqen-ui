@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '@/ui-kit/test/axe.js';
-import { mountPhone } from './phone.testkit.jsx';
+import { mountPhone, nav } from './phone.testkit.jsx';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -24,6 +24,25 @@ const settle = () => act(async () => void (await new Promise((r) => setTimeout(r
 const q = (/** @type {Element|Document} */ r, /** @type {string} */ s) => r.querySelector(s);
 
 describe('staff phone layout', () => {
+  it('routes the settings command to the shell despite a feature settings hint', async () => {
+    const { commands, router } = await mountPhone({
+      navOverride: { ...nav, settingsTo: '/other' },
+    });
+    const source = await vi.waitFor(() => {
+      const item = commands.sources().find((s) => s.id === 'menus');
+      expect(item).toBeTruthy();
+      return item;
+    });
+    const context = /** @type {any} */ ({
+      t: (/** @type {string} */ key) => key,
+      can: () => true,
+      entitled: () => true,
+    });
+    const items = await source?.items('', context);
+    const command = /** @type {any[]} */ (items).find((item) => item.id === 'nav.settings');
+    await act(async () => void (await command.perform(context, { close() {} })));
+    expect(router.getState().path).toBe('/settings');
+  });
   it('renders a nav landmark of links with aria-current, in the bottom slot, and no docked sidebar', async () => {
     const { host } = await mountPhone();
     const bar = /** @type {HTMLElement} */ (q(host, 'nav.dq-tabbar'));

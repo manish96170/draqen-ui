@@ -51,10 +51,15 @@ describe('workspace menu', () => {
 });
 
 describe('shortcuts and commands', () => {
+  it('G S uses the settings shell even when a feature route is supplied', async () => {
+    const m = await mount({}, null, '/other');
+    await chord(m.container, 'g', 's');
+    expect(m.router.getState().path).toBe('/settings');
+  });
   it('G S opens settings; O W opens the switcher only with two workspaces', async () => {
     const one = await mount();
     await chord(one.container.querySelector('[data-testid=outside]') ?? one.container, 'g', 's');
-    expect(one.router.getState().path).toBe('/preferences');
+    expect(one.router.getState().path).toBe('/settings');
     await chord(one.container, 'o', 'w');
     expect(document.querySelector('[role=dialog]')).toBeNull();
     await act(async () => one.root.unmount());

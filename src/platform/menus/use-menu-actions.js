@@ -2,7 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useKeymap } from '@/platform/keymap/react.jsx';
 import { useNavigate } from '@/platform/router/react.jsx';
 import { controllerFor } from './controller.js';
-import { MEMBERS_PATH, SETTINGS_PATH } from './model.js';
+import { MEMBERS_PATH, PREFERENCES_PATH, SETTINGS_PATH } from './model.js';
 
 /** @param {import('./controller.js').MenuController} controller */
 export function useMenuState(controller) {
@@ -10,22 +10,22 @@ export function useMenuState(controller) {
 }
 
 /** The controller of this app element and the actions both menus and commands share.
- * @param {string | null | undefined} [settingsTo] first settings page of the registry */
-export function useMenuActions(settingsTo) {
+ * @param {string | null} [_settingsTo] legacy hint, ignored: Settings always opens the shell */
+export function useMenuActions(_settingsTo) {
   const keymap = useKeymap();
   const navigate = useNavigate();
   const controller = controllerFor(keymap);
   const go = useCallback(
     (/** @type {'settings' | 'members' | 'profile' | 'preferences'} */ where) => {
       const to = {
-        settings: settingsTo ?? SETTINGS_PATH,
+        settings: SETTINGS_PATH,
         members: MEMBERS_PATH,
         profile: '/preferences/account',
-        preferences: SETTINGS_PATH,
+        preferences: PREFERENCES_PATH,
       }[where];
       void navigate(to);
     },
-    [navigate, settingsTo],
+    [navigate],
   );
   return { controller, go };
 }

@@ -130,7 +130,10 @@ export function Outlet({ slots: own = {}, children }) {
   const slots = { ...useContext(SlotsCtx), ...own };
   const body =
     status === 'ok' && Page
-      ? createElement(/** @type {any} */ (Page), { key: routeId, params })
+      ? createElement(/** @type {any} */ (Page), {
+          key: /** @type {any} */ (Page).viewKey ?? routeId,
+          params,
+        })
       : status === 'idle'
         ? (children ?? null)
         : (slots[/** @type {keyof typeof slots} */ (status)] ?? null);

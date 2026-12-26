@@ -2,11 +2,13 @@
 // modal). Lazy chunk: it loads on the first visit to `/preferences`. Sections that are not built yet say so.
 import { lazy, Suspense, useId } from 'react';
 import { useI18n, useNamespaces, useT } from '@/platform/i18n/react.js';
-import { useNavigate, useParams } from '@/platform/router/react.jsx';
+import { useNavigate } from '@/platform/router/react.jsx';
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
+import { useSelector } from '@/platform/store/react.js';
+import { selectSession } from '@/platform/store/session.js';
 import { Banner, EmptyState, Skeleton, TabPanel, Tabs, ToastProvider } from '@/ui-kit';
 import { useOptionalPrefsClient, usePrefs, usePrefsClient } from '../prefs-context.js';
-import { DEFAULT_SECTION, SECTIONS, sectionIds } from './sections.js';
+import { sectionsFor } from './sections.js';
 import { useSaveFeedback } from './use-save-feedback.js';
 import css from './prefs.css?dq';
 
@@ -41,15 +43,15 @@ function MockNotice() {
   return <Banner tone="info">{t('prefs.mock.notice.body')}</Banner>;
 }
 
-function Content() {
+/** @param {{ active: string }} props */
+function Content({ active }) {
   const t = useT();
   const navigate = useNavigate();
   const idBase = useId();
-  const { section } = useParams();
-  const active = sectionIds.includes(section) ? section : DEFAULT_SECTION;
+  const sections = sectionsFor(useSelector(selectSession)?.memberType);
   const saved = useSaveFeedback();
   // i18n-key: prefs.section.appearance.label, prefs.section.notifications.label, prefs.section.shortcuts.label, prefs.section.behaviour.label, prefs.section.account.label, prefs.section.translation.label, prefs.section.accessibility.label, prefs.section.layout.label
-  const items = SECTIONS.map((s) => ({ id: s.id, label: t(`prefs.section.${s.id}.label`) }));
+  const items = sections.map((s) => ({ id: s.id, label: t(`prefs.section.${s.id}.label`) }));
   return (
     <div className="dq-prefs">
       <h1 className="dq-prefs__title">{t('prefs.page.title')}</h1>
@@ -72,7 +74,8 @@ function Content() {
 }
 
 /** The page once the client exists and has loaded. */
-function Loaded() {
+/** @param {{ active: string }} props */
+function Loaded({ active }) {
   const t = useT();
   const { status } = usePrefs();
   if (status === 'error')
@@ -86,17 +89,18 @@ function Loaded() {
   if (status !== 'ready') return <Skeleton lines={6} />;
   return (
     <ToastProvider>
-      <Content />
+      <Content active={active} />
     </ToastProvider>
   );
 }
 
 /** Waits for the strings and for the prefs client (it starts with the session, so a direct visit can come first). */
-export default function PreferencesPage() {
+/** @param {{ active: string }} props */
+export default function PreferencesPage({ active }) {
   useNamespaces(['prefs']);
   useInstallStyles('prefs', css);
   const ready = useI18n().has('prefs.page.title');
   const client = useOptionalPrefsClient();
   if (!ready || !client) return <Skeleton lines={6} />;
-  return <Loaded />;
+  return <Loaded active={active} />;
 }

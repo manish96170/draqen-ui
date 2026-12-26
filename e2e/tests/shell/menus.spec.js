@@ -69,7 +69,7 @@ for (const mount of ['shadow', 'light']) {
         .poll(() =>
           page.evaluate(() => /** @type {any} */ (document.querySelector('draqen-app')).route),
         )
-        .toContain('/preferences');
+        .toContain('/settings');
 
       await signInAs(page, 'multi@example.test');
       await expect(page.getByRole('button', { name: /Workspace menu/ })).toBeVisible();

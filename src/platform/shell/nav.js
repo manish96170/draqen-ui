@@ -1,6 +1,7 @@
 // Sidebar model: the registry's navItems grouped in registry order, each with the path of its route.
 // Pure, no React. Items whose route needs params (`:id`, `*`) cannot be linked and are left out.
 import { createRegistry } from '@/platform/features/registry.js';
+import { SETTINGS_PATH } from '@/platform/router/paths.js';
 
 /** @typedef {{ id: string, labelKey: string, routeId: string, to: string, featureId: string }} NavLink */
 /** @typedef {{ group: string, items: NavLink[] }} NavGroup */
@@ -8,7 +9,7 @@ import { createRegistry } from '@/platform/features/registry.js';
  *   layoutDefault?: import('./Sidebar/resolve.js').Layout }} ShellNav */
 
 /** @type {ShellNav} */
-export const EMPTY_NAV = Object.freeze({ groups: [], settingsTo: null, namespaces: [] });
+export const EMPTY_NAV = Object.freeze({ groups: [], settingsTo: SETTINGS_PATH, namespaces: [] });
 
 /** @param {string} path */
 const linkable = (path) => !/[:*]/.test(path);
@@ -38,11 +39,10 @@ export function buildNav(features) {
     });
     byGroup.set(n.group, list);
   }
-  const page = registry.settingsPages.find((p) => linkable(paths.get(p.route) ?? ':'));
   const namespaces = registry.features.filter((f) => featureIds.has(f.id)).flatMap((f) => f.i18n);
   return {
     groups: [...byGroup].map(([group, items]) => ({ group, items })),
-    settingsTo: page ? (paths.get(page.route) ?? null) : null,
+    settingsTo: SETTINGS_PATH,
     namespaces: [...new Set(namespaces)].sort(),
   };
 }

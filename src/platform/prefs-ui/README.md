@@ -29,7 +29,6 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 - Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
 - Shortcut bindings are applied from the lazy preferences service to the live keymap. Recording waits for a one-second pause after the last key so that both single keys and multi-step sequences can be entered.
-- Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).
 
@@ -42,6 +41,9 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 ## Deferred
 
+- The settings shell is a first slice: feature pages not explicitly classified appear under Administration, but feature routes are not yet wrapped by the shell. The manifest does not supply a plan name, a page group or an administrable-team list, and no team settings page is registered yet. Feature-route wrapping, plan-name mapping, the full product grouping and Your teams are deferred. Locked entries say an upgrade is required without pretending an entitlement key is a plan name.
+- Client-side permission and entitlement filtering is for navigation convenience only. The server must enforce permissions and entitlements independently on every request.
+- Notifications still hosts the existing unavailable-section placeholder until the notifications feature supplies its component. Account, profile and other planned pages are not offered as settings-nav entries until built.
 - Lossless swap involving multiple default bindings: the F26 `shortcut_overrides.bindings` schema has only one string or null per action. It cannot replace one alternative while preserving the others; swaps involving either action with multiple current bindings are rejected with an explanation and leave all bindings intact. A schema capable of representing alternatives is needed.
 - Forcing a browser-reserved key: `08-keyboard-shortcuts.md` requires an explicit confirmation and persisted `userForcedReserved` flag, but F26's preferences schema provides no such flag. Until that contract exists, new reserved bindings and imports are rejected, not silently forced. Tab/Escape remain available in every scope; unmodified global Enter/Space and menu-navigation keys remain available for controls and menus.
 - Keyboard recovery for staff: Tab to the sidebar user menu, open **Preferences**, select **Shortcuts**, and choose **Reset all shortcuts**. This does not depend on either the command-menu or help shortcut; customers do not have shortcut preferences in the reduced menu.
