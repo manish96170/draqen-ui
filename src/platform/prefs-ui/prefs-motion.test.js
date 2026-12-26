@@ -13,6 +13,7 @@ describe('the application reduced-motion preference', () => {
       expect(progress[key]).toMatch(
         /\.dq-root\[data-motion=['"]?reduce['"]?\] \.dq-progress__bar\[data-indeterminate\]\s*\{[^}]*width:\s*100%[^}]*animation:\s*none/,
       );
+      expect(progress[key]).not.toMatch(/opacity:\s*(?:0?\.45)/);
       expect(button[key]).toMatch(
         /\.dq-root\[data-motion=['"]?reduce['"]?\] \.dq-button__spin\s*\{[^}]*opacity:\s*1[^}]*animation:\s*none/,
       );

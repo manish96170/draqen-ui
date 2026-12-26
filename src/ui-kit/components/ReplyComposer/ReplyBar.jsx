@@ -84,7 +84,7 @@ export function ReplyBar({ props, d, internal, preview, setPreview, insert }) {
       <Button
         variant="primary"
         icon="send"
-        shortcut="Mod+Enter"
+        shortcut={props.submitKey === 'enter' ? 'Enter' : 'Mod+Enter'}
         isDisabled={d.empty}
         loading={d.busy}
         onPress={() => d.submit()}

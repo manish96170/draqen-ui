@@ -20,9 +20,9 @@ export function LockHint({ source }) {
  * One preference: label, control, hint. A locked key is disabled and says why. With `nullable`, the option `inherit`
  * stands for `null` (follow the workspace default); `parse` turns an option id into the stored value.
  * @param {{ prefKey: string, label: string, hint?: string, kind: 'radio' | 'select' | 'switch',
- *   options?: { id: string, label: string }[], nullable?: boolean, parse?: (id: string) => unknown }} props
+ *   options?: { id: string, label: string, disabled?: boolean }[], nullable?: boolean, disabled?: boolean, parse?: (id: string) => unknown }} props
  */
-export function PrefField({ prefKey, label, hint, kind, options = [], nullable, parse }) {
+export function PrefField({ prefKey, label, hint, kind, options = [], nullable, disabled, parse }) {
   const noteId = useId();
   const pref = usePref(prefKey);
   const note = pref.locked ? <LockHint source={pref.source} /> : hint;
@@ -70,7 +70,7 @@ export function PrefField({ prefKey, label, hint, kind, options = [], nullable, 
       <Select
         options={options}
         value={String(stored ?? '')}
-        disabled={pref.locked}
+        disabled={pref.locked || disabled}
         onChange={change}
       />
     </FormField>

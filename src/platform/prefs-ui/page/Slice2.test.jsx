@@ -47,7 +47,11 @@ describe('additional preferences sections', () => {
   });
 
   it('disables locked layout actions and associates the lock explanation', async () => {
-    const adapter = createMemoryPrefsAdapter({ locked: ['shell_layout'] });
+    const layout = { v: 1, sidebar: { width: 300 } };
+    const adapter = createMemoryPrefsAdapter({
+      locked: ['shell_layout'],
+      values: { shell_layout: layout },
+    });
     const m = await mountPrefs({ path: '/preferences/layout', adapter, shadow: true });
     await wait(50);
     await vi.waitFor(() => expect(m.scope.textContent).toContain('Reset sidebar layout'));
@@ -56,7 +60,12 @@ describe('additional preferences sections', () => {
     const button = [...m.scope.querySelectorAll('button')].find(
       (b) => b.textContent === 'Reset sidebar layout',
     );
-    expect(button?.disabled).toBe(true);
+    expect(button?.disabled).toBe(false);
+    expect(button?.getAttribute('aria-disabled')).toBe('true');
+    act(() => button?.focus());
+    expect(/** @type {ShadowRoot} */ (m.scope).activeElement).toBe(button);
+    click(/** @type {HTMLElement} */ (button));
+    expect(m.layoutStore.get()).toEqual(layout);
     const note = [...m.scope.querySelectorAll('[id]')].find(
       (e) => e.id === button?.getAttribute('aria-describedby'),
     );

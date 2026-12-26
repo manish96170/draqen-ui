@@ -37,7 +37,7 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 - Accessibility, Behaviour, Translation and Layout load in separate chunks. High contrast reuses the Appearance setting.
 - Reduce motion applies the duration tokens and stops the fixed-duration skeleton shimmer, indeterminate progress motion and button spinner. The loading button remains visible as a static indicator.
-- Behaviour and translation choices are stored only; their respective features have not consumed them yet. Translation targets use the enabled UI locale set, not workspace translation capabilities. Default home offers only Inbox and My issues until there is a picker for the required team, dashboard and saved-view IDs.
+- Behaviour and translation choices are stored only; their respective features have not consumed them yet. CommentThread and ReplyComposer accept `submitKey`, but F05 must pass the effective preference. Translation targets use enabled UI locales as a provisional list, not the unavailable workspace-language and provider capability lists; an unknown saved code is retained as a disabled option, and the UI warns that workspace availability is unknown. Default home offers only Inbox and My issues until there is a picker for the required team, dashboard and saved-view IDs.
 - Layout reset uses the actual sidebar store.
 
 ## Deferred

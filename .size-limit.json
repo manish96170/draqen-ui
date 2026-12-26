@@ -36,23 +36,22 @@
     "path": [
       "dist/chunks/rac-*.js",
       "!dist/chunks/rac-PreferencesPage-*.js",
-      "!dist/chunks/rac-AppearanceSection-*.js",
+      "!dist/chunks/rac-{Appearance,Accessibility,Behaviour,Translation,Layout,Notifications,Shortcuts,Account}Section-*.js",
       "!dist/chunks/rac-PrefField-*.js"
     ],
     "gzip": true,
     "limit": "76.5 kB"
   },
   {
-    "name": "Preferences page chunks (lazy, opened at /preferences: page shell, Appearance section and the prefs services; F26-U22, spec table 25 KB, 26.5 KB here with the session notice, retry and language list)",
+    "name": "Preferences chunks (page, all sections, shared fields, services and catalog)",
     "path": [
-      "dist/chunks/rac-PreferencesPage-*.js",
-      "dist/chunks/rac-AppearanceSection-*.js",
-      "dist/chunks/rac-PrefField-*.js",
-      "dist/chunks/AppearanceSection-*.js",
-      "dist/chunks/prefs-start-*.js"
+      "dist/chunks/*PreferencesPage-*.js",
+      "dist/chunks/*PrefField-*.js",
+      "dist/chunks/{,rac-}{Appearance,Accessibility,Behaviour,Translation,Layout,Notifications,Shortcuts,Account}Section-*.js",
+      "dist/chunks/prefs-*.js"
     ],
     "gzip": true,
-    "limit": "26.5 kB"
+    "limit": "30 kB"
   },
   {
     "name": "shell menus chunk (lazy: workspace menu, user menu, help menu, switcher and log out dialogs, F26-U54, F26-U53)",

@@ -1,4 +1,15 @@
 {
+  "prefs.behaviour.comment_submit.hint": {
+    "note": "The submit shortcut choice is saved before the feature connects composers to preferences."
+  },
+  "prefs.translation.target.empty": { "note": "No target languages are currently available." },
+  "prefs.translation.target.hint": {
+    "note": "The UI language list is not a workspace capability list."
+  },
+  "prefs.translation.target.unavailable": {
+    "note": "A previously selected language is not in the UI locale list.",
+    "args": { "code": "language code" }
+  },
   "prefs.behaviour.pending.hint": {
     "note": "Explains that behaviour preferences are stored for future features."
   },

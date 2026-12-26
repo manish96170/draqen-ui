@@ -15,9 +15,11 @@ export default function LayoutSection() {
     <div className="dq-prefs__section">
       <div>
         <Button
-          isDisabled={!store || locked}
+          aria-disabled={!store || locked}
           aria-describedby={locked ? lockId : undefined}
-          onClick={() => store?.set(null)}
+          onPress={() => {
+            if (store && !locked) store.set(null);
+          }}
         >
           {t('prefs.layout.reset_sidebar')}
         </Button>

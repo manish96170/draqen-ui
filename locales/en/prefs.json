@@ -6,6 +6,7 @@
   "prefs.behaviour.auto_assign_create.label": "Assign to me when I create",
   "prefs.behaviour.auto_assign_start.label": "Assign to me when I start",
   "prefs.behaviour.comment_submit.enter": "Enter",
+  "prefs.behaviour.comment_submit.hint": "Saved now; composers will use this choice when connected to preferences.",
   "prefs.behaviour.comment_submit.label": "Submit comments with",
   "prefs.behaviour.comment_submit.mod_enter": "Mod+Enter",
   "prefs.behaviour.default_home.label": "Default home",
@@ -67,5 +68,8 @@
   "prefs.translation.mode.on_demand": "On demand",
   "prefs.translation.pending.hint": "These settings are saved now. Content translation is not available yet.",
   "prefs.translation.show_original.label": "Show original text by default",
-  "prefs.translation.target.label": "Translate into"
+  "prefs.translation.target.empty": "No target languages are available yet.",
+  "prefs.translation.target.hint": "Showing UI languages; workspace translation availability is not known yet.",
+  "prefs.translation.target.label": "Translate into",
+  "prefs.translation.target.unavailable": "{code} (not in the available UI languages)"
 }

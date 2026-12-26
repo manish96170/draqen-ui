@@ -29,6 +29,7 @@ export default function BehaviourSection() {
         prefKey="comment_submit_key"
         kind="radio"
         label={t('prefs.behaviour.comment_submit.label')}
+        hint={t('prefs.behaviour.comment_submit.hint')}
         options={[
           { id: 'enter', label: t('prefs.behaviour.comment_submit.enter') },
           { id: 'mod_enter', label: t('prefs.behaviour.comment_submit.mod_enter') },
