@@ -13,3 +13,17 @@ export const SECTIONS = Object.freeze([
 
 export const DEFAULT_SECTION = 'appearance';
 export const sectionIds = SECTIONS.map((s) => s.id);
+
+/** Customers and guests share the reduced layout; language is part of Appearance and regional. */
+export const CUSTOMER_SECTION_IDS = Object.freeze([
+  'appearance',
+  'notifications',
+  'translation',
+  'accessibility',
+]);
+
+/** @param {string | null | undefined} memberType */
+export const sectionsFor = (memberType) =>
+  memberType === 'customer' || memberType === 'guest'
+    ? SECTIONS.filter((section) => CUSTOMER_SECTION_IDS.includes(section.id))
+    : SECTIONS;

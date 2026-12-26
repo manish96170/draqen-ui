@@ -4,9 +4,11 @@ import { lazy, Suspense, useId } from 'react';
 import { useI18n, useNamespaces, useT } from '@/platform/i18n/react.js';
 import { useNavigate, useParams } from '@/platform/router/react.jsx';
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
+import { useSelector } from '@/platform/store/react.js';
+import { selectSession } from '@/platform/store/session.js';
 import { Banner, EmptyState, Skeleton, TabPanel, Tabs, ToastProvider } from '@/ui-kit';
 import { useOptionalPrefsClient, usePrefs, usePrefsClient } from '../prefs-context.js';
-import { DEFAULT_SECTION, SECTIONS, sectionIds } from './sections.js';
+import { DEFAULT_SECTION, sectionsFor } from './sections.js';
 import { useSaveFeedback } from './use-save-feedback.js';
 import css from './prefs.css?dq';
 
@@ -46,10 +48,11 @@ function Content() {
   const navigate = useNavigate();
   const idBase = useId();
   const { section } = useParams();
-  const active = sectionIds.includes(section) ? section : DEFAULT_SECTION;
+  const sections = sectionsFor(useSelector(selectSession)?.memberType);
+  const active = sections.some((s) => s.id === section) ? section : DEFAULT_SECTION;
   const saved = useSaveFeedback();
   // i18n-key: prefs.section.appearance.label, prefs.section.notifications.label, prefs.section.shortcuts.label, prefs.section.behaviour.label, prefs.section.account.label, prefs.section.translation.label, prefs.section.accessibility.label, prefs.section.layout.label
-  const items = SECTIONS.map((s) => ({ id: s.id, label: t(`prefs.section.${s.id}.label`) }));
+  const items = sections.map((s) => ({ id: s.id, label: t(`prefs.section.${s.id}.label`) }));
   return (
     <div className="dq-prefs">
       <h1 className="dq-prefs__title">{t('prefs.page.title')}</h1>

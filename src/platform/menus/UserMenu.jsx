@@ -59,10 +59,11 @@ function LanguageChoice({ onPicked }) {
 /** @param {{ staff: boolean, go: (where: 'profile' | 'preferences') => void }} props */
 function Personal({ staff, go }) {
   const t = useT();
-  if (!staff) return null;
   return (
     <MenuSection>
-      <Item id="profile" label={t('shell.menu.user.profile')} onAction={() => go('profile')} />
+      {staff ? (
+        <Item id="profile" label={t('shell.menu.user.profile')} onAction={() => go('profile')} />
+      ) : null}
       <Item
         id="preferences"
         label={t('shell.menu.user.preferences')}
@@ -73,7 +74,7 @@ function Personal({ staff, go }) {
 }
 
 /**
- * User menu: avatar and name at the bottom of the sidebar. Customers get the reduced menu (theme, language, log out).
+ * User menu: avatar and name at the bottom of the sidebar. Customers get Preferences, theme, language and log out.
  * `placement` is where the popover opens (the sidebar menu opens upwards, the customer top bar menu downwards).
  * @param {{ session: any, staff: boolean, placement?: string }} props
  */

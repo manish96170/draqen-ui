@@ -1,0 +1,18 @@
+{
+  "shell.settings.aria": { "note": "Accessible name of the settings navigation." },
+  "shell.settings.search": { "note": "Label for filtering settings navigation." },
+  "shell.settings.results": {
+    "note": "Number of settings after filtering.",
+    "args": { "count": "number of results" }
+  },
+  "shell.settings.locked": {
+    "note": "Indicates a settings page requires an upgrade; the required plan is not yet known."
+  },
+  "shell.settings.group.personal": { "note": "Personal settings group heading." },
+  "shell.settings.group.issues": { "note": "Issue settings group heading." },
+  "shell.settings.group.projects": { "note": "Project settings group heading." },
+  "shell.settings.group.features": { "note": "Feature settings group heading." },
+  "shell.settings.group.integrations": { "note": "Integration settings group heading." },
+  "shell.settings.group.administration": { "note": "Administration settings group heading." },
+  "shell.settings.group.teams": { "note": "Heading for teams the user administers." }
+}

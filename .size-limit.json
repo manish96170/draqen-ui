@@ -57,6 +57,12 @@
     "limit": "37.3 kB"
   },
   {
+    "name": "settings shell (lazy loader and layout)",
+    "path": ["dist/chunks/SettingsPage-*.js", "dist/chunks/load-*.js"],
+    "gzip": true,
+    "limit": "2.4 kB"
+  },
+  {
     "name": "shell menus chunk (lazy: workspace menu, user menu, help menu, switcher and log out dialogs, F26-U54, F26-U53)",
     "path": "dist/chunks/Menus-*.js",
     "gzip": true,

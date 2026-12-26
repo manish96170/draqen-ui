@@ -8,7 +8,7 @@ Everything here is one lazy chunk (`Menus.jsx`, loaded by the sidebar after the 
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `Menus.jsx`             | Entry of the chunk: `kind="top"` (workspace menu, shortcuts, commands, dialogs) or `kind="bottom"` (user menu).          |
 | `WorkspaceMenu.jsx`     | Settings (`G S`), Invite and manage members (`admin.access`), Switch workspace (`O W`, two or more workspaces), Log out. |
-| `UserMenu.jsx`          | Profile and Preferences (staff), theme, language, Log out. Customers get theme, language and Log out only.               |
+| `UserMenu.jsx`          | Profile (staff), Preferences, theme, language, Log out. Customers get the reduced Preferences page. |
 | `WorkspaceSwitcher.jsx` | List dialog; the choice is announced as `draqen:switch-workspace` `{ workspaceId }`, the host does the switch.           |
 | `LogoutPrompt.jsx`      | "N unsynced changes" prompt (D-F26-5): Stay, or Discard and log out.                                                     |
 | `MenusHost.jsx`         | Binds `G S` and `O W`, registers the command menu entries (Settings, Switch workspace, Log out).                         |

@@ -116,13 +116,11 @@ function SidebarBody({ nav, id, store }) {
 export function Sidebar({ nav, id, open, settings, commands, store, variant }) {
   const t = useT();
   useNamespaces(nav.namespaces);
-  const settingsNode =
-    settings ??
-    (nav.settingsTo ? (
-      <Link className="dq-nav-link" to={nav.settingsTo}>
-        <NavText label={t('shell.sidebar.settings.label')} />
-      </Link>
-    ) : null);
+  const settingsNode = settings ?? (
+    <Link className="dq-nav-link" to="/settings">
+      <NavText label={t('shell.sidebar.settings.label')} />
+    </Link>
+  );
   return (
     <nav
       id={id}
@@ -133,11 +131,7 @@ export function Sidebar({ nav, id, open, settings, commands, store, variant }) {
     >
       {commands ? (
         <Suspense fallback={null}>
-          <Menus
-            kind={variant ? 'workspace' : 'top'}
-            commands={commands}
-            settingsTo={nav.settingsTo}
-          />
+          <Menus kind={variant ? 'workspace' : 'top'} commands={commands} settingsTo="/settings" />
         </Suspense>
       ) : null}
       <SidebarBody nav={nav} id={id} store={store} />

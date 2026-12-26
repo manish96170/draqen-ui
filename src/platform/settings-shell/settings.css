@@ -1,0 +1,52 @@
+.dq-settings {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  gap: var(--dq-space-6);
+  color: var(--dq-text-primary);
+}
+.dq-settings[data-phone] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dq-settings__nav {
+  display: grid;
+  align-content: start;
+  gap: var(--dq-space-3);
+}
+.dq-settings__nav search {
+  display: grid;
+  gap: var(--dq-space-2);
+}
+.dq-settings__nav input {
+  min-block-size: var(--dq-hit-min);
+  min-inline-size: 0;
+  font: inherit;
+}
+.dq-settings__nav h2 {
+  font-size: var(--dq-text-sm);
+  margin-block: var(--dq-space-3);
+}
+.dq-settings__nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.dq-settings__nav a,
+.dq-settings__nav li > span {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--dq-hit-min);
+  color: var(--dq-text-primary);
+  padding-inline: var(--dq-space-3);
+}
+.dq-settings__nav a[aria-current] {
+  font-weight: 700;
+  border-inline-start: 3px solid currentColor;
+}
+.dq-settings__nav a:focus-visible,
+.dq-settings__nav input:focus-visible {
+  outline: 2px solid var(--dq-focus-ring);
+  outline-offset: 2px;
+}
+.dq-settings__content {
+  min-inline-size: 0;
+}
