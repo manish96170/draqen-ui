@@ -1,11 +1,12 @@
 import { useT } from '@/platform/i18n/react.js';
+import { useId } from 'react';
 import { FormField, Icon, RadioGroup, Select, Switch } from '@/ui-kit';
 import { usePref } from './use-pref.js';
 
 export const INHERIT = 'inherit';
 
 /** Lock icon plus words, so the state never depends on colour. `source` says who set the lock. @param {{ source?: string }} props */
-function LockHint({ source }) {
+export function LockHint({ source }) {
   const t = useT();
   return (
     <span className="dq-prefs__lock">
@@ -22,6 +23,7 @@ function LockHint({ source }) {
  *   options?: { id: string, label: string }[], nullable?: boolean, parse?: (id: string) => unknown }} props
  */
 export function PrefField({ prefKey, label, hint, kind, options = [], nullable, parse }) {
+  const noteId = useId();
   const pref = usePref(prefKey);
   const note = pref.locked ? <LockHint source={pref.source} /> : hint;
   const stored = nullable ? (pref.own ?? INHERIT) : pref.value;
@@ -30,14 +32,42 @@ export function PrefField({ prefKey, label, hint, kind, options = [], nullable, 
   if (kind === 'switch')
     return (
       <div className="dq-prefs__switch">
-        <Switch label={label} checked={stored === true} disabled={pref.locked} onChange={change} />
-        {note ? <p className="dq-prefs__note">{note}</p> : null}
+        <Switch
+          label={label}
+          checked={stored === true}
+          disabled={pref.locked}
+          onChange={change}
+          aria-describedby={note ? noteId : undefined}
+        />
+        {note ? (
+          <p id={noteId} className="dq-prefs__note">
+            {note}
+          </p>
+        ) : null}
       </div>
     );
-  const Control = kind === 'select' ? Select : RadioGroup;
+  if (kind === 'radio')
+    return (
+      <fieldset className="dq-field dq-prefs__radio" disabled={pref.locked}>
+        <legend id={`${noteId}-label`}>{label}</legend>
+        <RadioGroup
+          aria-labelledby={`${noteId}-label`}
+          aria-describedby={note ? noteId : undefined}
+          options={options}
+          value={String(stored ?? '')}
+          disabled={pref.locked}
+          onChange={change}
+        />
+        {note ? (
+          <p id={noteId} className="dq-field__hint dq-prefs__note">
+            {note}
+          </p>
+        ) : null}
+      </fieldset>
+    );
   return (
     <FormField label={label} hint={note}>
-      <Control
+      <Select
         options={options}
         value={String(stored ?? '')}
         disabled={pref.locked}

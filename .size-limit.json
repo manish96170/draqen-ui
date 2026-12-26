@@ -36,7 +36,8 @@
     "path": [
       "dist/chunks/rac-*.js",
       "!dist/chunks/rac-PreferencesPage-*.js",
-      "!dist/chunks/rac-AppearanceSection-*.js"
+      "!dist/chunks/rac-AppearanceSection-*.js",
+      "!dist/chunks/rac-PrefField-*.js"
     ],
     "gzip": true,
     "limit": "76.5 kB"
@@ -46,6 +47,8 @@
     "path": [
       "dist/chunks/rac-PreferencesPage-*.js",
       "dist/chunks/rac-AppearanceSection-*.js",
+      "dist/chunks/rac-PrefField-*.js",
+      "dist/chunks/AppearanceSection-*.js",
       "dist/chunks/prefs-start-*.js"
     ],
     "gzip": true,

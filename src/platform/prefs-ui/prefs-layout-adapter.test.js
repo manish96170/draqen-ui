@@ -14,6 +14,28 @@ async function setup(/** @type {any} */ init = undefined) {
 }
 
 describe('sidebar layout through the prefs client', () => {
+  it('preserves a newer layout when an overlapping reset save fails', async () => {
+    const { mem, store } = await setup({ values: { shell_layout: layout('old') } });
+    const save = mem.save;
+    let reject = /** @type {(error: Error) => void} */ (() => {});
+    let first = true;
+    mem.save = (body, opts) => {
+      if (!first) return save(body, opts);
+      first = false;
+      return new Promise((_, fail) => {
+        reject = fail;
+      });
+    };
+    store.set(null);
+    const reset = store.flush();
+    await vi.waitFor(() => expect(first).toBe(false));
+    store.set(/** @type {any} */ (layout('new')));
+    const next = store.flush();
+    reject(new Error('failed'));
+    await Promise.all([reset, next]);
+    expect(store.get()).toEqual(layout('new'));
+    expect(mem.state.values.shell_layout).toEqual(layout('new'));
+  });
   it('persists the customised layout as shell_layout', async () => {
     vi.useFakeTimers();
     const { mem, store } = await setup();

@@ -27,8 +27,15 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 ## Later slices (not in this PR)
 
-- Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`), Behaviour, Security and access (Profile via identity feature), Translation, Accessibility (reduce motion, larger targets, focus ring), Layout (reset sidebar, favourites). Their tabs show "Coming soon".
+- Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
 - Shortcuts section and rebinding UI (`shortcut_overrides`, conflict detection, reset, single-key toggle).
 - Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).
+
+## Slice 2 notes and gaps
+
+- Accessibility, Behaviour, Translation and Layout load in separate chunks. High contrast reuses the Appearance setting.
+- Motion changes the existing duration tokens; fixed-duration animations such as the skeleton shimmer do not yet follow the app preference. Strong focus changes the existing width token to 3 px, but the design's two-tone ring is not implemented. The contract and data model have no screen-reader-hints preference, so that setting is not offered.
+- Behaviour and translation choices are stored only; their respective features have not consumed them yet. Translation targets use the enabled UI locale set, not workspace translation capabilities. Default home offers only Inbox and My issues until there is a picker for the required team, dashboard and saved-view IDs.
+- Layout reset uses the actual sidebar store. Show hidden clears user overrides for sections present in the layout; it cannot reveal workspace-default hidden sections that have no user entry. Favorites management is not yet supported by the sidebar.

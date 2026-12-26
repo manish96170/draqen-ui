@@ -10,7 +10,13 @@ import { DEFAULT_SECTION, SECTIONS, sectionIds } from './sections.js';
 import { useSaveFeedback } from './use-save-feedback.js';
 import css from './prefs.css?dq';
 
-const BUILT = { appearance: lazy(() => import('./AppearanceSection.jsx')) };
+const BUILT = {
+  appearance: lazy(() => import('./AppearanceSection.jsx')),
+  accessibility: lazy(() => import('./AccessibilitySection.jsx')),
+  behaviour: lazy(() => import('./BehaviourSection.jsx')),
+  translation: lazy(() => import('./TranslationSection.jsx')),
+  layout: lazy(() => import('./LayoutSection.jsx')),
+};
 
 /** @param {{ id: string }} props */
 function SectionBody({ id }) {

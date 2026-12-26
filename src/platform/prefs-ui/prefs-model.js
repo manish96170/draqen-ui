@@ -48,6 +48,10 @@ export const PREF_DEFAULTS = Object.freeze({
   date_format: 'locale',
   time_format: 'locale',
   number_format: 'locale',
+  focus_ring: 'default',
+  default_home: 'inbox',
+  comment_submit_key: 'mod_enter',
+  translate_mode: 'off',
 });
 
 /** @param {string} key @param {unknown} value @returns {boolean} null (reset) is always valid */
