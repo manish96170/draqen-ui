@@ -1,6 +1,6 @@
 // What the shortcut help dialog lists (F26-U07): every bound action of the keymap, grouped by scope, with the
 // labels of the running platform. Pure, no React: the dialog only renders it.
-import { chordLabels } from '@/platform/keymap/chord.js';
+import { chordLabels, parseChord, startsWithBareKey } from '@/platform/keymap/chord.js';
 
 /** Scope ids the platform labels itself; any other scope shows its id. */
 export const SCOPE_LABEL_KEYS = Object.freeze(
@@ -25,15 +25,16 @@ const scopeTitle = (scope, translate) =>
 function rowOf(action, { keymap, translate, describe, can }) {
   const info = describe?.(action.id);
   if (info?.atom && !can(info.atom)) return null;
-  const chords = (keymap.activeKeysOf?.(action.id) ?? keymap.keysOf(action.id)).map((c) =>
-    chordLabels(c, keymap.platform).join(' '),
-  );
+  const chords = keymap
+    .keysOf(action.id)
+    .filter((c) => !keymap.singleKeyOff?.() || !startsWithBareKey(parseChord(c, keymap.platform)))
+    .map((c) => chordLabels(c, keymap.platform).join(' '));
   const key = action.labelKey ?? info?.labelKey;
   return chords.length ? { id: action.id, label: key ? translate(key) : action.id, chords } : null;
 }
 
 /**
- * @param {{ keymap: Pick<import('@/platform/keymap/keymap.js').Keymap, 'actions' | 'keysOf' | 'platform'> & Partial<Pick<import('@/platform/keymap/keymap.js').Keymap, 'activeKeysOf'>>,
+ * @param {{ keymap: Pick<import('@/platform/keymap/keymap.js').Keymap, 'actions' | 'keysOf' | 'platform'> & Partial<Pick<import('@/platform/keymap/keymap.js').Keymap, 'singleKeyOff'>>,
  *   translate: (key: string) => string, describe?: (id: string) => ActionInfo | undefined,
  *   can?: (atom: string) => boolean }} o
  * `describe` supplies the label key of feature shortcuts (they carry none themselves) and the permission atom;

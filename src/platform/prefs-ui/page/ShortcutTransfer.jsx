@@ -3,22 +3,28 @@ import { useT } from '@/platform/i18n/react.js';
 import { parseShortcutImport, MAX_IMPORT_BYTES } from '@/platform/keymap/saved-overrides.js';
 import { Button } from '@/ui-kit';
 import { saveBindings, savedBindings } from './shortcut-edit.js';
+import { reservedOwner } from './shortcut-reserved-label.js';
 
 /** @param {{ keymap: import('@/platform/keymap/keymap.js').Keymap, client: import('../prefs-client.js').PrefsClient, locked: boolean }} props */
 export function ShortcutTransfer({ keymap, client, locked }) {
   const t = useT();
   const id = useId();
-  const [error, setError] = useState(false);
+  const [error, setError] = useState('');
   async function load(/** @type {File | undefined} */ file) {
     if (!file) return;
-    if (file.size > MAX_IMPORT_BYTES) return setError(true);
+    if (file.size > MAX_IMPORT_BYTES) return setError(t('prefs.shortcuts.import_error'));
     try {
       const result = parseShortcutImport(await file.text(), keymap.actions(), keymap.platform);
-      if (!result.ok) return setError(true);
-      setError(false);
+      if (!result.ok)
+        return setError(
+          result.reserved
+            ? t('prefs.shortcuts.reserved', { owner: reservedOwner(t, result.reserved) })
+            : t('prefs.shortcuts.import_error'),
+        );
+      setError('');
       void saveBindings(client, result.value.bindings);
     } catch {
-      setError(true);
+      setError(t('prefs.shortcuts.import_error'));
     }
   }
   function download() {
@@ -38,7 +44,7 @@ export function ShortcutTransfer({ keymap, client, locked }) {
         type="file"
         accept="application/json,.json"
         disabled={locked}
-        aria-invalid={error}
+        aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(e) => {
           void load(e.currentTarget.files?.[0]);
@@ -47,7 +53,7 @@ export function ShortcutTransfer({ keymap, client, locked }) {
       />
       {error && (
         <p id={`${id}-error`} role="alert">
-          {t('prefs.shortcuts.import_error')}
+          {error}
         </p>
       )}
       <Button onPress={download}>{t('prefs.shortcuts.export')}</Button>

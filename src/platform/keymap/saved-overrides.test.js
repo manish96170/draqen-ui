@@ -16,12 +16,15 @@ const platform = /** @type {const} */ ('win');
 
 describe('saved shortcut overrides', () => {
   it('converts strings, preserves explicit unbinding and leaves untouched defaults', () => {
-    const result = resolveSavedOverrides(actions, { platform, bindings: { a: 'Mod+k', b: null } });
-    expect(result).toEqual({ overrides: { a: ['Mod+k'], b: null }, ignored: [] });
+    const result = resolveSavedOverrides(actions, {
+      platform,
+      bindings: { a: 'Mod+Shift+y', b: null },
+    });
+    expect(result).toEqual({ overrides: { a: ['Mod+Shift+y'], b: null }, ignored: [] });
     const keymap = createKeymap({ platform });
     keymap.define(actions);
     keymap.setOverrides(result.overrides);
-    expect(keymap.keysOf('a')).toEqual(['Mod+k']);
+    expect(keymap.keysOf('a')).toEqual(['Mod+Shift+y']);
     expect(keymap.keysOf('b')).toEqual([]);
     expect(keymap.keysOf('c')).toEqual(['x']);
     keymap.dispose();

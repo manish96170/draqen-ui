@@ -9,7 +9,8 @@ import { LockHint, PrefField } from './PrefField.jsx';
 import { ShortcutGroups } from './ShortcutGroups.jsx';
 import { ShortcutFooter } from './ShortcutFooter.jsx';
 import { savedBindings } from './shortcut-edit.js';
-import { shortcutGroups } from './shortcut-groups.js';
+import { humanizeAction, shortcutGroups } from './shortcut-groups.js';
+import { reservedOwner } from './shortcut-reserved-label.js';
 import { useShortcutEditor } from './use-shortcut-editor.js';
 import css from './shortcuts.css?dq';
 
@@ -18,8 +19,10 @@ function Conflict({ editor, keymap }) {
   const t = useT();
   if (!editor.conflict) return null;
   const action = keymap.actions().find((a) => a.id === editor.conflict?.other);
-  // i18n-key: shell.shortcut.command_menu.label, shell.shortcut.help.label
-  const label = action?.labelKey ? t(action.labelKey) : (action?.id ?? editor.conflict.other);
+  const label = action?.labelKey
+    ? // i18n-key: shell.shortcut.command_menu.label, shell.shortcut.help.label
+      t(action.labelKey)
+    : humanizeAction(action?.id ?? editor.conflict.other);
   return (
     <div className="dq-shortcut-conflict" role="status">
       <p>{t('prefs.shortcuts.conflict', { action: label })}</p>
@@ -50,6 +53,12 @@ function Listing({ groups, editor, keymap, locked }) {
         {editor.recording ? t('prefs.shortcuts.recording') : ''}
       </p>
       <Conflict editor={editor} keymap={keymap} />
+      {editor.multiple && <p role="alert">{t('prefs.shortcuts.swap_multiple')}</p>}
+      {editor.reserved && (
+        <p role="alert">
+          {t('prefs.shortcuts.reserved', { owner: reservedOwner(t, editor.reserved) })}
+        </p>
+      )}
       {editor.invalid && <p role="alert">{t('prefs.shortcuts.invalid')}</p>}
       <ShortcutGroups
         groups={groups}
@@ -87,6 +96,7 @@ export default function ShortcutsSection() {
         kind="switch"
         label={t('prefs.shortcuts.disable_single')}
       />
+      <p>{t('prefs.shortcuts.single_key_hint')}</p>
       {ignored.length > 0 && <Banner tone="warning">{t('prefs.shortcuts.ignored')}</Banner>}
       {locked && (
         <p id={lockId}>

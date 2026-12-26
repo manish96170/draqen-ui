@@ -29,7 +29,6 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 - Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
 - Shortcut bindings are applied from the lazy preferences service to the live keymap. Recording waits for a one-second pause after the last key so that both single keys and multi-step sequences can be entered.
-- Swap is rejected if the action being rebound has multiple current alternatives: the preferences contract stores only one string per action, so a lossless swap cannot be represented. The original bindings are left intact.
 - Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).
@@ -43,6 +42,10 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 ## Deferred
 
+- Lossless swap involving multiple default bindings: the F26 `shortcut_overrides.bindings` schema has only one string or null per action. It cannot replace one alternative while preserving the others; swaps involving either action with multiple current bindings are rejected with an explanation and leave all bindings intact. A schema capable of representing alternatives is needed.
+- Forcing a browser-reserved key: `08-keyboard-shortcuts.md` requires an explicit confirmation and persisted `userForcedReserved` flag, but F26's preferences schema provides no such flag. Until that contract exists, new reserved bindings and imports are rejected, not silently forced. Tab/Escape remain available in every scope; unmodified global Enter/Space and menu-navigation keys remain available for controls and menus.
+- Keyboard recovery for staff: Tab to the sidebar user menu, open **Preferences**, select **Shortcuts**, and choose **Reset all shortcuts**. This does not depend on either the command-menu or help shortcut; customers do not have shortcut preferences in the reduced menu.
+- Shortcut groups render natural-height rows rather than the fixed-height virtualizer, so wrapped controls remain reachable at narrow widths and zoom. Browser performance for very large catalogues has not been profiled; a variable-height virtualizer can be reconsidered if needed.
 - Screen-reader hints: F26 9.10 describes extra `aria-description` verbosity, but its `PrefsValues` schema, the user preferences data model and the API contract specify no storage key. No control is offered until the contract defines one.
 - Strong focus: the theme seam exposes width and colour, not a two-tone halo. Kit controls use incompatible focus treatments: `VirtualList.css` uses an inset shadow inside paint containment, while `SortableList.css` uses shadows for lifted and drop states. A universal halo would be clipped or overwrite state cues; a kit-wide, contrast-tested inset/outset seam is needed before offering the option. Existing stored `focus_ring` values are not altered.
 - Managing favorites and showing all hidden items: the sidebar has no favorites-management UI, and the layout store alone cannot reveal workspace-default hidden sections without user entries. Neither control is offered.

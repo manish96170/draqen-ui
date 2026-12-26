@@ -5,7 +5,7 @@ export function shortcutGroups(keymap, t, query) {
   const needle = query.trim().toLocaleLowerCase();
   for (const action of keymap.actions()) {
     // i18n-key: shell.shortcut.command_menu.label, shell.shortcut.help.label
-    const label = action.labelKey ? t(action.labelKey) : action.id;
+    const label = action.labelKey ? t(action.labelKey) : humanizeAction(action.id);
     const keys = keymap.keysOf(action.id);
     if (needle && !`${label} ${action.id} ${keys.join(' ')}`.toLocaleLowerCase().includes(needle))
       continue;
@@ -18,4 +18,9 @@ export function shortcutGroups(keymap, t, query) {
     issue: t('prefs.shortcuts.group.issue'),
   });
   return [...groups].map(([id, rows]) => ({ name: names[id] ?? id, rows }));
+}
+/** Feature manifests may not supply a label key. @param {string} id */
+export function humanizeAction(id) {
+  const label = id.replace(/[._-]+/g, ' ').trim();
+  return label === id ? label : label.replace(/^./u, (c) => c.toLocaleUpperCase());
 }

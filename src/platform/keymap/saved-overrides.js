@@ -2,6 +2,7 @@
 // This module is deliberately independent of the boot bundle and does not mutate preferences.
 import { parseChord } from './chord.js';
 import { findConflicts } from './conflicts.js';
+import { reservedBy } from './reserved.js';
 
 /** @typedef {import('./conflicts.js').KeyAction} KeyAction */
 /** @typedef {import('./chord.js').Platform} Platform */
@@ -33,7 +34,7 @@ const object = (value) => value !== null && typeof value === 'object' && !Array.
 
 /** Validate a complete import before applying anything. Unknown action ids and malformed chords fail closed.
  * @param {string} json @param {readonly KeyAction[]} actions @param {Platform} platform
- * @returns {{ ok: true, value: {v: 1, bindings: SavedBindings} } | { ok: false }} */
+ * @returns {{ ok: true, value: {v: 1, bindings: SavedBindings} } | { ok: false, reserved?: string }} */
 export function parseShortcutImport(json, actions, platform) {
   if (json.length > MAX_IMPORT_BYTES || new TextEncoder().encode(json).length > MAX_IMPORT_BYTES)
     return { ok: false };
@@ -42,14 +43,16 @@ export function parseShortcutImport(json, actions, platform) {
     if (!object(value) || value.v !== 1 || !object(value.bindings)) return { ok: false };
     if (Object.keys(value).some((key) => key !== 'v' && key !== 'bindings')) return { ok: false };
     const entries = Object.entries(value.bindings);
-    const ids = new Set(actions.map((action) => action.id));
-    if (
-      entries.length > MAX_BINDINGS ||
-      entries.some(
-        ([id, chord]) => !ids.has(id) || (chord !== null && !validSavedSequence(chord, platform)),
-      )
-    )
-      return { ok: false };
+    const ids = new Map(actions.map((action) => [action.id, action]));
+    if (entries.length > MAX_BINDINGS) return { ok: false };
+    for (const [id, chord] of entries) {
+      const action = ids.get(id);
+      if (!action || (chord !== null && !validSavedSequence(chord, platform))) return { ok: false };
+      if (chord !== null) {
+        const reserved = reservedBy(/** @type {string} */ (chord), platform, action);
+        if (reserved) return { ok: false, reserved };
+      }
+    }
     const bindings = /** @type {SavedBindings} */ (Object.fromEntries(entries));
     const overrides = Object.fromEntries(
       Object.entries(bindings).map(([id, chord]) => [id, chord === null ? null : [chord]]),
@@ -66,12 +69,18 @@ export function parseShortcutImport(json, actions, platform) {
  * @param {readonly KeyAction[]} actions @param {{ platform: Platform, bindings: SavedBindings }} options
  * @returns {{ overrides: EngineBindings, ignored: string[] }} */
 export function resolveSavedOverrides(actions, { platform, bindings }) {
-  const known = new Set(actions.map((action) => action.id));
+  const known = new Map(actions.map((action) => [action.id, action]));
   /** @type {EngineBindings} */
   const overrides = {};
   const ignored = new Set(/** @type {string[]} */ ([]));
   for (const [id, chord] of Object.entries(bindings)) {
-    if (!known.has(id) || (chord !== null && !validSavedSequence(chord, platform))) ignored.add(id);
+    const action = known.get(id);
+    if (
+      !action ||
+      (chord !== null &&
+        (!validSavedSequence(chord, platform) || reservedBy(chord, platform, action)))
+    )
+      ignored.add(id);
     else
       Object.defineProperty(overrides, id, {
         value: chord === null ? null : [chord],

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import {
-  cleanBindings,
-  conflictsFor,
+  planReset,
+  planSwap,
   proposeBinding,
   saveBindings,
   savedBindings,
@@ -13,15 +13,24 @@ import { useShortcutRecording } from './use-shortcut-recording.js';
 export function useShortcutEditor(keymap, client) {
   const [conflict, setConflict] = useState(/** @type {PendingConflict | null} */ (null));
   const [invalid, setInvalid] = useState(false);
+  const [multiple, setMultiple] = useState(false);
+  const [reserved, setReserved] = useState(/** @type {string | null} */ (null));
   const focus = useRef(/** @type {HTMLElement | null} */ (null));
-  const close = () => {
+  const clearFeedback = () => {
     setConflict(null);
+    setMultiple(false);
+    setReserved(null);
+    setInvalid(false);
+  };
+  const close = () => {
+    clearFeedback();
     focus.current?.focus();
   };
   const record = (/** @type {string} */ id, /** @type {string} */ chord) => {
     const bindings = savedBindings(client);
     const result = proposeBinding(keymap, bindings, id, chord);
-    setInvalid(result.error);
+    setReserved(result.reserved);
+    setInvalid(result.error && !result.reserved);
     if (result.error) return;
     if (result.conflicts.length) {
       const c = result.conflicts[0];
@@ -31,27 +40,22 @@ export function useShortcutEditor(keymap, client) {
   const capture = useShortcutRecording(keymap, record);
   const start = (/** @type {string} */ id, /** @type {HTMLElement} */ button) => {
     focus.current = button;
-    setConflict(null);
-    setInvalid(false);
+    clearFeedback();
     capture.start(id, button);
   };
   const swap = () => {
     if (!conflict) return;
-    const { id, chord, other } = conflict;
-    const bindings = savedBindings(client);
-    const old = keymap.keysOf(id);
-    const candidate = { ...cleanBindings(keymap, bindings), [id]: chord, [other]: old[0] ?? null };
-    if (old.length > 1 || conflictsFor(keymap, candidate).length) return setInvalid(true);
-    void saveBindings(client, { ...bindings, [id]: chord, [other]: old[0] ?? null });
+    const result = planSwap(keymap, savedBindings(client), conflict);
+    if (result.reason === 'multiple') return setMultiple(true);
+    if (result.reason === 'reserved') return setReserved(result.owner ?? null);
+    if (!result.bindings) return setInvalid(true);
+    void saveBindings(client, result.bindings);
     close();
   };
   const reset = (/** @type {string} */ id) => {
-    const bindings = { ...savedBindings(client) };
-    delete bindings[id];
-    const candidate = cleanBindings(keymap, savedBindings(client));
-    delete candidate[id];
-    if (conflictsFor(keymap, candidate).length) return setInvalid(true);
+    const bindings = planReset(keymap, savedBindings(client), id);
+    if (!bindings) return setInvalid(true);
     void saveBindings(client, bindings);
   };
-  return { ...capture, start, conflict, invalid, close, swap, reset };
+  return { ...capture, start, conflict, invalid, multiple, reserved, close, swap, reset };
 }

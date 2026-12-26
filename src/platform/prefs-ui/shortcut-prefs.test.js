@@ -16,7 +16,7 @@ describe('shortcut preferences binding', () => {
     keymap.bind('a', fn);
     const client = createPrefsClient(
       createMemoryPrefsAdapter({
-        values: { shortcut_overrides: { v: 1, bindings: { a: 'Mod+j' } } },
+        values: { shortcut_overrides: { v: 1, bindings: { a: 'q' } } },
       }),
       { delay: 0 },
     );
@@ -24,10 +24,10 @@ describe('shortcut preferences binding', () => {
     const stop = bindShortcutPrefs(client, keymap);
     keymap.handle(keyEvent('k', true));
     expect(fn).not.toHaveBeenCalled();
-    keymap.handle(keyEvent('j', true));
+    keymap.handle(keyEvent('q'));
     expect(fn).toHaveBeenCalledTimes(1);
     void client.set({ shortcut_overrides: { v: 1, bindings: { a: null } } });
-    keymap.handle(keyEvent('j', true));
+    keymap.handle(keyEvent('q'));
     expect(fn).toHaveBeenCalledTimes(1);
     stop();
     keymap.handle(keyEvent('k', true));
@@ -69,16 +69,16 @@ describe('shortcut preferences binding', () => {
     const client = createPrefsClient(adapter, { delay: 10_000 });
     await client.load();
     const stop = bindShortcutPrefs(client, keymap);
-    void client.set({ shortcut_overrides: { v: 1, bindings: { a: 'Mod+j' } } });
+    void client.set({ shortcut_overrides: { v: 1, bindings: { a: 'q' } } });
     const first = client.flush();
     await Promise.resolve();
-    void client.set({ shortcut_overrides: { v: 1, bindings: { a: 'Mod+l' } } });
+    void client.set({ shortcut_overrides: { v: 1, bindings: { a: 'x' } } });
     const second = client.flush();
-    expect(keymap.keysOf('a')).toEqual(['Mod+l']);
+    expect(keymap.keysOf('a')).toEqual(['x']);
     release();
     await Promise.all([first, second]);
-    expect(keymap.keysOf('a')).toEqual(['Mod+l']);
-    expect(adapter.state.values.shortcut_overrides.bindings.a).toBe('Mod+l');
+    expect(keymap.keysOf('a')).toEqual(['x']);
+    expect(adapter.state.values.shortcut_overrides.bindings.a).toBe('x');
     stop();
     client.dispose();
     keymap.dispose();
@@ -102,7 +102,7 @@ describe('shortcut preferences binding', () => {
     keymap.handle(keyEvent('k', true));
     expect(single).not.toHaveBeenCalled();
     expect(modified).toHaveBeenCalledTimes(1);
-    expect(keymap.activeKeysOf('single')).toEqual([]);
+    expect(keymap.singleKeyOff()).toBe(true);
     stop();
     client.dispose();
     keymap.dispose();

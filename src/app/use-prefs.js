@@ -16,7 +16,7 @@ export function usePrefsServices({ store, rootEl, i18n, chrome }) {
   const [services, setServices] = useState(/** @type {any} */ (null));
   useEffect(() => {
     if (!ready) return undefined;
-    let live = true;
+    let live = true; // Per-effect generation token: invalidate before an older startup can apply.
     /** @type {{ dispose(): void } | null} */
     let started = null;
     import('@/platform/prefs-ui/prefs-start.js')
@@ -28,6 +28,7 @@ export function usePrefsServices({ store, rootEl, i18n, chrome }) {
           theme: chrome.theme,
           host: chrome.host,
           keymap,
+          isCurrent: () => live,
         }),
       )
       .then((s) => {
