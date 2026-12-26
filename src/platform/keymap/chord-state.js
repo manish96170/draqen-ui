@@ -2,6 +2,13 @@
 // Pure, no React.
 import { chordLabels } from './chord.js';
 
+/** @param {KeyboardEvent} event */
+export function consumeKey(event) {
+  event.preventDefault();
+  event.stopPropagation();
+  return true;
+}
+
 /** @typedef {{ steps: string[], hint: boolean, completions: { id: string, rest: string[], labels: string[] }[] }} Pending */
 /** @typedef {{ version: number, pending: Pending | null }} KeymapSnapshot */
 /** @typedef {{ platform: import('./chord.js').Platform, timeoutMs: number, hintMs: number,
@@ -83,6 +90,29 @@ export function createChordState(o) {
     dispose() {
       clear();
       store.dispose();
+    },
+  };
+}
+
+/** @param {ReturnType<typeof createChordState>} chord */
+export function createRecorder(chord) {
+  /** @type {((event: KeyboardEvent) => void) | null} */
+  let recorder = null;
+  return {
+    /** @param {KeyboardEvent} event */
+    handle(event) {
+      if (!recorder) return null;
+      if (event.isComposing || event.keyCode === 229) return false;
+      recorder(event);
+      return consumeKey(event);
+    },
+    /** @param {(event: KeyboardEvent) => void} fn */
+    capture(fn) {
+      chord.clear();
+      recorder = fn;
+      return () => {
+        if (recorder === fn) recorder = null;
+      };
     },
   };
 }

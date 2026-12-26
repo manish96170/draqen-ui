@@ -4,6 +4,7 @@ import { UNSAFE_PortalProvider as PortalProvider } from 'react-aria/PortalProvid
 import { afterEach } from 'vitest';
 import { I18nProvider } from '@/platform/i18n/react.js';
 import { createI18n } from '@/platform/i18n/runtime.js';
+import { KeymapProvider } from '@/platform/keymap/react.jsx';
 import { createMemoryHistory } from '@/platform/router/history.js';
 import { Outlet, RouterProvider } from '@/platform/router/react.jsx';
 import { createRouter } from '@/platform/router/router.js';
@@ -11,6 +12,7 @@ import { createLayoutStore } from '@/platform/shell/Sidebar/layout-store.js';
 import a11y from '../../../../locales/en/a11y.json';
 import common from '../../../../locales/en/common.json';
 import prefs from '../../../../locales/en/prefs.json';
+import shell from '../../../../locales/en/shell.json';
 import { createMemoryPrefsAdapter } from '../prefs-adapters.js';
 import { createPrefsClient } from '../prefs-client.js';
 import { PrefsContext } from '../prefs-context.js';
@@ -23,7 +25,7 @@ globalThis.CSS ??= /** @type {any} */ ({
   escape: (/** @type {string} */ s) => s,
   supports: () => false,
 });
-const CATALOGS = /** @type {Record<string, any>} */ ({ a11y, common, prefs });
+const CATALOGS = /** @type {Record<string, any>} */ ({ a11y, common, prefs, shell });
 /** @type {(() => void)[]} */
 const cleanups = [];
 afterEach(() => void cleanups.splice(0).forEach((fn) => fn()));
@@ -40,20 +42,21 @@ function ClientSlot({ initial, children }) {
 export const wait = (ms = 10) =>
   act(async () => void (await new Promise((r) => setTimeout(r, ms))));
 
-/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number, late?: boolean }} [o] */
+/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number, late?: boolean, keymap?: import('@/platform/keymap/keymap.js').Keymap }} [o] */
 export async function mountPrefs({
   path = '/preferences',
   adapter,
   shadow = false,
   delay = 0,
   late = false,
+  keymap,
 } = {}) {
   const i18n = createI18n({
     locale: 'en',
     dev: false,
     loaders: async (l, ns) => (l === 'en' ? (CATALOGS[ns] ?? null) : null),
   });
-  await i18n.load(['common', 'a11y', 'prefs']);
+  await i18n.load(['common', 'a11y', 'prefs', 'shell']);
   const mem = adapter ?? createMemoryPrefsAdapter({ locked: ['density'] });
   const client = createPrefsClient(mem, { delay });
   await client.load();
@@ -76,7 +79,13 @@ export async function mountPrefs({
         <I18nProvider i18n={i18n}>
           <RouterProvider router={router}>
             <ClientSlot initial={late ? null : client}>
-              <Outlet />
+              {keymap ? (
+                <KeymapProvider keymap={keymap} root={mount}>
+                  <Outlet />
+                </KeymapProvider>
+              ) : (
+                <Outlet />
+              )}
             </ClientSlot>
           </RouterProvider>
         </I18nProvider>

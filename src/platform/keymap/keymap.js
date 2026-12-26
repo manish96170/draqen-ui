@@ -12,20 +12,13 @@ import {
   labelsOf,
 } from './bindings.js';
 import { detectPlatform, stepFromEvent } from './chord.js';
-import { createChordState } from './chord-state.js';
+import { consumeKey, createChordState, createRecorder } from './chord-state.js';
 import { findConflicts, planRebind, sequencesOf } from './conflicts.js';
 import { isEditableTarget } from './editable.js';
 
 /** @typedef {import('./chord.js').Platform} Platform */
 /** @typedef {import('./conflicts.js').KeyAction} KeyAction */
 export { isEditableTarget } from './editable.js';
-
-/** @param {KeyboardEvent} event */
-function consume(event) {
-  event.preventDefault();
-  event.stopPropagation();
-  return true;
-}
 
 /** @typedef {{ t: import('./bindings.js').Table, chord: ReturnType<typeof createChordState>, platform: Platform }} Core */
 
@@ -35,12 +28,12 @@ function dispatch({ t, chord }, event, steps, list) {
     const fn = t.handlers.get(e.id)?.at(-1)?.fn;
     if (fn && fn(event) !== false) {
       chord.clear();
-      return consume(event);
+      return consumeKey(event);
     }
   }
   if (!continues(list, steps)) return false;
   chord.start(steps);
-  return consume(event);
+  return consumeKey(event);
 }
 
 /** @param {Core} k @param {KeyboardEvent} event @returns {boolean} whether a binding consumed the event */
@@ -67,6 +60,7 @@ function queries({ t, platform }) {
     findConflicts(all(), { platform: p, overrides: t.overrides });
   return {
     keysOf: (/** @type {string} */ id) => keysOf(t, id),
+    singleKeyOff: () => t.disableSingleKey,
     labelsOf: (/** @type {string} */ id) => labelsOf(t, id),
     /** @returns {import('./conflicts.js').Conflict[]} clashes among the defined actions on this platform */
     conflicts: () => conflictsOn(platform),
@@ -158,9 +152,11 @@ export function createKeymap(options = {}) {
     entries: () => entries(t),
   });
   const k = { t, chord, platform };
+  const recorder = createRecorder(chord);
   return {
     platform,
-    handle: (/** @type {KeyboardEvent} */ event) => handle(k, event),
+    handle: (/** @type {KeyboardEvent} */ event) => recorder.handle(event) ?? handle(k, event),
+    capture: recorder.capture,
     ...queries(k),
     ...mutators(k),
     subscribe: chord.subscribe,

@@ -55,7 +55,7 @@ export function candidates(t, editable) {
       if (!order.includes(e.scope) || !t.handlers.get(e.id)?.length) return false;
       if (dialog && e.scope !== 'dialog' && !e.action.overDialog) return false;
       if (editable && !e.action.allowInEditor) return false;
-      return !(t.disableSingleKey && startsWithBareKey(e.seq));
+      return !((editable || t.disableSingleKey) && startsWithBareKey(e.seq));
     })
     .sort((x, y) => order.indexOf(x.scope) - order.indexOf(y.scope));
 }

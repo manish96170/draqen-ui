@@ -1,0 +1,35 @@
+.dq-shortcut-group {
+  display: grid;
+  gap: var(--dq-space-3);
+}
+.dq-shortcut-list {
+  display: grid;
+  gap: var(--dq-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dq-shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dq-space-3);
+  min-block-size: var(--dq-hit-min);
+}
+.dq-shortcut-row > :first-child {
+  flex: 1 1 12rem;
+}
+.dq-shortcut-row__keys,
+.dq-shortcut-row__buttons,
+.dq-shortcut-actions,
+.dq-shortcut-conflict,
+.dq-shortcut-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dq-space-3);
+}
+.dq-shortcut-transfer input {
+  min-block-size: var(--dq-hit-min);
+  max-inline-size: 100%;
+}

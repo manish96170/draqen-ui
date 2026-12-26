@@ -1,0 +1,68 @@
+{
+  "prefs.shortcuts.cancel": {
+    "note": "Cancel conflict resolution or dismiss the reset confirmation."
+  },
+  "prefs.shortcuts.conflict": {
+    "note": "A recorded sequence conflicts with another action.",
+    "args": { "action": "name of the conflicting action" }
+  },
+  "prefs.shortcuts.disable_single": {
+    "note": "Disable shortcuts beginning with a bare printable key."
+  },
+  "prefs.shortcuts.empty": { "note": "No shortcut actions match the search query." },
+  "prefs.shortcuts.export": { "note": "Download the user's shortcut bindings as JSON." },
+  "prefs.shortcuts.group.general": { "note": "Heading for general shortcut actions." },
+  "prefs.shortcuts.group.issue": { "note": "Heading for issue shortcut actions." },
+  "prefs.shortcuts.group.navigation": { "note": "Heading for navigation shortcut actions." },
+  "prefs.shortcuts.import": { "note": "Label for selecting a shortcut JSON file." },
+  "prefs.shortcuts.record_action": {
+    "note": "Accessible record button label.",
+    "args": { "action": "name of the shortcut action" }
+  },
+  "prefs.shortcuts.recording": { "note": "Polite announcement while recording the next sequence." },
+  "prefs.shortcuts.reset_action": {
+    "note": "Accessible reset button label.",
+    "args": { "action": "name of the shortcut action" }
+  },
+  "prefs.shortcuts.ignored": {
+    "note": "Saved bindings could not be applied after the catalogue changed."
+  },
+  "prefs.shortcuts.import_error": {
+    "note": "Invalid, conflicting, unknown or oversized shortcut JSON file."
+  },
+  "prefs.shortcuts.invalid": { "note": "An invalid or conflicting edit could not be applied." },
+  "prefs.shortcuts.owner.browser": {
+    "note": "Browsers reserving a shortcut, inserted into the reserved message."
+  },
+  "prefs.shortcuts.owner.editing": {
+    "note": "Browser or native text editing reserves a shortcut."
+  },
+  "prefs.shortcuts.owner.layout": { "note": "Keyboard layout switching reserves a shortcut." },
+  "prefs.shortcuts.owner.mac_input": { "note": "macOS text input reserves a shortcut." },
+  "prefs.shortcuts.owner.navigation": {
+    "note": "Keyboard focus and menu navigation reserve a shortcut."
+  },
+  "prefs.shortcuts.owner.system": { "note": "An operating system reserves a shortcut." },
+  "prefs.shortcuts.record": { "note": "Button to capture a new shortcut." },
+  "prefs.shortcuts.reset": { "note": "Restore one action's default binding." },
+  "prefs.shortcuts.reset_all": { "note": "Reset every shortcut binding." },
+  "prefs.shortcuts.reset_all_description": {
+    "note": "Explanation before resetting all shortcut overrides."
+  },
+  "prefs.shortcuts.reset_all_title": {
+    "note": "Title of the confirmation before resetting all shortcuts."
+  },
+  "prefs.shortcuts.search": { "note": "Label for the shortcut search field." },
+  "prefs.shortcuts.swap": { "note": "Exchange two shortcut bindings after a conflict." },
+  "prefs.shortcuts.unbound": { "note": "The action has no assigned keyboard shortcut." },
+  "prefs.shortcuts.single_key_hint": {
+    "note": "Explains that unmodified shortcuts do not run in text-entry fields."
+  },
+  "prefs.shortcuts.swap_multiple": {
+    "note": "A swap cannot represent an action's multiple existing bindings."
+  },
+  "prefs.shortcuts.reserved": {
+    "note": "A shortcut cannot be used because a browser, operating system, or keyboard navigation reserves it.",
+    "args": { "owner": "browser, operating system or navigation function reserving the keys" }
+  }
+}
