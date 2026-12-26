@@ -28,8 +28,8 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 ## Later slices (not in this PR)
 
 - Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
-- Shortcuts section and rebinding UI (`shortcut_overrides`, conflict detection, reset, single-key toggle).
-- Shortcut groundwork: `keymap/saved-overrides.js` converts the API's string-or-null values to the engine's array-or-null format, rejects invalid imports, and identifies saved conflicts. It is not wired to the live keymap or UI yet; no shortcut settings are applied or exposed by this module alone.
+- Shortcut bindings are applied from the lazy preferences service to the live keymap. Recording waits for a one-second pause after the last key so that both single keys and multi-step sequences can be entered.
+- Swap is rejected if the action being rebound has multiple current alternatives: the preferences contract stores only one string per action, so a lossless swap cannot be represented. The original bindings are left intact.
 - Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).

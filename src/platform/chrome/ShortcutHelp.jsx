@@ -1,10 +1,10 @@
 // The shortcut help dialog (F26-U07), loaded on demand. React Aria Dialog and Modal give the focus trap, Esc and
 // focus return; the overlay renders into the app's layer root, inside the shadow root. The rows come from the
 // keymap, so a shortcut a feature adds, a user rebinding or the platform changes what is listed.
-import { useId, useMemo } from 'react';
+import { useId } from 'react';
 import { Button, Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { useNamespaces, useT } from '@/platform/i18n/react.js';
-import { useKeyScope, useKeymap } from '@/platform/keymap/react.jsx';
+import { useKeyScope, useKeymap, useKeymapSnapshot } from '@/platform/keymap/react.jsx';
 import { useInstallStyles } from '@/platform/shell/styles-context.js';
 import { useSelector } from '@/platform/store/react.js';
 import { selectSession } from '@/platform/store/session.js';
@@ -59,19 +59,16 @@ function HelpHeader({ id, close }) {
 function useHelpGroups(isOpen, describe) {
   const t = useT();
   const keymap = useKeymap();
+  useKeymapSnapshot();
   const permissions = useSelector(selectSession)?.permissions;
-  return useMemo(
-    () =>
-      isOpen
-        ? buildShortcutHelp({
-            keymap,
-            translate: t,
-            describe,
-            can: (atom) => permissions?.includes(atom) === true,
-          })
-        : [],
-    [isOpen, keymap, t, describe, permissions],
-  );
+  return isOpen
+    ? buildShortcutHelp({
+        keymap,
+        translate: t,
+        describe,
+        can: (atom) => permissions?.includes(atom) === true,
+      })
+    : [];
 }
 
 /**

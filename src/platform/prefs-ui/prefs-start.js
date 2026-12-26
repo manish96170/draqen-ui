@@ -7,18 +7,21 @@ import { bindPrefs } from './prefs-apply.js';
 import { createPrefsClient } from './prefs-client.js';
 import { createPrefsLayoutAdapter } from './prefs-layout-adapter.js';
 import { registerLayoutStore } from './prefs-layout-store.js';
+import { bindShortcutPrefs } from './shortcut-prefs.js';
 
 /**
  * @param {{ http: import('@/platform/api/http.js').Http, rootEl: HTMLElement, theme: { set(t: string | null): void },
- *   i18n: import('@/platform/i18n/runtime.js').I18n, host: () => { theme: string | null, density: string | null } }} o
+ *   i18n: import('@/platform/i18n/runtime.js').I18n, host: () => { theme: string | null, density: string | null },
+ *   keymap: import('@/platform/keymap/keymap.js').Keymap }} o
  */
-export async function startPrefs({ http, rootEl, theme, i18n, host }) {
+export async function startPrefs({ http, rootEl, theme, i18n, host, keymap }) {
   const useApi = import.meta.env?.VITE_DRAQEN_PREFS_API === 'true';
   const client = createPrefsClient(
     useApi ? createHttpPrefsAdapter(http) : createMemoryPrefsAdapter(),
   );
   const loaded = await client.load();
   const binding = bindPrefs({ client, rootEl, theme, i18n, host });
+  const stopShortcuts = bindShortcutPrefs(client, keymap);
   const layoutStore = loaded ? createLayoutStore(createPrefsLayoutAdapter(client)) : null;
   if (layoutStore) registerLayoutStore(client, layoutStore);
   return {
@@ -28,6 +31,7 @@ export async function startPrefs({ http, rootEl, theme, i18n, host }) {
     apply: binding.apply,
     dispose() {
       binding.dispose();
+      stopShortcuts();
       client.dispose();
     },
   };

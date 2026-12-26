@@ -3,7 +3,7 @@
 export const SECTIONS = Object.freeze([
   { id: 'appearance', built: true },
   { id: 'notifications', built: false },
-  { id: 'shortcuts', built: false },
+  { id: 'shortcuts', built: true },
   { id: 'behaviour', built: false },
   { id: 'account', built: false },
   { id: 'translation', built: false },

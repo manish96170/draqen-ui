@@ -86,3 +86,28 @@ export function createChordState(o) {
     },
   };
 }
+
+/** @param {ReturnType<typeof createChordState>} chord */
+export function createRecorder(chord) {
+  /** @type {((event: KeyboardEvent) => void) | null} */
+  let recorder = null;
+  return {
+    /** @param {KeyboardEvent} event */
+    handle(event) {
+      if (!recorder) return null;
+      if (event.isComposing || event.keyCode === 229) return false;
+      recorder(event);
+      event.preventDefault();
+      event.stopPropagation();
+      return true;
+    },
+    /** @param {(event: KeyboardEvent) => void} fn */
+    capture(fn) {
+      chord.clear();
+      recorder = fn;
+      return () => {
+        if (recorder === fn) recorder = null;
+      };
+    },
+  };
+}

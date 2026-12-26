@@ -11,8 +11,8 @@ import {
   keysOf,
   labelsOf,
 } from './bindings.js';
-import { detectPlatform, stepFromEvent } from './chord.js';
-import { createChordState } from './chord-state.js';
+import { detectPlatform, parseChord, startsWithBareKey, stepFromEvent } from './chord.js';
+import { createChordState, createRecorder } from './chord-state.js';
 import { findConflicts, planRebind, sequencesOf } from './conflicts.js';
 import { isEditableTarget } from './editable.js';
 
@@ -67,6 +67,10 @@ function queries({ t, platform }) {
     findConflicts(all(), { platform: p, overrides: t.overrides });
   return {
     keysOf: (/** @type {string} */ id) => keysOf(t, id),
+    activeKeysOf: (/** @type {string} */ id) =>
+      keysOf(t, id).filter(
+        (key) => !t.disableSingleKey || !startsWithBareKey(parseChord(key, platform)),
+      ),
     labelsOf: (/** @type {string} */ id) => labelsOf(t, id),
     /** @returns {import('./conflicts.js').Conflict[]} clashes among the defined actions on this platform */
     conflicts: () => conflictsOn(platform),
@@ -158,9 +162,11 @@ export function createKeymap(options = {}) {
     entries: () => entries(t),
   });
   const k = { t, chord, platform };
+  const recorder = createRecorder(chord);
   return {
     platform,
-    handle: (/** @type {KeyboardEvent} */ event) => handle(k, event),
+    handle: (/** @type {KeyboardEvent} */ event) => recorder.handle(event) ?? handle(k, event),
+    capture: recorder.capture,
     ...queries(k),
     ...mutators(k),
     subscribe: chord.subscribe,

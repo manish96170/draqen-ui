@@ -54,7 +54,7 @@ async function mount() {
       </PortalProvider>,
     );
   });
-  return { container, commands, root };
+  return { container, commands, root, keymap };
 }
 
 const press = async (/** @type {Element} */ el, /** @type {KeyboardEventInit} */ init) =>
@@ -106,6 +106,15 @@ describe('shortcut help dialog', () => {
     await vi.waitFor(() => expect(document.querySelector('[role=dialog]')).not.toBeNull(), {
       timeout: 5000,
     });
+  });
+
+  it('updates an open dialog when effective keys change', async () => {
+    const { container, keymap } = await mount();
+    const outside = /** @type {HTMLElement} */ (container.querySelector('[data-testid=outside]'));
+    await press(outside, { key: '?', shiftKey: true });
+    await vi.waitFor(() => expect(document.querySelector('[role=dialog]')).not.toBeNull());
+    await act(async () => keymap.setOverrides({ 'demo.go': ['Mod+p'] }));
+    expect(document.querySelector('[data-dq-action="demo.go"]')?.textContent).toBe('Page footer⌘P');
   });
 
   it('removes its command source when it unmounts', async () => {

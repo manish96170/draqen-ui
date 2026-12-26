@@ -16,6 +16,7 @@ const BUILT = {
   behaviour: lazy(() => import('./BehaviourSection.jsx')),
   translation: lazy(() => import('./TranslationSection.jsx')),
   layout: lazy(() => import('./LayoutSection.jsx')),
+  shortcuts: lazy(() => import('./ShortcutsSection.jsx')),
 };
 
 /** @param {{ id: string }} props */
