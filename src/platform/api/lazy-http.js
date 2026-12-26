@@ -1,4 +1,5 @@
 // Keep the store synchronous while loading the request implementation only on first use.
+import { networkError } from './errors.js';
 /** @param {Promise<import('./http.js').Http>} pending @param {AbortSignal | undefined} signal */
 function waitForClient(pending, signal) {
   if (!signal) return pending;
@@ -27,8 +28,9 @@ export function createLazyHttp(options, load = () => import('./http.js')) {
     client ??= load()
       .then((m) => m.createHttp(options))
       .catch((error) => {
-        client = undefined;
-        throw error;
+        const failure = networkError(error);
+        failure.code = 'chunk_load_failed';
+        throw failure;
       });
     const http = await waitForClient(client, opts.signal);
     return http.request(path, opts);

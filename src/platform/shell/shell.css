@@ -121,6 +121,19 @@
   font-size: var(--dq-text-sm);
 }
 
+.dq-history-wait {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(
+    var(--dq-control-h) +
+    var(--dq-control-h) +
+    var(--dq-control-h) +
+    var(--dq-space-2) +
+    var(--dq-space-2)
+  );
+  height: var(--dq-control-h);
+}
+
 .dq-topbar-title {
   display: block;
   flex: 1 1 auto;

@@ -1,5 +1,4 @@
 import { lazy, Suspense, useId } from 'react';
-import { ChordHint } from '@/platform/keymap/ChordHint.jsx';
 import { ShortcutHelpHost } from '@/platform/chrome/ShortcutHelpHost.jsx';
 import { CommandRegistryContext } from '@/platform/command-context/use-command-context.js';
 import { CommandMenuHost } from '@/platform/command/CommandMenuHost.jsx';
@@ -8,6 +7,7 @@ import { RouteOutlet } from '@/platform/errors/RouteOutlet.jsx';
 import { useBreakpoint } from '@/platform/responsive/useBreakpoint.js';
 import { useT } from '@/platform/i18n/react.js';
 import { BottomSlot } from './BottomSlot.jsx';
+import { ChordHintHost } from './ChordHintHost.jsx';
 import { HistoryProvider } from './history-context.jsx';
 import { Sidebar } from './Sidebar/Sidebar.jsx';
 import { TopBar } from './TopBar/TopBar.jsx';
@@ -64,7 +64,7 @@ function Outlet({ commands, slots }) {
 function Overlays({ commands, namespaces, describe }) {
   return (
     <>
-      <ChordHint />
+      <ChordHintHost />
       <CommandMenuHost registry={commands} namespaces={namespaces} />
       <ShortcutHelpHost commands={commands} describe={describe} namespaces={namespaces} />
     </>

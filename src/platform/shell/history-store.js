@@ -189,3 +189,4 @@ export class HistoryStore {
 
 /** @param {ConstructorParameters<typeof HistoryStore>[0]} options */
 export const createHistoryStore = (options) => new HistoryStore(options);
+export { replayHistory } from './history-replay.js';

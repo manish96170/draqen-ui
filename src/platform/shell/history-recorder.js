@@ -2,50 +2,49 @@
  * Subscribe before loading, replaying every state in order so early navigations are not lost.
  * @param {import('./history-store.js').RouterLike} router
  * @param {import('./history-store.js').Kv | undefined} kv
- * @param {(store: ReturnType<typeof import('./history-store.js').createHistoryStore>) => void} ready
- * @param {() => Promise<typeof import('./history-store.js')>} [load]
+ * @param {(store: ReturnType<typeof import('./history-store.js').createHistoryStore> | null) => void} ready
+ * @param {(retry: boolean) => Promise<typeof import('./history-store.js')>} [load]
  */
-export function recordHistory(router, kv, ready, load = () => import('./history-store.js')) {
+export function recordHistory(router, kv, ready, load = loadHistory) {
   let live = true;
   const capture = () => ({ state: router.getState(), at: Date.now() });
   /** @type {ReturnType<typeof capture>[] | null} */
   let states = [capture()];
-  let current = states[0];
-  let replaying = true;
-  let notify = () => {};
+  /** @type {ReturnType<typeof import('./history-replay.js').replayHistory> | null} */
+  let active = null;
   const off = router.subscribe(() => {
-    current = capture();
-    if (states) states.push(current);
-    else notify();
+    const current = capture();
+    if (states) {
+      states.push(current);
+      if (states.length > 100) states.shift();
+    } else active?.update(current);
   });
-  let stop = () => {};
-  load()
-    .then(({ createHistoryStore }) => {
-      if (!live || !states) return;
-      const replay = {
-        getState: () => current.state,
-        navigate: router.navigate,
-        subscribe: (/** @type {() => void} */ fn) => ((notify = fn), () => undefined),
-      };
-      const store = createHistoryStore({
-        router: replay,
-        kv,
-        now: () => (replaying ? current.at : Date.now()),
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  const start = (/** @type {boolean} */ retry) =>
+    load(retry)
+      .then(({ createHistoryStore, replayHistory }) => {
+        if (!live || !states) return;
+        active = replayHistory(router, kv, states, createHistoryStore);
+        states = null;
+        ready(active.store);
+      })
+      .catch(() => {
+        if (!live) return;
+        ready(null);
+        if (!retry) timer = setTimeout(() => void start(true), 500);
       });
-      current = states[0];
-      stop = store.start();
-      for (const next of states.slice(1)) (current = next), notify();
-      states = null;
-      replaying = false;
-      ready(store);
-    })
-    .catch(() => {
-      states = null;
-      off();
-    });
+  void start(false);
   return () => {
     live = false;
+    clearTimeout(timer);
     off();
-    stop();
+    active?.stop();
   };
+}
+
+/** Retry uses a different module URL: browsers can cache a failed import. @param {boolean} retry */
+function loadHistory(retry) {
+  // @ts-expect-error Vite resolves the query to a separate chunk.
+  return retry ? import('./history-store.js?retry') : import('./history-store.js');
 }

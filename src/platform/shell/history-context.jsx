@@ -3,7 +3,7 @@ import { useRouter } from '@/platform/router/react.jsx';
 import { recordHistory } from './history-recorder.js';
 
 /** @typedef {ReturnType<typeof import('./history-store.js').createHistoryStore>} HistoryStoreApi */
-const Ctx = createContext(/** @type {HistoryStoreApi | null} */ (null));
+const Ctx = createContext(/** @type {HistoryStoreApi | null | undefined} */ (undefined));
 
 /**
  * Record immediately, while the history implementation loads; the controls already load lazily.
@@ -12,21 +12,24 @@ const Ctx = createContext(/** @type {HistoryStoreApi | null} */ (null));
 export function HistoryProvider({ kv, children }) {
   const router = useRouter();
   const [entry, setEntry] = useState(
-    /** @type {{ router: typeof router, kv: typeof kv, store: HistoryStoreApi } | null} */ (null),
+    /** @type {{ router: typeof router, kv: typeof kv, store: HistoryStoreApi | null } | null} */ (
+      null
+    ),
   );
   useEffect(
     () => recordHistory(router, kv, (store) => setEntry({ router, kv, store })),
     [router, kv],
   );
   return (
-    <Ctx.Provider value={entry?.router === router && entry.kv === kv ? entry.store : null}>
+    <Ctx.Provider value={entry?.router === router && entry.kv === kv ? entry.store : undefined}>
       {children}
     </Ctx.Provider>
   );
 }
 
-/** @returns {HistoryStoreApi | null} null outside a provider (the history controls then stay out of the top bar) */
-export const useHistoryStore = () => useContext(Ctx);
+export const useHistoryStatus = () => useContext(Ctx);
+/** @returns {HistoryStoreApi | null} null outside a provider */
+export const useHistoryStore = () => useHistoryStatus() ?? null;
 
 /** @param {HistoryStoreApi} store */
 export const useHistorySnapshot = (store) =>

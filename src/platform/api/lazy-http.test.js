@@ -41,7 +41,7 @@ describe('lazy HTTP', () => {
     await expect(http.get('/b')).resolves.toBeNull();
   });
 
-  it('retries a failed module load on the next request', async () => {
+  it('keeps a failed module load until reload', async () => {
     const load = vi
       .fn()
       .mockRejectedValueOnce(new Error('offline'))
@@ -51,7 +51,7 @@ describe('lazy HTTP', () => {
       load,
     );
     await expect(http.get('/a')).rejects.toThrow('offline');
-    await expect(http.get('/a')).resolves.toBe(1);
-    expect(load).toHaveBeenCalledTimes(2);
+    await expect(http.get('/a')).rejects.toMatchObject({ code: 'chunk_load_failed' });
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });
