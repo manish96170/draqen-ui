@@ -29,6 +29,7 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 - Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
 - Shortcuts section and rebinding UI (`shortcut_overrides`, conflict detection, reset, single-key toggle).
+- Shortcut groundwork: `keymap/saved-overrides.js` converts the API's string-or-null values to the engine's array-or-null format, rejects invalid imports, and identifies saved conflicts. It is not wired to the live keymap or UI yet; no shortcut settings are applied or exposed by this module alone.
 - Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).
