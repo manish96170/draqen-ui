@@ -28,6 +28,14 @@ export const densityOf = (s, host) =>
 function applyFlags(rootEl, s) {
   const step = chosen(s, 'font_size');
   applyTextScale(rootEl, isTextScaleStep(step) ? step : DEFAULT_TEXT_SCALE);
+  if (s.effective.larger_targets === true) rootEl.style.setProperty('--dq-hit-min', '44px');
+  else rootEl.style.removeProperty('--dq-hit-min');
+  const reduce = s.effective.reduce_motion === true;
+  rootEl.setAttribute('data-motion', reduce ? 'reduce' : 'system');
+  for (const name of ['fast', 'base', 'slow', 'layout', 'page']) {
+    if (reduce) rootEl.style.setProperty(`--dq-dur-${name}`, '1ms');
+    else rootEl.style.removeProperty(`--dq-dur-${name}`);
+  }
 }
 
 /**

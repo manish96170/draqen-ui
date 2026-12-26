@@ -113,6 +113,22 @@
     },
     {
       "kind": "ui",
+      "fg": "accent-solid",
+      "on": ["bg-active"],
+      "$why": "opaque indeterminate progress indicator against its track"
+    },
+    {
+      "kind": "ui",
+      "fg": "success-text",
+      "on": ["bg-active"]
+    },
+    {
+      "kind": "ui",
+      "fg": "danger-text",
+      "on": ["bg-active"]
+    },
+    {
+      "kind": "ui",
       "fg": "danger-solid",
       "on": ["bg-surface", "bg-raised"]
     },

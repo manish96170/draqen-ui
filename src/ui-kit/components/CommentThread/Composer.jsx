@@ -28,7 +28,7 @@ function visibilityOptions(t, canInternal, customerFacing) {
 /**
  * Composer of the thread: visibility switch (only when there is a choice), text box, send button.
  * @param {{ onSubmit: (c: { body: string, internal: boolean }) => unknown, canInternal: boolean, customerFacing: boolean,
- *   defaultVisibility?: string, onVisibilityChange?: (v: any) => void, fieldRef: import('react').RefObject<HTMLTextAreaElement | null> }} p
+ *   defaultVisibility?: string, onVisibilityChange?: (v: any) => void, fieldRef: import('react').RefObject<HTMLTextAreaElement | null>, submitKey?: 'enter' | 'mod_enter' }} p
  */
 export function Composer(p) {
   const { onSubmit, canInternal, customerFacing, defaultVisibility, fieldRef } = p;
@@ -41,6 +41,7 @@ export function Composer(p) {
     (p) => onSubmit({ body: p.body, internal }),
     t('common.comment.posted.message'),
     fieldRef,
+    p.submitKey,
   );
   return (
     <div className="dq-ct__composer" data-internal={internal ? '' : undefined}>
@@ -68,7 +69,7 @@ export function Composer(p) {
       <div className="dq-ct__send">
         <Button
           variant="primary"
-          shortcut="Mod+Enter"
+          shortcut={p.submitKey === 'enter' ? 'Enter' : 'Mod+Enter'}
           isDisabled={d.empty}
           loading={d.busy}
           onPress={() => d.submit()}

@@ -7,12 +7,15 @@ import { createI18n } from '@/platform/i18n/runtime.js';
 import { createMemoryHistory } from '@/platform/router/history.js';
 import { Outlet, RouterProvider } from '@/platform/router/react.jsx';
 import { createRouter } from '@/platform/router/router.js';
+import { createLayoutStore } from '@/platform/shell/Sidebar/layout-store.js';
 import a11y from '../../../../locales/en/a11y.json';
 import common from '../../../../locales/en/common.json';
 import prefs from '../../../../locales/en/prefs.json';
 import { createMemoryPrefsAdapter } from '../prefs-adapters.js';
 import { createPrefsClient } from '../prefs-client.js';
 import { PrefsContext } from '../prefs-context.js';
+import { createPrefsLayoutAdapter } from '../prefs-layout-adapter.js';
+import { registerLayoutStore } from '../prefs-layout-store.js';
 import { PREFS_ROUTES } from '../routes.js';
 
 /** @type {any} */ (globalThis).IS_REACT_ACT_ENVIRONMENT = true;
@@ -54,6 +57,8 @@ export async function mountPrefs({
   const mem = adapter ?? createMemoryPrefsAdapter({ locked: ['density'] });
   const client = createPrefsClient(mem, { delay });
   await client.load();
+  const layoutStore = createLayoutStore(createPrefsLayoutAdapter(client), { delay: 0 });
+  registerLayoutStore(client, layoutStore);
   const router = createRouter({
     routes: PREFS_ROUTES,
     history: createMemoryHistory(path),
@@ -82,5 +87,13 @@ export async function mountPrefs({
     act(() => root.unmount());
     host.remove();
   });
-  return { scope, mem, client, router, layer, provide: () => act(async () => setClient(client)) };
+  return {
+    scope,
+    mem,
+    client,
+    router,
+    layer,
+    layoutStore,
+    provide: () => act(async () => setClient(client)),
+  };
 }

@@ -1,4 +1,42 @@
 {
+  "prefs.behaviour.comment_submit.hint": {
+    "note": "The submit shortcut choice is saved before the feature connects composers to preferences."
+  },
+  "prefs.translation.target.empty": { "note": "No target languages are currently available." },
+  "prefs.translation.target.hint": {
+    "note": "The UI language list is not a workspace capability list."
+  },
+  "prefs.translation.target.unavailable": {
+    "note": "A previously selected language is not in the UI locale list.",
+    "args": { "code": "language code" }
+  },
+  "prefs.behaviour.pending.hint": {
+    "note": "Explains that behaviour preferences are stored for future features."
+  },
+  "prefs.translation.pending.hint": {
+    "note": "Explains that content translation is not implemented."
+  },
+  "prefs.a11y.reduce_motion.label": { "note": "Switch to reduce motion." },
+  "prefs.a11y.larger_targets.label": { "note": "Switch to enlarge pointer targets." },
+  "prefs.behaviour.default_home.label": { "note": "Label of the default home choice." },
+  "prefs.behaviour.home.inbox": { "note": "Inbox as the default home." },
+  "prefs.behaviour.home.my_issues": { "note": "My issues as the default home." },
+  "prefs.behaviour.auto_assign_create.label": { "note": "Assign created issues to oneself." },
+  "prefs.behaviour.auto_assign_start.label": { "note": "Assign started issues to oneself." },
+  "prefs.behaviour.comment_submit.label": { "note": "Label of the comment submit key choice." },
+  "prefs.behaviour.comment_submit.enter": { "note": "Submit comments with Enter." },
+  "prefs.behaviour.comment_submit.mod_enter": {
+    "note": "Submit comments with the platform modifier and Enter."
+  },
+  "prefs.behaviour.emoji.label": { "note": "Switch for conversion of emoticons into emoji." },
+  "prefs.behaviour.same_tab.label": { "note": "Switch for opening links in the same browser tab." },
+  "prefs.translation.mode.label": { "note": "Label of the automatic content translation choice." },
+  "prefs.translation.mode.off": { "note": "Do not translate content." },
+  "prefs.translation.mode.on_demand": { "note": "Translate content when requested." },
+  "prefs.translation.mode.auto": { "note": "Translate content automatically." },
+  "prefs.translation.target.label": { "note": "Target language for translated content." },
+  "prefs.translation.show_original.label": { "note": "Show original content by default." },
+  "prefs.layout.reset_sidebar": { "note": "Reset the user's sidebar layout to its default." },
   "prefs.appearance.group.look.title": {
     "note": "Heading of the group with theme, density and text size.",
     "maxLen": 20

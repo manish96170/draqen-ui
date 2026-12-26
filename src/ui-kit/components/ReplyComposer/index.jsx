@@ -89,6 +89,7 @@ function useOutgoing(props, internal, preview) {
     },
     t('common.reply.sent.message'),
     props.inputRef,
+    props.submitKey,
   );
   const shown = wanted ? (outgoing(d.text.trim()).translated ?? null) : null;
   return { d, shown, lang };
@@ -98,7 +99,8 @@ function useOutgoing(props, internal, preview) {
  * Agent reply composer: external reply or internal note, canned responses (`Picker`), macros and send-and-set-status
  * (`Menu`), merge fields (`{{customer.name}}` from `mergeContext`) and a translate-my-reply preview. Store-free:
  * libraries arrive as props, `onSend({ body, internal, status? })` may be async (a rejection keeps the draft and
- * shows an error). `Mod+Enter` sends (plain Enter is a line break and an IME-confirming Enter does nothing); the
+ * shows an error). `submitKey` selects Enter or Mod+Enter (the default); Shift+Enter inserts a line break and an
+ * IME-confirming Enter does nothing. The
  * draft survives re-renders. The leader chord (`Mod+Shift+Space` then a letter) belongs to the app's keymap: the
  * kit never imports it, so `inputRef` focuses the field and `sendMenuOpen`/`onSendMenuOpenChange` let a keymap
  * action open the send-as menu. `canned` is `{ id, title, body, shortcut? }[]`, `macros` `{ id, name }[]`,
@@ -108,7 +110,7 @@ function useOutgoing(props, internal, preview) {
  *   onMacro?: (m: { id: string, name: string }) => void, mergeContext?: Record<string, string>, fromLine?: string,
  *   canInternal?: boolean, sendOptions?: { id: string, label: string, status: string }[],
  *   translate?: (text: string) => string, translateLang?: string, inputRef?: import('react').RefObject<HTMLTextAreaElement | null>,
- *   sendMenuOpen?: boolean, onSendMenuOpenChange?: (open: boolean) => void }} ReplyComposerProps
+ *   sendMenuOpen?: boolean, onSendMenuOpenChange?: (open: boolean) => void, submitKey?: 'enter' | 'mod_enter' }} ReplyComposerProps
  * @param {ReplyComposerProps} props
  */
 export function ReplyComposer(props) {

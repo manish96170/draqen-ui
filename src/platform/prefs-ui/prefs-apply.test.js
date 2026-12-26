@@ -10,6 +10,27 @@ const snap = (/** @type {any} */ effective, /** @type {any} */ sources = {}) => 
 });
 
 describe('prefs applied to the app', () => {
+  it('applies and clears motion and target overrides immediately', async () => {
+    const client = createPrefsClient(createMemoryPrefsAdapter(), { delay: 0 });
+    await client.load();
+    const root = document.createElement('div');
+    bindPrefs({
+      client,
+      rootEl: root,
+      theme: { set() {} },
+      i18n: /** @type {any} */ ({ setFormat() {}, setLocale() {} }),
+      host: () => ({ theme: null, density: null }),
+    });
+    const save = client.set({ reduce_motion: true, larger_targets: true });
+    expect(root.getAttribute('data-motion')).toBe('reduce');
+    expect(root.style.getPropertyValue('--dq-dur-layout')).toBe('1ms');
+    expect(root.style.getPropertyValue('--dq-hit-min')).toBe('44px');
+    await save;
+    await client.set({ reduce_motion: false, larger_targets: false });
+    expect(root.getAttribute('data-motion')).toBe('system');
+    expect(root.style.getPropertyValue('--dq-dur-layout')).toBe('');
+    expect(root.style.getPropertyValue('--dq-hit-min')).toBe('');
+  });
   it('the host attributes stay in charge until the user chose', () => {
     expect(
       themeOf(/** @type {any} */ (snap({ theme: 'system' }, { theme: 'default' })), 'dark'),

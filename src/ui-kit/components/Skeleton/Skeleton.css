@@ -33,3 +33,7 @@
     animation: none;
   }
 }
+
+.dq-root[data-motion='reduce'] .dq-skeleton {
+  animation: none;
+}

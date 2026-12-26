@@ -9,8 +9,8 @@ import { useFocusAfterDelete } from './useFocusAfterDelete.js';
 /**
  * Activity thread and composer with an Internal / External (visible to the customer) switch. Store-free: the
  * parent owns `comments` and `onSubmit({ body, internal })` (may be async; a rejection keeps the draft and shows
- * an error). `Mod+Enter` sends (plain Enter is a line break, and an Enter that confirms an IME candidate does
- * nothing). The draft survives re-renders. `canInternal` false hides internal notes (a customer sees external
+ * an error). `submitKey` selects Enter or Mod+Enter (the default); Shift+Enter inserts a line break and an IME
+ * candidate confirmation never sends. The draft survives re-renders. `canInternal` false hides internal notes (a customer sees external
  * only, no switch); `customerFacing` false means internal only. `onDelete(id)` adds a delete button and keeps
  * focus in the list. Internal comments are never rendered when `canInternal` is false (the server must still not
  * send them). The composer starts internal (the safe choice) unless the app passes `defaultVisibility` (the
@@ -19,7 +19,8 @@ import { useFocusAfterDelete } from './useFocusAfterDelete.js';
  * @typedef {{ comments: { id: string, author: { id: string, name: string }, body: string, internal?: boolean,
  *   createdAt: string }[], onSubmit: (c: { body: string, internal: boolean }) => unknown, canInternal?: boolean,
  *   customerFacing?: boolean, onDelete?: (id: string) => void, renderBody?: (c: any) => import('react').ReactNode,
- *   defaultVisibility?: 'internal' | 'external', onVisibilityChange?: (v: 'internal' | 'external') => void }} CommentThreadProps
+ *   defaultVisibility?: 'internal' | 'external', onVisibilityChange?: (v: 'internal' | 'external') => void,
+ *   submitKey?: 'enter' | 'mod_enter' }} CommentThreadProps
  * @param {CommentThreadProps} props
  */
 export function CommentThread(props) {
@@ -55,6 +56,7 @@ export function CommentThread(props) {
         defaultVisibility={props.defaultVisibility}
         onVisibilityChange={props.onVisibilityChange}
         fieldRef={field}
+        submitKey={props.submitKey}
       />
     </section>
   );

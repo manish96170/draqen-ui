@@ -27,8 +27,21 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 
 ## Later slices (not in this PR)
 
-- Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`), Behaviour, Security and access (Profile via identity feature), Translation, Accessibility (reduce motion, larger targets, focus ring), Layout (reset sidebar, favourites). Their tabs show "Coming soon".
+- Remaining sections: Notifications (hosted component, `GET/PATCH /v1/me/notification-prefs`) and Security and access (Profile via identity feature). Their tabs show "Coming soon".
 - Shortcuts section and rebinding UI (`shortcut_overrides`, conflict detection, reset, single-key toggle).
 - Reduced customer version (sections limited by `memberType`) and the settings shell side nav (F26-U21 row, `ui/shell.md` 2.4).
 - Real backend (F26-U27): flip `VITE_DRAQEN_PREFS_API`, replace the mock; reflect `Idempotency-Key` and `extensions.current` as the server settles them.
 - Accent colour, pointer cursor and underline links controls (the keys are in the model; the CSS hooks are not).
+
+## Slice 2 notes and gaps
+
+- Accessibility, Behaviour, Translation and Layout load in separate chunks. High contrast reuses the Appearance setting.
+- Reduce motion applies the duration tokens and stops the fixed-duration skeleton shimmer, indeterminate progress motion and button spinner. The loading button remains visible as a static indicator.
+- Behaviour and translation choices are stored only; their respective features have not consumed them yet. CommentThread and ReplyComposer accept `submitKey`, but F05 must pass the effective preference. Translation targets use enabled UI locales as a provisional list, not the unavailable workspace-language and provider capability lists; an unknown saved code is retained as a disabled option, and the UI warns that workspace availability is unknown. Default home offers only Inbox and My issues until there is a picker for the required team, dashboard and saved-view IDs.
+- Layout reset uses the actual sidebar store.
+
+## Deferred
+
+- Screen-reader hints: F26 9.10 describes extra `aria-description` verbosity, but its `PrefsValues` schema, the user preferences data model and the API contract specify no storage key. No control is offered until the contract defines one.
+- Strong focus: the theme seam exposes width and colour, not a two-tone halo. Kit controls use incompatible focus treatments: `VirtualList.css` uses an inset shadow inside paint containment, while `SortableList.css` uses shadows for lifted and drop states. A universal halo would be clipped or overwrite state cues; a kit-wide, contrast-tested inset/outset seam is needed before offering the option. Existing stored `focus_ring` values are not altered.
+- Managing favorites and showing all hidden items: the sidebar has no favorites-management UI, and the layout store alone cannot reveal workspace-default hidden sections without user entries. Neither control is offered.

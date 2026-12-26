@@ -6,6 +6,7 @@ import { createHttpPrefsAdapter, createMemoryPrefsAdapter } from './prefs-adapte
 import { bindPrefs } from './prefs-apply.js';
 import { createPrefsClient } from './prefs-client.js';
 import { createPrefsLayoutAdapter } from './prefs-layout-adapter.js';
+import { registerLayoutStore } from './prefs-layout-store.js';
 
 /**
  * @param {{ http: import('@/platform/api/http.js').Http, rootEl: HTMLElement, theme: { set(t: string | null): void },
@@ -18,10 +19,12 @@ export async function startPrefs({ http, rootEl, theme, i18n, host }) {
   );
   const loaded = await client.load();
   const binding = bindPrefs({ client, rootEl, theme, i18n, host });
+  const layoutStore = loaded ? createLayoutStore(createPrefsLayoutAdapter(client)) : null;
+  if (layoutStore) registerLayoutStore(client, layoutStore);
   return {
     client,
     /** The sidebar store, or null when prefs could not be loaded (the sidebar keeps its memory default). */
-    layoutStore: loaded ? createLayoutStore(createPrefsLayoutAdapter(client)) : null,
+    layoutStore,
     apply: binding.apply,
     dispose() {
       binding.dispose();
