@@ -2,14 +2,14 @@
 // reducers are mounted with `store.injectReducer(key, reducer)`; the http client rides in thunk `extra`.
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { api } from '../api/rtk-base.js';
-import { createHttp } from '../api/http.js';
+import { createLazyHttp } from '../api/index.js';
 import { entitiesReducer } from './entities.js';
 import { sessionReducer } from './session.js';
 
 /**
  * @param {{ http?: import('../api/http.js').Http, preloadedState?: Record<string, unknown> }} [options]
  */
-export function createStore({ http = createHttp(), preloadedState } = {}) {
+export function createStore({ http = createLazyHttp(), preloadedState } = {}) {
   /** @type {Record<string, import('@reduxjs/toolkit').Reducer>} */
   const reducers = {
     session: sessionReducer,

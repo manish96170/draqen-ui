@@ -3,7 +3,7 @@
 import { devFeatureLoaders, features } from '@/features/index.generated.js';
 import { createBrowserHistory, createMemoryHistory } from '@/platform/router/history.js';
 import { createRouter } from '@/platform/router/router.js';
-import { createHttp } from '@/platform/api/http.js';
+import { createLazyHttp } from '@/platform';
 import { injectReducer } from '@/platform/features/inject.js';
 import { createStore } from '@/platform/store/create-store.js';
 import { PREFS_ROUTES } from '@/platform/prefs-ui/routes.js';
@@ -27,7 +27,7 @@ const requestedLocales = () => [
  * @param {HTMLElement} rootEl @param {import('@/features/auth/gate/session-service.js').SessionService} auth
  */
 export function createAppStore(rootEl, auth) {
-  const http = createHttp({
+  const http = createLazyHttp({
     getToken: auth.getToken,
     onAuthError: (e) => {
       emit(rootEl, 'draqen:auth-error', { code: e.code });

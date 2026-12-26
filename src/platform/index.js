@@ -41,6 +41,7 @@ export { loadSyncEngine } from './sync/index.js';
 export { useInstallStyles } from './shell/styles-context.js';
 export { StoreProvider, useDispatch, useEntity, useSelector } from './store/react.js';
 export { createHttp, createFetchTransport } from './api/http.js';
+export { createLazyHttp } from './api/index.js';
 export { DraqenError, isDraqenError } from './api/errors.js';
 export { createTokenProvider } from './host/host-token.js';
 export {
