@@ -66,6 +66,7 @@
   "shell.menu.workspace.settings": "Settings",
   "shell.menu.workspace.switch": "Switch workspace",
   "shell.settings.aria": "Settings",
+  "shell.settings.empty": "No settings match your search.",
   "shell.settings.group.administration": "Administration",
   "shell.settings.group.features": "Features",
   "shell.settings.group.integrations": "Integrations",

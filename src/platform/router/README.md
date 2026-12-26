@@ -20,6 +20,7 @@ Own table-driven router, about 4 KB gzip for the core (no react-router, D-F26-3)
 ## Behaviour
 
 - The previous page stays until the next chunk is loaded (or has failed); `data-dq-pending` is set on the outlet after 300 ms.
+- Routes normally remount their page when the route ID changes. A shared page component may opt in to retaining its instance across route IDs by defining a stable `viewKey` and returning the same component type from each route chunk; different component types still remount.
 - A page chunk that cannot be loaded (after one retry) commits the location with `status: 'chunk_failed'` and no page, raises `draqen:error` (`chunk_load_failed`, not fatal) and emits `draqen:navigate` as usual; `navigate()` resolves `false`. `RouteOutlet` fills the `chunk_failed` slot with the route fallback (`ErrorFallback`, Reload only: a failed chunk stays failed until the page is loaded again). Navigating elsewhere, or `revalidate()`, loads the chunk again.
 - `Link` prefetches after a 150 ms hover intent, on focus and on touchstart. Prefetch runs the route chunk and `prefetch.data`, skips routes the guard rejects, and never throws. A loaded route's `prefetch.chunks` are fetched when idle.
 - Guard hints (`can`, `entitled`, `allowedRoutes`, session, membership) come from `guardContext()`; without it everything is allowed until the engine and `me` exist.

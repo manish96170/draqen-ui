@@ -1,4 +1,5 @@
 // Navigation hints only: the API remains the authority for every settings page.
+import { isSettingsStaff } from '../prefs-ui/page/sections.js';
 export const GROUPS = [
   'personal',
   'issues',
@@ -16,7 +17,7 @@ export function resolveSettingsNav({
   memberType = session.memberType,
   query = '',
 }) {
-  const reduced = memberType === 'customer' || memberType === 'guest';
+  const reduced = !isSettingsStaff(memberType);
   const needle = query.trim().toLocaleLowerCase();
   /** @type {{ id: string, entries: any[] }[]} */
   const groups = GROUPS.map((id) => ({ id, entries: [] }));

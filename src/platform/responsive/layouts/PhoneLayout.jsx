@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback } from 'react';
 import { useT } from '@/platform/i18n/react.js';
 import { useRoute } from '@/platform/router/react.jsx';
+import { SETTINGS_PATH } from '@/platform/router/paths.js';
 import { Sidebar } from '@/platform/shell/Sidebar/Sidebar.jsx';
 import { Drawer } from '@/ui-kit/components/Drawer/index.jsx';
 import { BottomTabs } from '../BottomTabs.jsx';
@@ -49,7 +50,7 @@ export default function PhoneLayout({
       {bar ? <BottomTabs items={items} label={t('shell.tabs.aria')} /> : null}
       {commands ? (
         <Suspense fallback={null}>
-          <Menus kind="host" commands={commands} settingsTo={nav.settingsTo} />
+          <Menus kind="host" commands={commands} settingsTo={SETTINGS_PATH} />
         </Suspense>
       ) : null}
       <Drawer open={open} onOpenChange={setOpen} side="start" title={t('shell.drawer.nav.title')}>

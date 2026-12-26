@@ -9,15 +9,17 @@ import { resolveSettingsNav } from './model.js';
 import { namespaces, settingsPages } from './pages.js';
 import css from './settings.css?dq';
 
-/** @param {any} page @param {string} path */
-const isCurrent = (page, path) =>
+/** @param {any} page @param {string} path @param {string} active */
+const isCurrent = (page, path, active) =>
   page.id === 'preferences'
     ? (path === '/settings' || path.startsWith('/preferences')) &&
-      !['/preferences/notifications', '/preferences/shortcuts'].includes(path)
-    : path === page.path;
+      !['notifications', 'shortcuts'].includes(active)
+    : page.id === 'notifications' || page.id === 'shortcuts'
+      ? active === page.id
+      : path === page.path;
 
-/** @param {{ children: import('react').ReactNode }} props */
-export default function SettingsShell({ children }) {
+/** @param {{ children: import('react').ReactNode, active: string }} props */
+export default function SettingsShell({ children, active }) {
   useInstallStyles('settings-shell', css);
   useNamespaces(['prefs', ...namespaces]);
   const t = useT();
@@ -30,7 +32,14 @@ export default function SettingsShell({ children }) {
   const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
   useEffect(() => {
     const timer = setTimeout(
-      () => setCount(query ? t('shell.settings.results', { count: total }) : ''),
+      () =>
+        setCount(
+          query
+            ? total
+              ? t('shell.settings.results', { count: total })
+              : t('shell.settings.empty')
+            : '',
+        ),
       300,
     );
     return () => clearTimeout(timer);
@@ -60,7 +69,10 @@ export default function SettingsShell({ children }) {
                       {page.label} {t('shell.settings.locked')}
                     </span>
                   ) : (
-                    <Link to={page.path} aria-current={isCurrent(page, path) ? 'page' : undefined}>
+                    <Link
+                      to={page.path}
+                      aria-current={isCurrent(page, path, active) ? 'page' : undefined}
+                    >
                       {page.label}
                     </Link>
                   )}

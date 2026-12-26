@@ -24,7 +24,14 @@ globalThis.CSS ??= /** @type {any} */ ({
 
 export const opened = { count: 0 };
 const Page = () => <p>page</p>;
-const routes = ['/', '/preferences', '/preferences/account', '/admin/members'].map((path) => ({
+const routes = [
+  '/',
+  '/settings',
+  '/other',
+  '/preferences',
+  '/preferences/account',
+  '/admin/members',
+].map((path) => ({
   id: `r${path}`,
   path,
   chunk: async () => ({ default: Page }),
@@ -38,6 +45,7 @@ export const two = [
 export async function mount(
   session = {},
   host = /** @type {Record<string, unknown> | null} */ (null),
+  settingsTo = /** @type {string | undefined} */ (undefined),
 ) {
   const container = document.body.appendChild(document.createElement('draqen-app'));
   const i18n = createI18n({
@@ -82,7 +90,7 @@ export async function mount(
             <RouterProvider router={router}>
               <KeymapProvider keymap={keymap} root={container}>
                 <button data-testid="outside">outside</button>
-                <Menus kind="top" commands={commands} />
+                <Menus kind="top" commands={commands} settingsTo={settingsTo} />
                 <Menus kind="bottom" />
                 <Menus kind="help" commands={commands} />
               </KeymapProvider>

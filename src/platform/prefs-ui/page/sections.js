@@ -22,8 +22,19 @@ export const CUSTOMER_SECTION_IDS = Object.freeze([
   'accessibility',
 ]);
 
+// `member` and `admin` are current mock-provider aliases; the API contract uses `internal`.
+/** @param {string | null | undefined} memberType */
+export const isSettingsStaff = (memberType) =>
+  ['internal', 'member', 'admin', 'staff'].includes(memberType ?? '');
+
 /** @param {string | null | undefined} memberType */
 export const sectionsFor = (memberType) =>
-  memberType === 'customer' || memberType === 'guest'
-    ? SECTIONS.filter((section) => CUSTOMER_SECTION_IDS.includes(section.id))
-    : SECTIONS;
+  isSettingsStaff(memberType)
+    ? SECTIONS
+    : SECTIONS.filter((section) => CUSTOMER_SECTION_IDS.includes(section.id));
+
+/** @param {string | undefined} section @param {string | null | undefined} memberType */
+export const effectiveSection = (section, memberType) =>
+  section && sectionsFor(memberType).some((item) => item.id === section)
+    ? section
+    : DEFAULT_SECTION;

@@ -1,5 +1,8 @@
 {
   "shell.settings.aria": { "note": "Accessible name of the settings navigation." },
+  "shell.settings.empty": {
+    "note": "Visible and politely announced when the settings search matches nothing."
+  },
   "shell.settings.search": { "note": "Label for filtering settings navigation." },
   "shell.settings.results": {
     "note": "Number of settings after filtering.",

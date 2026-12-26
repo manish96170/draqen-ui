@@ -24,4 +24,17 @@ describe('customer preferences', () => {
       expect(scope.textContent).toContain('Language');
     },
   );
+
+  it.each([null, 'unrecognised'])('does not expose staff tabs for %s', async (memberType) => {
+    const { scope } = await mountPrefs({
+      memberType,
+      path: '/preferences/shortcuts',
+      shadow: true,
+    });
+    await vi.waitFor(() => expect(scope.querySelectorAll('[role=tab]')).toHaveLength(4));
+    expect(scope.querySelector('.dq-settings [aria-current=page]')?.textContent).toBe(
+      'Preferences',
+    );
+    expect(scope.textContent).not.toContain('Behaviour');
+  });
 });

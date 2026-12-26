@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveSettingsNav } from './model.js';
+import { sectionsFor } from '../prefs-ui/page/sections.js';
 
 const pages = [
   { id: 'preferences', path: '/preferences', label: 'Preferences', group: 'personal' },
@@ -19,7 +20,10 @@ const ids = (groups) => groups.flatMap((g) => g.entries.map((e) => e.id));
 
 describe('resolveSettingsNav', () => {
   it('filters permissions, marks entitlements and places unclassified pages under Administration', () => {
-    const groups = resolveSettingsNav({ pages, session: { permissions: [], entitlements: [] } });
+    const groups = resolveSettingsNav({
+      pages,
+      session: { memberType: 'internal', permissions: [], entitlements: [] },
+    });
     expect(ids(groups)).toEqual(['preferences', 'notifications', 'paid', 'orphan']);
     expect(groups.find((g) => g.id === 'features')?.entries[0].locked).toBe(true);
     expect(groups.find((g) => g.id === 'administration')?.entries[0].id).toBe('orphan');
@@ -32,4 +36,25 @@ describe('resolveSettingsNav', () => {
     ]);
     expect(ids(resolveSettingsNav({ pages, session, query: 'PREF' }))).toEqual(['preferences']);
   });
+  it.each([null, undefined, 'unknown', 'guest'])(
+    'fails closed for member type %s',
+    (memberType) => {
+      expect(sectionsFor(memberType).map((s) => s.id)).toEqual([
+        'appearance',
+        'notifications',
+        'translation',
+        'accessibility',
+      ]);
+      expect(ids(resolveSettingsNav({ pages, memberType }))).toEqual([
+        'preferences',
+        'notifications',
+      ]);
+    },
+  );
+  it.each(['internal', 'member', 'admin', 'staff'])(
+    'retains staff sections for %s',
+    (memberType) => {
+      expect(sectionsFor(memberType)).toHaveLength(8);
+    },
+  );
 });

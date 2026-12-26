@@ -68,9 +68,12 @@ describe('buildNav', () => {
     expect(buildNav([quiet, beta, alpha]).namespaces).toEqual(['alpha', 'beta', 'beta_extra']);
   });
 
-  it('points the settings slot at the first linkable settings page', () => {
-    expect(buildNav([alpha]).settingsTo).toBe('/alpha');
-    expect(buildNav([beta]).settingsTo).toBeNull();
+  it('points the settings slot at the settings shell', () => {
+    expect(buildNav([alpha]).settingsTo).toBe('/settings');
+    expect(buildNav([beta]).settingsTo).toBe('/settings');
+  });
+  it('never selects a feature settings route as the shell destination', () => {
+    expect(buildNav([alpha]).settingsTo).toBe('/settings');
   });
 
   it('throws on a registry conflict instead of rendering a partial nav', () => {

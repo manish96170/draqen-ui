@@ -22,6 +22,7 @@ import { PREFS_ROUTES } from '../routes.js';
 import { createStore } from '@/platform/store/create-store.js';
 import { StoreProvider } from '@/platform/store/react.js';
 import { sessionReady } from '@/platform/store/session.js';
+import { BreakpointContext } from '@/platform/responsive/useBreakpoint.js';
 
 /** @type {any} */ (globalThis).IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.CSS ??= /** @type {any} */ ({
@@ -45,7 +46,7 @@ function ClientSlot({ initial, children }) {
 export const wait = (ms = 10) =>
   act(async () => void (await new Promise((r) => setTimeout(r, ms))));
 
-/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number, late?: boolean, memberType?: string, keymap?: import('@/platform/keymap/keymap.js').Keymap }} [o] */
+/** Mounts the page at `path`, in a shadow root when `shadow` (the embedded mode). @param {{ path?: string, adapter?: any, shadow?: boolean, delay?: number, late?: boolean, memberType?: string | null, bp?: 'phone' | 'desktop', keymap?: import('@/platform/keymap/keymap.js').Keymap }} [o] */
 export async function mountPrefs({
   path = '/preferences',
   adapter,
@@ -53,6 +54,7 @@ export async function mountPrefs({
   delay = 0,
   late = false,
   memberType = 'staff',
+  bp = 'desktop',
   keymap,
 } = {}) {
   const store = createStore();
@@ -85,15 +87,17 @@ export async function mountPrefs({
         <I18nProvider i18n={i18n}>
           <StoreProvider store={store}>
             <RouterProvider router={router}>
-              <ClientSlot initial={late ? null : client}>
-                {keymap ? (
-                  <KeymapProvider keymap={keymap} root={mount}>
+              <BreakpointContext.Provider value={{ get: () => bp, subscribe: () => () => {} }}>
+                <ClientSlot initial={late ? null : client}>
+                  {keymap ? (
+                    <KeymapProvider keymap={keymap} root={mount}>
+                      <Outlet />
+                    </KeymapProvider>
+                  ) : (
                     <Outlet />
-                  </KeymapProvider>
-                ) : (
-                  <Outlet />
-                )}
-              </ClientSlot>
+                  )}
+                </ClientSlot>
+              </BreakpointContext.Provider>
             </RouterProvider>
           </StoreProvider>
         </I18nProvider>
