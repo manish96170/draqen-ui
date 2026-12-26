@@ -4,13 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { click, press } from '@/ui-kit/test/overlay.testkit.jsx';
 import { createMemoryPrefsAdapter } from '../prefs-adapters.js';
 import { mountPrefs, wait } from './prefs.testkit.jsx';
-import { showHidden } from './layout-actions.js';
 
 describe('additional preferences sections', () => {
   it('saves an accessibility switch from within a shadow root', async () => {
     const m = await mountPrefs({ path: '/preferences/accessibility', shadow: true });
     await wait(50);
     await vi.waitFor(() => expect(m.scope.textContent).toContain('Reduce motion'));
+    expect(m.scope.textContent).not.toContain('Extra screen-reader hints');
+    expect(m.scope.textContent).not.toContain('Focus ring');
     const label = [...m.scope.querySelectorAll('label')].find((e) =>
       e.textContent?.includes('Reduce motion'),
     );
@@ -50,6 +51,8 @@ describe('additional preferences sections', () => {
     const m = await mountPrefs({ path: '/preferences/layout', adapter, shadow: true });
     await wait(50);
     await vi.waitFor(() => expect(m.scope.textContent).toContain('Reset sidebar layout'));
+    expect(m.scope.textContent).not.toContain('Show hidden items');
+    expect(m.scope.textContent).not.toContain('Manage favorites');
     const button = [...m.scope.querySelectorAll('button')].find(
       (b) => b.textContent === 'Reset sidebar layout',
     );
@@ -77,33 +80,5 @@ describe('additional preferences sections', () => {
     });
     expect(m.layoutStore.get()).toBeNull();
     expect(m.mem.state.values.shell_layout).toBeNull();
-  });
-
-  it('shows hidden entries while preserving order and team state', () => {
-    const layout = {
-      v: 1,
-      sidebar: {
-        width: 250,
-        sections: [
-          { id: 'personal', hidden: true, items: ['a'], hidden_items: ['a'] },
-          { id: 'teams', items: { t: { collapsed: true, hidden_children: ['b'] } } },
-        ],
-      },
-    };
-    expect(showHidden(layout)).toEqual({
-      v: 1,
-      sidebar: {
-        width: 250,
-        sections: [
-          { id: 'personal', hidden: false, items: ['a'], hidden_items: [] },
-          {
-            id: 'teams',
-            hidden: false,
-            hidden_items: [],
-            items: { t: { collapsed: true, hidden_children: [] } },
-          },
-        ],
-      },
-    });
   });
 });

@@ -36,6 +36,12 @@ Data layer, mock `/v1/me/prefs` route, sidebar customise persisted through the c
 ## Slice 2 notes and gaps
 
 - Accessibility, Behaviour, Translation and Layout load in separate chunks. High contrast reuses the Appearance setting.
-- Motion changes the existing duration tokens; fixed-duration animations such as the skeleton shimmer do not yet follow the app preference. Strong focus changes the existing width token to 3 px, but the design's two-tone ring is not implemented. The contract and data model have no screen-reader-hints preference, so that setting is not offered.
+- Reduce motion applies the duration tokens and stops the fixed-duration skeleton shimmer, indeterminate progress motion and button spinner. The loading button remains visible as a static indicator.
 - Behaviour and translation choices are stored only; their respective features have not consumed them yet. Translation targets use the enabled UI locale set, not workspace translation capabilities. Default home offers only Inbox and My issues until there is a picker for the required team, dashboard and saved-view IDs.
-- Layout reset uses the actual sidebar store. Show hidden clears user overrides for sections present in the layout; it cannot reveal workspace-default hidden sections that have no user entry. Favorites management is not yet supported by the sidebar.
+- Layout reset uses the actual sidebar store.
+
+## Deferred
+
+- Screen-reader hints: F26 9.10 describes extra `aria-description` verbosity, but its `PrefsValues` schema, the user preferences data model and the API contract specify no storage key. No control is offered until the contract defines one.
+- Strong focus: the theme seam exposes width and colour, not a two-tone halo. Kit controls use incompatible focus treatments: `VirtualList.css` uses an inset shadow inside paint containment, while `SortableList.css` uses shadows for lifted and drop states. A universal halo would be clipped or overwrite state cues; a kit-wide, contrast-tested inset/outset seam is needed before offering the option. Existing stored `focus_ring` values are not altered.
+- Managing favorites and showing all hidden items: the sidebar has no favorites-management UI, and the layout store alone cannot reveal workspace-default hidden sections without user entries. Neither control is offered.

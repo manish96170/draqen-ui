@@ -28,7 +28,6 @@ export const densityOf = (s, host) =>
 function applyFlags(rootEl, s) {
   const step = chosen(s, 'font_size');
   applyTextScale(rootEl, isTextScaleStep(step) ? step : DEFAULT_TEXT_SCALE);
-  rootEl.style.setProperty('--dq-focus-width', s.effective.focus_ring === 'strong' ? '3px' : '2px');
   if (s.effective.larger_targets === true) rootEl.style.setProperty('--dq-hit-min', '44px');
   else rootEl.style.removeProperty('--dq-hit-min');
   const reduce = s.effective.reduce_motion === true;

@@ -55,3 +55,9 @@
     animation: none;
   }
 }
+
+.dq-root[data-motion='reduce'] .dq-progress__bar[data-indeterminate] {
+  width: 100%;
+  opacity: 0.45;
+  animation: none;
+}

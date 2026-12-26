@@ -10,7 +10,7 @@ const snap = (/** @type {any} */ effective, /** @type {any} */ sources = {}) => 
 });
 
 describe('prefs applied to the app', () => {
-  it('applies and clears motion, target and focus overrides immediately', async () => {
+  it('applies and clears motion and target overrides immediately', async () => {
     const client = createPrefsClient(createMemoryPrefsAdapter(), { delay: 0 });
     await client.load();
     const root = document.createElement('div');
@@ -21,17 +21,15 @@ describe('prefs applied to the app', () => {
       i18n: /** @type {any} */ ({ setFormat() {}, setLocale() {} }),
       host: () => ({ theme: null, density: null }),
     });
-    const save = client.set({ reduce_motion: true, larger_targets: true, focus_ring: 'strong' });
+    const save = client.set({ reduce_motion: true, larger_targets: true });
     expect(root.getAttribute('data-motion')).toBe('reduce');
     expect(root.style.getPropertyValue('--dq-dur-layout')).toBe('1ms');
     expect(root.style.getPropertyValue('--dq-hit-min')).toBe('44px');
-    expect(root.style.getPropertyValue('--dq-focus-width')).toBe('3px');
     await save;
-    await client.set({ reduce_motion: false, larger_targets: false, focus_ring: 'default' });
+    await client.set({ reduce_motion: false, larger_targets: false });
     expect(root.getAttribute('data-motion')).toBe('system');
     expect(root.style.getPropertyValue('--dq-dur-layout')).toBe('');
     expect(root.style.getPropertyValue('--dq-hit-min')).toBe('');
-    expect(root.style.getPropertyValue('--dq-focus-width')).toBe('2px');
   });
   it('the host attributes stay in charge until the user chose', () => {
     expect(

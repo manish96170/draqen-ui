@@ -203,3 +203,12 @@
     outline-color: Highlight;
   }
 }
+
+.dq-root[data-motion='reduce'] .dq-button__spin {
+  opacity: 1;
+  animation: none;
+}
+
+.dq-root[data-motion='reduce'] .dq-button[data-pressed] {
+  transform: none;
+}

@@ -1,7 +1,4 @@
 {
-  "prefs.a11y.screen_reader.unavailable": {
-    "note": "Explains that extra screen-reader hints are not implemented."
-  },
   "prefs.behaviour.pending.hint": {
     "note": "Explains that behaviour preferences are stored for future features."
   },
@@ -10,9 +7,6 @@
   },
   "prefs.a11y.reduce_motion.label": { "note": "Switch to reduce motion." },
   "prefs.a11y.larger_targets.label": { "note": "Switch to enlarge pointer targets." },
-  "prefs.a11y.focus_ring.label": { "note": "Label of the focus ring style choice." },
-  "prefs.a11y.focus_ring.default": { "note": "Default focus ring style." },
-  "prefs.a11y.focus_ring.strong": { "note": "Stronger focus ring style." },
   "prefs.behaviour.default_home.label": { "note": "Label of the default home choice." },
   "prefs.behaviour.home.inbox": { "note": "Inbox as the default home." },
   "prefs.behaviour.home.my_issues": { "note": "My issues as the default home." },
@@ -32,8 +26,6 @@
   "prefs.translation.target.label": { "note": "Target language for translated content." },
   "prefs.translation.show_original.label": { "note": "Show original content by default." },
   "prefs.layout.reset_sidebar": { "note": "Reset the user's sidebar layout to its default." },
-  "prefs.layout.reset_hidden": { "note": "Show items hidden by the user in the sidebar." },
-  "prefs.layout.favorites.unavailable": { "note": "Favorites management is not implemented." },
   "prefs.appearance.group.look.title": {
     "note": "Heading of the group with theme, density and text size.",
     "maxLen": 20
