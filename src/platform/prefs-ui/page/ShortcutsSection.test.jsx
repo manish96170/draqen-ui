@@ -113,6 +113,18 @@ describe('Shortcuts section', () => {
     m.stop();
   });
 
+  it('loads the virtualized list for a large group', async () => {
+    const m = await setup();
+    act(() => {
+      m.keymap.define(
+        Array.from({ length: 61 }, (_, i) => ({ id: `virtual.${i}`, keys: [], group: 'general' })),
+      );
+    });
+    await vi.waitFor(() => expect(m.scope.querySelector('.dq-vl[role=list]')).not.toBeNull());
+    expect(m.scope.querySelector('.dq-vl[aria-label="General"]')).not.toBeNull();
+    m.stop();
+  }, 15_000);
+
   it('rejects an invalid JSON import without applying part of it', async () => {
     const m = await setup();
     const input = /** @type {HTMLInputElement} */ (m.scope.querySelector('input[type=file]'));
