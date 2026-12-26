@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { useRoute } from '@/platform/router/react.jsx';
 import { useT } from '@/platform/i18n/react.js';
+import { useHistoryStatus } from '../history-context.jsx';
 
 // Same lazy chunk as the sidebar menus (one import, one chunk): the help button appears after the first render.
 const Menus = lazy(() => import('@/platform/menus/Menus.jsx'));
@@ -22,6 +23,14 @@ const MenuIcon = () => (
 export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, commands, children }) {
   const t = useT();
   const { title } = useRoute();
+  const store = useHistoryStatus();
+  const placeholder = (
+    <span
+      className="dq-history-wait"
+      data-error={store === null ? '' : undefined}
+      aria-hidden="true"
+    />
+  );
   return (
     <header data-dq-slot="header">
       {/* biome-ignore lint/a11y/useValidAnchor: skip link moves focus to the main landmark */}
@@ -48,9 +57,7 @@ export function TopBar({ navId, navOpen, onToggleNav, onSkip, toggleRef, command
       >
         <MenuIcon />
       </button>
-      <Suspense fallback={null}>
-        <NavHistory />
-      </Suspense>
+      <Suspense fallback={placeholder}>{store ? <NavHistory /> : placeholder}</Suspense>
       <p className="dq-topbar-title">{title || t('shell.topbar.title.default')}</p>
       <div className="dq-topbar-end" data-dq-slot-content="topbar">
         {commands ? (

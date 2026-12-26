@@ -6,12 +6,15 @@
     "limit": "6 kB"
   },
   {
-    "name": "first load: entry + core + boot + i18n bindings (hard budget 180 KB, F26 9.15)",
+    "name": "first load: entry + core + boot + i18n bindings + startup HTTP, history and chord hint (hard budget 180 KB, F26 9.15)",
     "path": [
       "dist/draqen-ui.js",
       "dist/chunks/core-*.js",
       "dist/chunks/boot-*.js",
-      "dist/chunks/react-*.js"
+      "dist/chunks/react-*.js",
+      "dist/chunks/http-*.js",
+      "dist/chunks/history-store-*.js",
+      "dist/chunks/ChordHint-*.js"
     ],
     "gzip": true,
     "limit": "180 kB"
@@ -23,7 +26,7 @@
     "limit": "102 kB"
   },
   {
-    "name": "boot chunk (shell, providers, CSS, router, store, http, i18n bindings)",
+    "name": "boot chunk (shell, providers, CSS, router, store, i18n bindings)",
     "path": "dist/chunks/boot-*.js",
     "gzip": true,
     "limit": "32 kB"

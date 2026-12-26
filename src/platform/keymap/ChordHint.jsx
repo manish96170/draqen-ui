@@ -26,3 +26,5 @@ export function ChordHint() {
     </div>
   );
 }
+
+export default ChordHint;

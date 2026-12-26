@@ -6,11 +6,14 @@ import { mockApi, mockPort } from './tools/mock-server/vite-plugin.mjs';
 
 // Vite never strips whitespace from ES library output (and its own transpile step runs before any
 // input-plugin renderChunk); an OUTPUT plugin runs last, so shipped chunks and the size budget are honest.
+/** @returns {import('rollup').OutputPlugin} */
 const stripWhitespace = () => ({
   name: 'dq-strip-whitespace',
   async renderChunk(code, chunk) {
     const out = await transformWithEsbuild(code, chunk.fileName, {
       minifyWhitespace: true,
+      minifyIdentifiers: chunk.name === 'boot',
+      minifySyntax: chunk.name === 'boot',
       sourcemap: true,
     });
     return { code: out.code, map: out.map };
@@ -19,6 +22,7 @@ const stripWhitespace = () => ({
 
 // The sync engine (F26 9.15 `engine` chunk) has no importer yet: until F26-U11 imports it, emit it as an extra
 // entry, so the lazy chunk is built, hashed and measured by `size-limit` like the rest.
+/** @returns {import('vite').Plugin} */
 const emitEngine = () => ({
   name: 'dq-emit-engine',
   buildStart() {
@@ -27,6 +31,7 @@ const emitEngine = () => ({
 });
 
 // The reorder kit (F26-U45) is consumed by later features only: emit it as a lazy entry until a feature imports it.
+/** @returns {import('vite').Plugin} */
 const emitDnd = () => ({
   name: 'dq-emit-dnd',
   buildStart() {
@@ -35,6 +40,7 @@ const emitDnd = () => ({
 });
 
 // platform/sanitize (F26-U42) is lazy by design (boot has no headroom): emit it as an entry until a render site imports it.
+/** @returns {import('vite').Plugin} */
 const emitSanitize = () => ({
   name: 'dq-emit-sanitize',
   buildStart() {
@@ -44,6 +50,17 @@ const emitSanitize = () => ({
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
+// A retry must not reuse a failed dependency URL from the original history module graph.
+/** @returns {import('vite').Plugin} */
+const retryHistory = () => ({
+  name: 'dq-history-retry',
+  enforce: 'pre',
+  async resolveId(source, importer) {
+    if (source === './history-replay.js' && importer?.endsWith('/history-store.js?retry'))
+      return this.resolve('./history-replay.js?retry', importer, { skipSelf: true });
+  },
+});
+
 // Modes: default = library build (dist/draqen-ui.js, ES modules, chunk plan in F26 9.15);
 // `standalone` = index.html host page; `dev` = dev server with the host harness (dev/host-demo.html).
 export default defineConfig(({ mode, command }) => {
@@ -51,6 +68,7 @@ export default defineConfig(({ mode, command }) => {
   return {
     plugins: [
       dqCss(),
+      retryHistory(),
       react(),
       mockApi(),
       ...(standalone ? [] : [emitEngine(), emitDnd(), emitSanitize()]),

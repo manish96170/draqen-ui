@@ -1,24 +1,35 @@
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
 import { useRouter } from '@/platform/router/react.jsx';
-import { createHistoryStore } from './history-store.js';
+import { recordHistory } from './history-recorder.js';
 
-/** @typedef {ReturnType<typeof createHistoryStore>} HistoryStoreApi */
-const Ctx = createContext(/** @type {HistoryStoreApi | null} */ (null));
+/** @typedef {ReturnType<typeof import('./history-store.js').createHistoryStore>} HistoryStoreApi */
+const Ctx = createContext(/** @type {HistoryStoreApi | null | undefined} */ (undefined));
 
 /**
- * Owns the navigation history of one app element: it records from the first render of the shell, whichever layout
- * is shown. `kv` is the persistence of the recents (memory-only until the engine exposes its `kv` store).
+ * Record immediately, while the history implementation loads; the controls already load lazily.
  * @param {{ kv?: import('./history-store.js').Kv, children?: import('react').ReactNode }} props
  */
 export function HistoryProvider({ kv, children }) {
   const router = useRouter();
-  const store = useMemo(() => createHistoryStore({ router, kv }), [router, kv]);
-  useEffect(() => store.start(), [store]);
-  return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
+  const [entry, setEntry] = useState(
+    /** @type {{ router: typeof router, kv: typeof kv, store: HistoryStoreApi | null } | null} */ (
+      null
+    ),
+  );
+  useEffect(
+    () => recordHistory(router, kv, (store) => setEntry({ router, kv, store })),
+    [router, kv],
+  );
+  return (
+    <Ctx.Provider value={entry?.router === router && entry.kv === kv ? entry.store : undefined}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
-/** @returns {HistoryStoreApi | null} null outside a provider (the history controls then stay out of the top bar) */
-export const useHistoryStore = () => useContext(Ctx);
+export const useHistoryStatus = () => useContext(Ctx);
+/** @returns {HistoryStoreApi | null} null outside a provider */
+export const useHistoryStore = () => useHistoryStatus() ?? null;
 
 /** @param {HistoryStoreApi} store */
 export const useHistorySnapshot = (store) =>

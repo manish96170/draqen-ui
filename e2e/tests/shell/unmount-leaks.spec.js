@@ -10,8 +10,9 @@ for (const mount of ['shadow', 'light']) {
     await expect(page.getByTestId('probe-open')).toBeVisible();
     const snapshot = () =>
       page.evaluate(() => ({
-        // Decorative icons (svg[aria-hidden]) are static markup, not marks left by a dialog.
-        marked: [...document.querySelectorAll('[inert], [aria-hidden]:not(svg)')].map(
+        // Decorative icons (svg[aria-hidden]) and empty reserved slots (e.g. the history placeholder while its chunk loads)
+        // are static markup, not marks left by a dialog: those marks sit on non-empty siblings.
+        marked: [...document.querySelectorAll('[inert], [aria-hidden]:not(svg):not(:empty)')].map(
           (n) => n.id || n.nodeName,
         ),
         htmlStyle: document.documentElement.getAttribute('style') ?? '',

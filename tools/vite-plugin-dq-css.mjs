@@ -10,6 +10,14 @@ const SUFFIX = '.js';
 const minify = async (css, file) =>
   (await transformWithEsbuild(css, file, { loader: 'css', minify: true })).code.trim();
 
+/** @param {Record<string, string>} out */
+export function serializeVariants(out) {
+  // Share the identical light CSS and expand repeated priority markers before either variant is used.
+  if (!out.plain.includes('\u0001') && out.layered === `@layer dq{${out.plain}}`)
+    return `const plain = ${JSON.stringify(out.plain.replaceAll('!important', '\u0001'))}.replaceAll('\\u0001', '!important'); export default { shadow: ${JSON.stringify(out.shadow)}, layered: '@layer dq{' + plain + '}', plain };`;
+  return `export default ${JSON.stringify(out)};`;
+}
+
 /** @returns {import('vite').Plugin} */
 export function dqCss() {
   return {
@@ -28,7 +36,7 @@ export function dqCss() {
       /** @type {Record<string, string>} */
       const out = {};
       for (const [k, v] of Object.entries(variants)) out[k] = await minify(v, file);
-      return `export default ${JSON.stringify(out)};`;
+      return serializeVariants(out);
     },
   };
 }

@@ -24,6 +24,14 @@ function kindOfStatus(status) {
 
 /** A chunk that failed once stays failed (React.lazy caches the rejection): only a reload helps. @param {unknown} error @returns {ErrorInfo} */
 export function classifyError(error) {
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'chunk_load_failed')
+    return {
+      kind: 'chunk',
+      code: 'chunk_load_failed',
+      status: 0,
+      requestId: null,
+      retryable: false,
+    };
   if (isDraqenError(error)) {
     const kind = kindOfStatus(error.status);
     const retryable = kind !== 'unauthenticated' && kind !== 'forbidden' && kind !== 'not_found';
