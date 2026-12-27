@@ -1,0 +1,31 @@
+.dq-section-card {
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+}
+.dq-section-card__head,
+.dq-section-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--dq-gap);
+  padding: var(--dq-space-5);
+}
+.dq-section-card__head h2,
+.dq-section-card__head h3,
+.dq-section-card__head h4 {
+  margin: 0;
+}
+.dq-section-card__head p {
+  margin: var(--dq-space-2) 0 0;
+  color: var(--dq-text-secondary);
+}
+.dq-section-card__body {
+  padding: var(--dq-space-5);
+}
+.dq-section-card__foot {
+  border-block-start: var(--dq-border-width) solid var(--dq-border-default);
+}

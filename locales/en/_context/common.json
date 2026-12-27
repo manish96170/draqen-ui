@@ -1,4 +1,28 @@
 {
+  "common.setting.source.label": {
+    "note": "Badge for the setting's inheritance state.",
+    "args": { "source": "inherited, overridden or locked" }
+  },
+  "common.setting.managed.label": { "note": "Default explanation shown beside a locked setting." },
+  "common.setting.reset.label": {
+    "note": "Button that requests resetting a setting to the inherited value."
+  },
+  "common.setting.reset_action.label": {
+    "note": "Accessible name of the reset button.",
+    "args": { "label": "translated setting name" }
+  },
+  "common.setting.reset_requested.label": {
+    "note": "Polite confirmation that the reset was requested, not necessarily saved.",
+    "args": { "label": "translated setting name" }
+  },
+  "common.setting.plan.label": {
+    "note": "Plan required for an unavailable feature.",
+    "args": { "plan": "translated plan name" }
+  },
+  "common.setting.unavailable.label": { "note": "Default label for a permission-gated action." },
+  "common.setting.no_permission.label": { "note": "Explanation for a permission-gated action." },
+  "common.setting.on.label": { "note": "Effective value of a locked switch that is on." },
+  "common.setting.off.label": { "note": "Effective value of a locked switch that is off." },
   "common.board.column.label": {
     "note": "Accessible name of one board column: its title and how many cards it holds.",
     "args": {
