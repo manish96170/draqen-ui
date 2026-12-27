@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useT } from '@/platform/i18n/react.js';
+import { hasCapability } from '../../primitives/capabilities.js';
 import { useKitStyles } from '../../primitives/use-kit-styles.js';
 import css from './PermissionGate.css?dq';
 
@@ -18,14 +19,7 @@ export function PermissionGate({
   useKitStyles('permission-gate', css);
   const t = useT();
   const id = useId();
-  if (
-    typeof perm === 'string' &&
-    perm &&
-    Array.isArray(permissions) &&
-    permissions.every((item) => typeof item === 'string') &&
-    permissions.includes(perm)
-  )
-    return children;
+  if (hasCapability(permissions, perm)) return children;
   if (mode === 'replace') return fallback;
   if (mode !== 'disable') return null;
   return (

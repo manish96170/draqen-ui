@@ -3,6 +3,10 @@
     "note": "Badge for the setting's inheritance state.",
     "args": { "source": "inherited, overridden or locked" }
   },
+  "common.setting.source_origin.label": {
+    "note": "A setting source badge with the name of the source that set it.",
+    "args": { "label": "translated inheritance state", "from": "translated source name" }
+  },
   "common.setting.managed.label": { "note": "Default explanation shown beside a locked setting." },
   "common.setting.reset.label": {
     "note": "Button that requests resetting a setting to the inherited value."

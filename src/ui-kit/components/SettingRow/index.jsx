@@ -13,24 +13,35 @@ export function SettingRow(props) {
   useKitStyles('setting-row', css);
   const t = useT();
   const id = useId();
-  const control = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const [announcement, announce] = useState('');
-  const reset = () => {
+  const pendingFocus = useRef(false);
+  const [request, setRequest] = useState(0);
+  // Reattach after each commit so the queried control is the one currently rendered.
+  const control = (/** @type {HTMLDivElement | null} */ element) => {
+    if (!element || !pendingFocus.current) return;
+    pendingFocus.current = false;
     const target = /** @type {HTMLElement | null | undefined} */ (
-      control.current?.querySelector(
+      element.querySelector(
         'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), [tabindex="0"]',
       )
     );
     target?.focus();
-    props.onReset?.();
-    announce(t('common.setting.reset_requested.label', { label: props.label }));
   };
+  const reset = () => {
+    pendingFocus.current = true;
+    props.onReset?.();
+    setRequest((count) => count + 1);
+  };
+  // The invisible joiner changes the live-region text on every repeated request.
+  const announcement = request
+    ? t('common.setting.reset_requested.label', { label: props.label }) +
+      (request % 2 === 0 ? '\u2060' : '')
+    : '';
   return (
     <RowContent props={props} id={id} control={control} reset={reset} announcement={announcement} />
   );
 }
 
-/** @param {{ props: SettingRowProps, id: string, control: import('react').RefObject<HTMLDivElement | null>,
+/** @param {{ props: SettingRowProps, id: string, control: import('react').RefCallback<HTMLDivElement>,
  * reset: () => void, announcement: string }} args */
 function RowContent({ props, id, control, reset, announcement }) {
   const { label, hint, children, lockedRole, checked, effectiveValue } = props;

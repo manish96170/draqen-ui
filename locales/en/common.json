@@ -87,6 +87,7 @@
   "common.setting.reset_action.label": "Reset to inherited: {label}",
   "common.setting.reset_requested.label": "Reset requested for {label}.",
   "common.setting.source.label": "{source, select, inherited {Inherited} overridden {Overridden} locked {Locked} other {Locked}}",
+  "common.setting.source_origin.label": "{label} · {from}",
   "common.setting.unavailable.label": "Unavailable",
   "common.sla.announce.label": "SLA status: {state}",
   "common.sla.at_risk.label": "At risk",

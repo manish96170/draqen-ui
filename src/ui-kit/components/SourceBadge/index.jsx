@@ -11,5 +11,11 @@ export function SourceBadge({ source = 'inherited', from, text }) {
     { inherited: 'neutral', overridden: 'accent', locked: 'warning' }[state]
   );
   const label = text ?? t('common.setting.source.label', { source: state });
-  return <Chip label={from ? `${label} · ${from}` : label} icon={icon} tone={tone} />;
+  return (
+    <Chip
+      label={from ? t('common.setting.source_origin.label', { label, from }) : label}
+      icon={icon}
+      tone={tone}
+    />
+  );
 }

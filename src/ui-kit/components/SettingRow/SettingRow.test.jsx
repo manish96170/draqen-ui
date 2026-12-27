@@ -30,3 +30,40 @@ it('restores focus to the control when reset disappears', async () => {
     [],
   );
 });
+
+function ReplacingExample() {
+  const [overridden, setOverridden] = useState(true);
+  return (
+    <SettingRow
+      label="Theme"
+      source={overridden ? 'overridden' : 'inherited'}
+      onReset={() => setOverridden(false)}
+    >
+      <input key={String(overridden)} aria-label="Theme" />
+    </SettingRow>
+  );
+}
+it('focuses the replacement control after reset renders it', async () => {
+  const root = await mountShadow(<ReplacingExample />);
+  const old = root.querySelector('input');
+  const button = /** @type {HTMLButtonElement} */ (root.querySelector('button'));
+  button.focus();
+  click(button);
+  expect(root.querySelector('input')).not.toBe(old);
+  expect(root.activeElement).toBe(root.querySelector('input'));
+});
+
+it('updates the live region again for consecutive identical reset requests', async () => {
+  const root = await mountShadow(
+    <SettingRow label="Theme" source="overridden" onReset={() => {}}>
+      <input aria-label="Theme" />
+    </SettingRow>,
+  );
+  const status = /** @type {HTMLElement} */ (root.querySelector('[role="status"]'));
+  const button = /** @type {HTMLButtonElement} */ (root.querySelector('button'));
+  click(button);
+  const first = status.textContent;
+  click(button);
+  expect(status.textContent).not.toBe(first);
+  expect(status.textContent).toContain('Reset requested for Theme');
+});
