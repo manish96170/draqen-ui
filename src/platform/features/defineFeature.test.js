@@ -27,6 +27,20 @@ describe('defineFeature', () => {
     expect(example.dev).toBe(true);
   });
 
+  it('accepts optional settings groups and rejects unknown groups', () => {
+    const page = { id: 'a.p', route: 'a.home', titleKey: 'a.page.title' };
+    expect(
+      defineFeature({ ...base, settingsPages: [page] }).settingsPages[0].group,
+    ).toBeUndefined();
+    expect(
+      defineFeature({ ...base, settingsPages: [{ ...page, group: 'issues' }] }).settingsPages[0]
+        .group,
+    ).toBe('issues');
+    expect(() =>
+      defineFeature({ ...base, settingsPages: [{ ...page, group: 'unknown' }] }),
+    ).toThrow('settingsPages[0].group');
+  });
+
   /** @type {[string, any, string][]} */
   const bad = [
     ['not an object', null, 'must be an object'],

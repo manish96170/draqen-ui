@@ -9,7 +9,8 @@
     "args": { "count": "number of results" }
   },
   "shell.settings.locked": {
-    "note": "Indicates a settings page requires an upgrade; the required plan is not yet known."
+    "note": "A disabled settings entry requiring an upgrade; the required plan is not yet known.",
+    "args": { "name": "translated settings page name" }
   },
   "shell.settings.group.personal": { "note": "Personal settings group heading." },
   "shell.settings.group.issues": { "note": "Issue settings group heading." },

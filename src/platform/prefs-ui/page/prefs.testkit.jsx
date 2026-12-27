@@ -110,6 +110,7 @@ export async function mountPrefs({
   });
   return {
     scope,
+    store,
     mem,
     client,
     router,

@@ -9,7 +9,7 @@
  * @typedef {{ id: string, labelKey: string, route: string, order: number, group: string, atom?: string }} NavItem
  * @typedef {{ id: string, labelKey: string, run: () => unknown, atom?: string }} CommandDef
  * @typedef {{ id: string, chord: string, scope?: string }} ShortcutDef
- * @typedef {{ id: string, route: string, titleKey: string, atom?: string }} SettingsPage
+ * @typedef {{ id: string, route: string, titleKey: string, atom?: string, group?: string }} SettingsPage
  * @typedef {{
  *   id: string, dev: boolean, owner: 'shell' | null, routes: RouteDef[], navItems: NavItem[], commands: CommandDef[],
  *   shortcuts: ShortcutDef[], i18n: string[], reducers: Record<string, Function>,
@@ -26,6 +26,14 @@ import { RESERVED, isValidPath, ownsKey, statePrefix } from './naming.js';
 export { RESERVED, isValidPath, ownsKey, statePrefix };
 
 const LAYOUTS = ['shell', 'bare', 'customer', 'fullpage'];
+const SETTINGS_GROUPS = [
+  'personal',
+  'issues',
+  'projects',
+  'features',
+  'integrations',
+  'administration',
+];
 
 /** @param {any} v */
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -54,7 +62,7 @@ const ITEMS = {
   shortcuts: { req: { id: DOTTED, chord: isStr }, opt: { scope: isStr } },
   settingsPages: {
     req: { id: DOTTED, route: DOTTED, titleKey: KEY },
-    opt: { atom: isStr },
+    opt: { atom: isStr, group: (/** @type {any} */ v) => SETTINGS_GROUPS.includes(v) },
   },
 };
 

@@ -19,6 +19,60 @@ const pages = [
 const ids = (groups) => groups.flatMap((g) => g.entries.map((e) => e.id));
 
 describe('resolveSettingsNav', () => {
+  it.each(['read.more', 2, null, {}, ['read', 2], ['read', ...Array(1)], { includes: () => true }])(
+    'fails closed for malformed permissions %j',
+    (permissions) => {
+      const page = { id: 'x', path: '/x', label: 'X', atom: 'read' };
+      const session = { memberType: 'internal', permissions };
+      expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+    },
+  );
+  it.each([null, 0, {}, ['read'], ''])('hides malformed page atoms %j', (atom) => {
+    const page = { id: 'x', path: '/x', label: 'X', atom };
+    const session = { memberType: 'internal', permissions: ['read'] };
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+  });
+  it.each([null, 0, {}, ['read'], ''])('hides malformed route atoms %j', (routeAtom) => {
+    const page = { id: 'x', path: '/x', label: 'X', atom: 'read', routeAtom };
+    const session = { memberType: 'internal', permissions: ['read'] };
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+  });
+  it.each(['internal-extra', 1, {}, ['internal', null]])(
+    'hides malformed member lists %j',
+    (memberTypes) => {
+      const page = { id: 'x', path: '/x', label: 'X', memberTypes };
+      expect(ids(resolveSettingsNav({ pages: [page], memberType: 'internal' }))).toEqual([]);
+    },
+  );
+  it.each(['__proto__', 'constructor'])('requires an exact permission for %s', (atom) => {
+    const page = { id: 'x', path: '/x', label: 'X', atom };
+    const session = { memberType: 'internal', permissions: [`prefix-${atom}`] };
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+    session.permissions = [atom];
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual(['x']);
+  });
+  it.each(['pro-more', 42, null, {}, ['pro', null]])(
+    'locks malformed entitlements %j',
+    (entitlements) => {
+      const page = { id: 'x', path: '/x', label: 'X', entitlement: 'pro' };
+      const session = { memberType: 'internal', entitlements };
+      expect(resolveSettingsNav({ pages: [page], session })[0].entries[0].locked).toBe(true);
+    },
+  );
+  it('requires both page and route atoms when they differ', () => {
+    const page = {
+      id: 'gated',
+      label: 'Gated',
+      path: '/gated',
+      atom: 'page',
+      routeAtom: 'route',
+      requiresAtom: true,
+    };
+    const session = { memberType: 'internal', permissions: ['page'] };
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+    session.permissions.push('route');
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual(['gated']);
+  });
   it('filters permissions, marks entitlements and places unclassified pages under Administration', () => {
     const groups = resolveSettingsNav({
       pages,
