@@ -20,6 +20,7 @@ export function settingsPages(t, registryFeatures = features) {
         const route = routes.find((item) => item.id === page.route);
         return {
           ...page,
+          group: page.id === 'notifications' ? 'personal' : page.group,
           path: route?.path,
           // The title key belongs to a validated feature manifest.
           // i18n-key: prefs.page.title
