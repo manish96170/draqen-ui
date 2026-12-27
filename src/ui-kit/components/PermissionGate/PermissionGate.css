@@ -1,0 +1,28 @@
+.dq-permission-gate {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dq-gap);
+}
+.dq-permission-gate button {
+  min-width: var(--dq-hit-min);
+  min-height: var(--dq-hit-min);
+  padding: var(--dq-space-3);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-sm);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font: inherit;
+}
+.dq-permission-gate button:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+@media (forced-colors: active) {
+  .dq-permission-gate button {
+    border-color: ButtonText;
+  }
+  .dq-permission-gate button:focus-visible {
+    outline-color: Highlight;
+  }
+}

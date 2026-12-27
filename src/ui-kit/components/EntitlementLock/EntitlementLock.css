@@ -1,0 +1,12 @@
+.dq-entitlement-lock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dq-gap);
+  padding: var(--dq-space-5);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font-family: var(--dq-font-sans);
+}
