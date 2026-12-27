@@ -19,6 +19,20 @@ const pages = [
 const ids = (groups) => groups.flatMap((g) => g.entries.map((e) => e.id));
 
 describe('resolveSettingsNav', () => {
+  it('requires both page and route atoms when they differ', () => {
+    const page = {
+      id: 'gated',
+      label: 'Gated',
+      path: '/gated',
+      atom: 'page',
+      routeAtom: 'route',
+      requiresAtom: true,
+    };
+    const session = { memberType: 'internal', permissions: ['page'] };
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual([]);
+    session.permissions.push('route');
+    expect(ids(resolveSettingsNav({ pages: [page], session }))).toEqual(['gated']);
+  });
   it('filters permissions, marks entitlements and places unclassified pages under Administration', () => {
     const groups = resolveSettingsNav({
       pages,

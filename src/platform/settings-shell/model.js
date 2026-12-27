@@ -10,6 +10,12 @@ export const GROUPS = [
   'teams',
 ];
 
+/** @param {any} page @param {any} session */
+const permitted = (page, session) =>
+  (!page.requiresAtom || !!page.atom) &&
+  (!page.atom || session.permissions?.includes(page.atom)) &&
+  (!page.routeAtom || session.permissions?.includes(page.routeAtom));
+
 /** @param {{ pages: any[], session?: any, memberType?: string | null, query?: string }} options */
 export function resolveSettingsNav({
   pages,
@@ -24,7 +30,7 @@ export function resolveSettingsNav({
   for (const page of pages) {
     if (page.planned || !page.path || /[:*]/.test(page.path)) continue;
     if (reduced && !['preferences', 'notifications'].includes(page.id)) continue;
-    if (page.atom && !session.permissions?.includes(page.atom)) continue;
+    if (!permitted(page, session)) continue;
     if (page.memberTypes && !page.memberTypes.includes(memberType)) continue;
     if (needle && !page.label.toLocaleLowerCase().includes(needle)) continue;
     const group = groups.find((g) => g.id === page.group) ?? groups[5];

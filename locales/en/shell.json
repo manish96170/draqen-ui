@@ -74,7 +74,7 @@
   "shell.settings.group.personal": "Personal",
   "shell.settings.group.projects": "Projects",
   "shell.settings.group.teams": "Your teams",
-  "shell.settings.locked": "(upgrade required)",
+  "shell.settings.locked": "{name} (upgrade required)",
   "shell.settings.results": "{count, plural, one {# setting} other {# settings}}",
   "shell.settings.search": "Search settings",
   "shell.shortcut.command_menu.label": "Open command menu",

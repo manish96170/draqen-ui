@@ -11,6 +11,7 @@ Features register themselves through one manifest per folder, so parallel lanes 
 1. Create `src/features/<id>/feature.js` (folder name equals `id`, kebab-case). Copy `src/features/_example/`.
 2. `export default defineFeature({ id, routes, navItems, ... })` with `import { defineFeature } from '@/platform'`. Route `chunk` loaders are lazy (`() => import('./Page.jsx')`). Reducer state keys start with the camelCase id (`issue-list` -> `issueListUi`). Keep `feature.js` light: no JSX, no ui-kit import, only lazy `import()` for components.
 3. Add your strings to `locales/en/<ns>.json` and list the namespace in `i18n: ['<ns>']`. Namespace ownership is derived from this field (no shared list); two features cannot declare the same namespace.
+   Settings pages may set `group` to `personal`, `issues`, `projects`, `features`, `integrations`, or `administration`; omitted means Administration. Supply an `atom` on the page or its route guard: entries without one are hidden. Feature route wrapping remains deferred.
 4. Run `npm run check:registry` (also part of `npm run lint` and CI).
 5. Run `npm run lint && npm test`. Nothing generated is committed.
 
