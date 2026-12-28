@@ -48,6 +48,15 @@ const emitSanitize = () => ({
   },
 });
 
+// The tour (TOUR-core) is lazy by design (boot has no headroom): emit it as an entry until the first-run gate imports it.
+/** @returns {import('vite').Plugin} */
+const emitTour = () => ({
+  name: 'dq-emit-tour',
+  buildStart() {
+    this.emitFile({ type: 'chunk', id: 'src/platform/tour/index.js', name: 'tour-kit' });
+  },
+});
+
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
 // A retry must not reuse a failed dependency URL from the original history module graph.
@@ -71,7 +80,7 @@ export default defineConfig(({ mode, command }) => {
       retryHistory(),
       react(),
       mockApi(),
-      ...(standalone ? [] : [emitEngine(), emitDnd(), emitSanitize()]),
+      ...(standalone ? [] : [emitEngine(), emitDnd(), emitSanitize(), emitTour()]),
     ],
     resolve: { alias: { '@': src } },
     server: {
@@ -102,7 +111,7 @@ export default defineConfig(({ mode, command }) => {
               output: {
                 plugins: [stripWhitespace()],
                 entryFileNames: (chunk) =>
-                  ['engine', 'reorder-kit', 'sanitize'].includes(chunk.name)
+                  ['engine', 'reorder-kit', 'sanitize', 'tour-kit'].includes(chunk.name)
                     ? `chunks/${chunk.name}-[hash].js`
                     : 'draqen-ui.js',
                 // Lazy chunks that carry React Aria code (the shared dialog/list parts and the widgets on top

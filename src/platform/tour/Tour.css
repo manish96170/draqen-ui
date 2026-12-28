@@ -1,0 +1,116 @@
+.dq-tour {
+  overflow: hidden;
+  pointer-events: none;
+  z-index: calc(var(--dq-z-tooltip) + 1);
+  font-family: var(--dq-font-sans);
+}
+
+.dq-tour__hole {
+  box-sizing: border-box;
+  pointer-events: none;
+  border: var(--dq-focus-width) solid var(--dq-focus-ring);
+  box-shadow: 0 0 0 9999px var(--dq-bg-scrim);
+  outline: var(--dq-border-width) solid transparent;
+}
+
+.dq-tour__card {
+  box-sizing: border-box;
+  width: min(22rem, calc(100vw - var(--dq-space-8)));
+  padding: var(--dq-space-6);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-lg);
+  box-shadow: var(--dq-shadow-3);
+  background: var(--dq-bg-raised);
+  color: var(--dq-text-primary);
+  font-size: var(--dq-text-md);
+  line-height: var(--dq-leading-md);
+  text-align: start;
+  pointer-events: auto;
+}
+
+.dq-tour__card:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-tour__title {
+  margin: 0 0 var(--dq-space-3);
+  font-size: var(--dq-text-lg);
+  font-weight: 600;
+}
+
+.dq-tour__body {
+  margin: 0;
+  color: var(--dq-text-secondary);
+}
+
+.dq-tour__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--dq-space-4);
+  margin-block-start: var(--dq-space-6);
+}
+
+.dq-tour__progress {
+  margin-inline-end: auto;
+  color: var(--dq-text-secondary);
+  font-size: var(--dq-text-xs);
+}
+
+.dq-tour__btn {
+  min-height: 1.75rem;
+  padding: var(--dq-space-2) var(--dq-space-5);
+  border: var(--dq-border-width) solid var(--dq-border-default);
+  border-radius: var(--dq-radius-md);
+  background: var(--dq-bg-surface);
+  color: var(--dq-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dq-tour__btn--primary {
+  border-color: var(--dq-accent-9);
+  background: var(--dq-accent-9);
+  color: var(--dq-text-on-accent);
+}
+
+.dq-tour__btn:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+  outline-offset: var(--dq-focus-offset);
+}
+
+.dq-tour__close {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dq-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dq-tour__close:focus-visible {
+  outline: var(--dq-focus-width) solid var(--dq-focus-ring);
+}
+
+.dq-tour__live {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dq-tour__hole {
+    transition:
+      left var(--dq-dur-slow) var(--dq-ease-standard),
+      top var(--dq-dur-slow) var(--dq-ease-standard),
+      width var(--dq-dur-slow) var(--dq-ease-standard),
+      height var(--dq-dur-slow) var(--dq-ease-standard);
+  }
+}

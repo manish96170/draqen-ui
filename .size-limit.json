@@ -133,6 +133,12 @@
     "limit": "13 kB"
   },
   {
+    "name": "tour chunk (lazy, outside boot: state machine, spotlight and card layer, registry, switches and @floating-ui/dom 1.8.1 which is about 6.5 kB of it; TOUR-core; measured 11.6 kB with its strings)",
+    "path": ["dist/chunks/tour-kit-*.js", "dist/chunks/tour-*.js"],
+    "gzip": true,
+    "limit": "12 kB"
+  },
+  {
     "name": "i18n runtime + locale set (lazy, ICU parser, formatters, fallback chain)",
     "path": ["dist-i18n/i18n-runtime.js", "dist-i18n/chunks/locale-set-*.js"],
     "gzip": true,
