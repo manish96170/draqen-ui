@@ -5,7 +5,7 @@ import { createApi } from '@reduxjs/toolkit/query';
 import { isDraqenError } from './errors.js';
 
 /** @typedef {{ url: string, method?: string, body?: unknown, params?: Record<string, unknown>,
- *   headers?: Record<string, string> }} QueryArgs */
+ *   headers?: Record<string, string | undefined> }} QueryArgs */
 
 /** @type {import('@reduxjs/toolkit/query').BaseQueryFn<string | QueryArgs, unknown,
  *   { code: string, status: number, message: string, requestId: string | null,
@@ -13,12 +13,16 @@ import { isDraqenError } from './errors.js';
 export const draqenBaseQuery = async (args, { extra, signal }) => {
   const http = /** @type {{ http: import('./http.js').Http }} */ (extra).http;
   const a = typeof args === 'string' ? { url: args } : args;
+  // generated endpoints pass optional headers (Idempotency-Key) as possibly undefined
+  const headers = a.headers
+    ? Object.fromEntries(Object.entries(a.headers).filter(([, v]) => v !== undefined))
+    : undefined;
   try {
     const data = await http.request(a.url, {
       method: a.method,
       body: a.body,
       query: a.params,
-      headers: a.headers,
+      headers: /** @type {Record<string, string> | undefined} */ (headers),
       signal,
     });
     return { data: data ?? null };
