@@ -32,7 +32,10 @@ async function bundle(dev) {
   return outputs.map((o) => ('code' in o ? o.code : '')).join('\n');
 }
 
-describe('the _example feature in bundles', () => {
+// each test runs a full Vite build that now includes the kit, so CI runners need more than the 5 s default
+const BUILD_TIMEOUT = 60_000;
+
+describe('the _example feature in bundles', { timeout: BUILD_TIMEOUT }, () => {
   beforeAll(() => {
     spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'gen-feature-registry.mjs')], {
       stdio: 'inherit',
