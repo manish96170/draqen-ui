@@ -5,6 +5,7 @@
 
 import { seedCycles } from './cycles.mjs';
 import { seedFields } from './fields.mjs';
+import { seedVisibility, seedWorkflow } from './workflows.mjs';
 import { createPrefsState } from '../../src/platform/prefs-ui/prefs-model.js';
 
 const TEAMS = [
@@ -29,6 +30,9 @@ export function createState() {
     cycles: /** @type {any[]} */ (seedCycles()),
     fields: /** @type {any[]} */ (seedFields()),
     fieldDraft: 2,
+    workflow: /** @type {any} */ (seedWorkflow()),
+    visibility0: seedVisibility(),
+    visibility: /** @type {Map<string, object[]>} */ (new Map()),
     idempotent: /** @type {Map<string, { status: number, body: unknown }>} */ (new Map()),
     prefs: createPrefsState({ locked: ['density'] }),
     tokens: /** @type {Set<string>} */ (new Set()),

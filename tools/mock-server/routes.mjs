@@ -4,6 +4,7 @@ import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
 import { cyclesRoute } from './cycles.mjs';
 import { fieldsRoute } from './fields.mjs';
 import { createState, issueToken } from './state.mjs';
+import { workflowsRoute } from './workflows.mjs';
 
 /** @typedef {import('./state.mjs').MockState} MockState */
 /** @typedef {{ method: string, path: string, query: URLSearchParams, headers: Record<string, string | undefined>,
@@ -226,6 +227,11 @@ export function handleApi(s, req) {
   if (sub.startsWith('/fields') || sub.startsWith('/field-configs')) {
     if (!hasBearer(req)) return UNAUTH();
     const hit = fieldsRoute(s, req, sub);
+    if (hit) return hit;
+  }
+  if (/^\/(workflows|statuses|gate-types)(\/|$)/.test(sub)) {
+    if (!hasBearer(req)) return UNAUTH();
+    const hit = workflowsRoute(s, req, sub);
     if (hit) return hit;
   }
   if (sub === '/issues' || sub.startsWith('/issues/'))

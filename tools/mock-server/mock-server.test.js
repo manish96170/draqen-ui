@@ -253,3 +253,61 @@ test('fields: list with filters, create with duplicate refusal, patch with versi
   expect((await call('/v1/field-configs/draft', { method: 'DELETE', token })).status).toBe(204);
   expect((await call('/v1/field-configs?scope=workspace', { token })).body.draft).toBeNull();
 });
+
+test('workflows: get with the draft, patch with version check and replay, validate, publish, discard, archive, gate types and visibility', async () => {
+  const call = scoped();
+  const { access_token: token } = (await call('/v1/auth/session', { method: 'POST' })).body;
+  const id = '00000000-0000-4000-8000-000000000a01';
+  const sid = '00000000-0000-4000-8000-000000000b02';
+  expect((await call(`/v1/workflows/${id}`)).status).toBe(401);
+  expect((await call('/v1/workflows/nope', { token })).status).toBe(404);
+  const first = (await call(`/v1/workflows/${id}?include=draft`, { token })).body;
+  expect([first.live.statuses.length, first.draft]).toEqual([4, undefined]);
+  const rename = { ops: [{ op: 'status.update', args: { id: sid, name_i18n: { en: 'Doing' } } }] };
+  const patched = await call(`/v1/workflows/${id}`, {
+    method: 'PATCH',
+    token,
+    headers: { 'idempotency-key': 'k1' },
+    body: rename,
+  });
+  expect([patched.status, patched.body.draft.version]).toEqual([200, 1]);
+  const replay = await call(`/v1/workflows/${id}`, {
+    method: 'PATCH',
+    token,
+    headers: { 'idempotency-key': 'k1' },
+    body: rename,
+  });
+  expect(replay.body.draft.version).toBe(1);
+  const stale = await call(`/v1/workflows/${id}`, {
+    method: 'PATCH',
+    token,
+    body: { ...rename, expected_draft_version: 9 },
+  });
+  expect(stale.body.code).toBe('version_conflict');
+  expect((await call(`/v1/workflows/${id}/validate`, { method: 'POST', token })).body.ok).toBe(
+    true,
+  );
+  const pub = await call(`/v1/workflows/${id}/publish`, {
+    method: 'POST',
+    token,
+    body: { expected_draft_version: 1 },
+  });
+  expect(pub.body.version).toBe(4);
+  const live = (await call(`/v1/workflows/${id}?include=draft`, { token })).body;
+  expect([live.live.statuses[1].name_default, live.draft]).toEqual(['Doing', undefined]);
+  await call(`/v1/workflows/${id}`, { method: 'PATCH', token, body: rename });
+  expect((await call(`/v1/workflows/${id}/draft`, { method: 'DELETE', token })).status).toBe(204);
+  const archived = await call(`/v1/workflows/${id}/archive`, { method: 'POST', token });
+  expect(archived.body.archived_at).toBeTruthy();
+  expect((await call('/v1/gate-types', { token })).body.nodes.length).toBe(3);
+  const wait = '00000000-0000-4000-8000-000000000b03';
+  const vis = `/v1/statuses/${wait}/visibility`;
+  expect((await call(`${vis}?team_id=team-1`, { token })).body.hidden_for).toHaveLength(1);
+  const put = await call(vis, {
+    method: 'PUT',
+    token,
+    body: { team_id: 'team-1', hidden_for: [] },
+  });
+  expect(put.body.hidden_for).toEqual([]);
+  expect((await call(`${vis}?team_id=team-1`, { token })).body.hidden_for).toEqual([]);
+});

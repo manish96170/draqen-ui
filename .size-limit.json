@@ -79,6 +79,12 @@
     "limit": "20 kB"
   },
   {
+    "name": "Workflows page chunk (lazy: page, tabs, dialogs and its generated workflows, statuses and gates clients; native checkbox toggles keep it out of the shared React Aria bucket)",
+    "path": "dist/chunks/*AdminWorkflowsPage-*.js",
+    "gzip": true,
+    "limit": "9 kB"
+  },
+  {
     "name": "settings shell (lazy loader and layout)",
     "path": ["dist/chunks/SettingsPage-*.js", "dist/chunks/load-*.js"],
     "gzip": true,
