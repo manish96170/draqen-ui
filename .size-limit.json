@@ -42,7 +42,8 @@
       "!dist/chunks/rac-PrefField-*.js",
       "!dist/chunks/*CyclesPage-*.js",
       "!dist/chunks/*AdminFieldsPage-*.js",
-      "!dist/chunks/*ReleasesPage-*.js"
+      "!dist/chunks/*ReleasesPage-*.js",
+      "!dist/chunks/*CustomersPage-*.js"
     ],
     "gzip": true,
     "limit": "91 kB"
@@ -90,6 +91,12 @@
     "path": ["dist/chunks/*ReleasesPage-*.js", "dist/chunks/versions-*.js"],
     "gzip": true,
     "limit": "14 kB"
+  },
+  {
+    "name": "Customers page chunks (lazy: page, drawer, dialogs, related lists and its generated customers client)",
+    "path": ["dist/chunks/*CustomersPage-*.js", "dist/chunks/customers-*.js"],
+    "gzip": true,
+    "limit": "11 kB"
   },
   {
     "name": "settings shell (lazy loader and layout)",

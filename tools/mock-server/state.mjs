@@ -3,6 +3,7 @@
 
 /** @typedef {{ id: string, title: string, status: string, teamId: string, version: number }} Issue */
 
+import { seedCustomers } from './customers.mjs';
 import { seedCycles } from './cycles.mjs';
 import { seedVersions } from './versions.mjs';
 import { seedFields } from './fields.mjs';
@@ -30,6 +31,7 @@ export function createState() {
     issues: seedIssues(12),
     cycles: /** @type {any[]} */ (seedCycles()),
     versions: /** @type {any[]} */ (seedVersions()),
+    customers: /** @type {any[]} */ (seedCustomers()),
     fields: /** @type {any[]} */ (seedFields()),
     fieldDraft: 2,
     workflow: /** @type {any} */ (seedWorkflow()),
