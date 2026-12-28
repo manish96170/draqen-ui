@@ -57,14 +57,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .tool-versions, cache: npm }
       - run: npm ci
-      - run: npm run lint
+      - name: lint (includes check:api, the generated client matches the pinned contract; the public API repo spec is fetched with the workflow token)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAQEN_OPENAPI_FILE: ''
+        run: npm run lint
       - run: npm run check:i18n
       - name: feature registry is valid (ids, paths, chords, namespaces; the index itself is generated, not committed)
         run: npm run check:registry
-      - name: generated API client matches the pinned contract (the spec is fetched with the workflow token; the API repo is public)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: npm run check:api
       - name: shortcuts merge has no duplicate ids or key conflicts (F26-U07)
         run: npm run check:shortcuts
       - name: schema version is bumped when a store or index changed (F26 8.2.3, compared with the merge-base)
