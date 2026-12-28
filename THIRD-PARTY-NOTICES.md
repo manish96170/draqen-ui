@@ -1,6 +1,6 @@
 # Third-party notices: draqen-ui
 
-Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 29 runtime and 592 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
+Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 29 runtime and 644 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
 
 Each component stays under its own licence; the Draqen Commercial Licence (see LICENSE) does not apply to them. Full licence texts are in each package's own LICENSE file (`node_modules/<name>/`). Copyright lines come from those files for packages listed in scripts/notices-data.json; other entries point to the package LICENSE file.
 
@@ -45,6 +45,12 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | Package | Version | Licence |
 |---|---|---|
 | @ampproject/remapping | 2.3.0 | Apache-2.0 |
+| @apidevtools/json-schema-ref-parser | 11.7.2 | MIT |
+| @apidevtools/json-schema-ref-parser | 14.0.1 | MIT |
+| @apidevtools/openapi-schemas | 2.1.0 | MIT |
+| @apidevtools/swagger-methods | 3.0.2 | MIT |
+| @apidevtools/swagger-parser | 10.1.1 | MIT |
+| @apidevtools/swagger-parser | 12.1.0 | MIT |
 | @asamuzakjp/css-color | 3.2.0 | MIT |
 | @babel/code-frame | 7.29.17 | MIT |
 | @babel/compat-data | 7.29.17 | MIT |
@@ -109,6 +115,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @esbuild/win32-arm64 | 0.25.12 | MIT |
 | @esbuild/win32-ia32 | 0.25.12 | MIT |
 | @esbuild/win32-x64 | 0.25.12 | MIT |
+| @exodus/schemasafe | 1.3.0 | MIT |
 | @inquirer/ansi | 2.1.2 | MIT |
 | @inquirer/confirm | 6.4.2 | MIT |
 | @inquirer/core | 12.1.2 | MIT |
@@ -121,6 +128,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @jridgewell/resolve-uri | 3.1.3 | MIT |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT |
 | @jridgewell/trace-mapping | 0.3.31 | MIT |
+| @jsdevtools/ono | 7.1.3 | MIT |
 | @ladle/react | 5.1.1 | MIT |
 | @ladle/react-context | 1.0.1 | MIT |
 | @mdx-js/mdx | 3.1.1 | MIT |
@@ -129,6 +137,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @nodelib/fs.scandir | 2.1.5 | MIT |
 | @nodelib/fs.stat | 2.0.5 | MIT |
 | @nodelib/fs.walk | 1.2.8 | MIT |
+| @oazapfts/runtime | 1.2.0 | MIT |
 | @open-draft/deferred-promise | 2.2.0 | MIT |
 | @open-draft/deferred-promise | 3.0.0 | MIT |
 | @open-draft/logger | 0.3.0 | MIT |
@@ -162,6 +171,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @rollup/rollup-win32-ia32-msvc | 4.70.1 | MIT |
 | @rollup/rollup-win32-x64-gnu | 4.70.1 | MIT |
 | @rollup/rollup-win32-x64-msvc | 4.70.1 | MIT |
+| @rtk-query/codegen-openapi | 2.2.0 | MIT |
 | @sindresorhus/merge-streams | 2.3.0 | MIT |
 | @size-limit/file | 11.2.0 | MIT |
 | @swc/core | 1.16.30 | Apache-2.0 |
@@ -189,6 +199,8 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | @types/estree | 1.0.11 | MIT |
 | @types/estree-jsx | 1.0.5 | MIT |
 | @types/hast | 3.0.5 | MIT |
+| @types/js-yaml | 4.0.9 | MIT |
+| @types/json-schema | 7.0.15 | MIT |
 | @types/mdast | 4.0.4 | MIT |
 | @types/mdx | 2.0.14 | MIT |
 | @types/ms | 2.1.0 | MIT |
@@ -214,11 +226,14 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | acorn | 8.19.0 | MIT |
 | acorn-jsx | 5.3.2 | MIT |
 | agent-base | 7.1.4 | MIT |
+| ajv | 8.21.0 | MIT |
+| ajv-draft-04 | 1.0.0 | MIT |
 | ansi-align | 3.0.1 | ISC |
 | ansi-regex | 5.0.1 | MIT |
 | ansi-regex | 6.6.0 | MIT |
 | ansi-styles | 4.3.0 | MIT |
 | ansi-styles | 6.2.3 | MIT |
+| argparse | 2.0.1 | Python-2.0 |
 | assertion-error | 2.0.1 | MIT |
 | ast-v8-to-istanbul | 0.3.12 | MIT |
 | astring | 1.9.0 | MIT |
@@ -240,6 +255,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | cache-content-type | 1.0.1 | MIT |
 | call-bind-apply-helpers | 1.0.2 | MIT |
 | call-bound | 1.0.4 | MIT |
+| call-me-maybe | 1.0.2 | MIT |
 | camelcase | 8.0.0 | MIT |
 | caniuse-lite | 1.0.30001832 | CC-BY-4.0 |
 | ccount | 2.0.1 | MIT |
@@ -261,6 +277,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | color-name | 1.1.4 | MIT |
 | comma-separated-tokens | 2.0.3 | MIT |
 | commander | 12.1.0 | MIT |
+| commander | 6.2.1 | MIT |
 | content-disposition | 0.5.4 | MIT |
 | content-type | 1.0.5 | MIT |
 | convert-source-map | 2.0.0 | MIT |
@@ -300,6 +317,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | es-errors | 1.3.0 | MIT |
 | es-module-lexer | 1.7.0 | MIT |
 | es-object-atoms | 1.1.2 | MIT |
+| es6-promise | 3.3.1 | MIT |
 | esast-util-from-estree | 2.0.0 | MIT |
 | esast-util-from-js | 2.0.1 | MIT |
 | esbuild | 0.25.12 | MIT |
@@ -316,9 +334,12 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | expect-type | 1.4.0 | Apache-2.0 |
 | extend | 3.0.2 | MIT |
 | fake-indexeddb | 6.2.9 | Apache-2.0 |
+| fast-deep-equal | 3.1.5 | MIT |
 | fast-glob | 3.3.3 | MIT |
+| fast-safe-stringify | 2.1.1 | MIT |
 | fast-string-truncated-width | 3.0.3 | MIT |
 | fast-string-width | 3.0.2 | MIT |
+| fast-uri | 3.1.9 | BSD-3-Clause |
 | fast-wrap-ansi | 0.2.4 | MIT |
 | fastq | 1.20.3 | ISC |
 | fdir | 6.5.0 | MIT |
@@ -365,6 +386,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | http-assert | 1.5.0 | MIT |
 | http-errors | 1.8.1 | MIT |
 | http-proxy-agent | 7.0.2 | MIT |
+| http2-client | 1.3.5 | MIT |
 | https-proxy-agent | 7.0.6 | MIT |
 | iconv-lite | 0.6.3 | MIT |
 | ignore | 7.0.17 | MIT |
@@ -396,14 +418,18 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | js-tokens | 10.0.2 | MIT |
 | js-tokens | 4.0.0 | MIT |
 | js-tokens | 9.0.1 | MIT |
+| js-yaml | 4.3.3 | MIT |
 | jsdom | 26.1.0 | MIT |
 | jsesc | 3.1.0 | MIT |
+| json-schema-traverse | 1.0.0 | MIT |
 | json5 | 2.2.3 | MIT |
 | keygrip | 1.1.0 | MIT |
 | koa | 2.16.4 | MIT |
 | koa-compose | 4.1.0 | MIT |
 | koa-convert | 2.0.0 | MIT |
 | lilconfig | 3.1.5 | MIT |
+| lodash | 4.18.1 | MIT |
+| lodash.camelcase | 4.3.0 | MIT |
 | lodash.merge | 4.6.2 | MIT |
 | longest-streak | 3.1.0 | MIT |
 | loose-envify | 1.4.0 | MIT |
@@ -475,6 +501,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | mime-types | 2.1.35 | MIT |
 | minimatch | 10.2.6 | BlueOak-1.0.0 |
 | minimatch | 9.0.9 | ISC |
+| minimist | 1.2.8 | MIT |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
 | msw | 2.15.0 | MIT |
@@ -482,13 +509,23 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | nanoid | 3.3.20 | MIT |
 | nanospinner | 1.2.2 | MIT |
 | negotiator | 0.6.5 | MIT |
+| node-fetch | 2.7.0 | MIT |
+| node-fetch-h2 | 2.3.0 | MIT |
+| node-readfiles | 0.2.0 | MIT |
 | node-releases | 2.0.67 | MIT |
 | nth-check | 2.1.1 | BSD-2-Clause |
 | nwsapi | 2.2.28 | MIT |
+| oas-kit-common | 1.0.8 | BSD-3-Clause |
+| oas-linter | 3.2.2 | BSD-3-Clause |
+| oas-resolver | 2.5.6 | BSD-3-Clause |
+| oas-schema-walker | 1.1.5 | BSD-3-Clause |
+| oas-validator | 5.0.8 | BSD-3-Clause |
+| oazapfts | 6.4.0 | MIT |
 | object-assign | 4.1.1 | MIT |
 | on-finished | 2.4.2 | MIT |
 | only | 0.0.2 | UNVERIFIED (no licence field and no licence file in the package; the package readme carries MIT text, Copyright 2012 TJ Holowaychuk) |
 | open | 10.2.0 | MIT |
+| openapi-types | 13.1.1 | MIT |
 | outvariant | 1.4.3 | MIT |
 | package-json-from-dist | 1.0.1 | BlueOak-1.0.0 |
 | parse-entities | 4.0.2 | MIT |
@@ -507,6 +544,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | playwright | 1.65.2 | Apache-2.0 |
 | playwright-core | 1.65.2 | Apache-2.0 |
 | postcss | 8.5.6 | MIT |
+| prettier | 3.10.3 | MIT |
 | prism-react-renderer | 2.4.1 | MIT |
 | prop-types | 15.8.1 | MIT |
 | property-information | 7.2.0 | MIT |
@@ -522,6 +560,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | recma-jsx | 1.0.1 | MIT |
 | recma-parse | 1.0.0 | MIT |
 | recma-stringify | 1.0.0 | MIT |
+| reftools | 1.1.9 | BSD-3-Clause |
 | rehype-class-names | 2.0.0 | MIT |
 | rehype-raw | 7.0.0 | MIT |
 | rehype-recma | 1.0.0 | MIT |
@@ -531,6 +570,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | remark-rehype | 11.1.2 | MIT |
 | remark-stringify | 11.0.0 | MIT |
 | require-directory | 2.1.1 | MIT |
+| require-from-string | 2.0.2 | MIT |
 | rettime | 0.11.13 | MIT |
 | reusify | 1.1.0 | MIT |
 | rollup | 4.70.1 | MIT |
@@ -547,6 +587,12 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | setprototypeof | 1.2.0 | ISC |
 | shebang-command | 2.0.0 | MIT |
 | shebang-regex | 3.0.0 | MIT |
+| should | 13.2.3 | MIT |
+| should-equal | 2.0.0 | MIT |
+| should-format | 3.0.3 | MIT |
+| should-type | 1.4.0 | MIT |
+| should-type-adaptors | 1.1.0 | MIT |
+| should-util | 1.0.1 | MIT |
 | siginfo | 2.0.0 | ISC |
 | signal-exit | 4.1.0 | ISC |
 | size-limit | 11.2.0 | MIT |
@@ -569,8 +615,10 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | strip-literal | 3.1.0 | MIT |
 | style-to-object | 2.0.2 | MIT |
 | supports-color | 7.2.0 | MIT |
+| swagger2openapi | 7.0.8 | BSD-3-Clause |
 | symbol-tree | 3.2.4 | MIT |
 | tagged-tag | 1.0.0 | MIT |
+| tapable | 2.3.6 | MIT |
 | test-exclude | 7.0.2 | ISC |
 | tinybench | 2.9.0 | MIT |
 | tinyexec | 0.3.2 | MIT |
@@ -586,6 +634,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | toidentifier | 1.0.1 | MIT |
 | tough-cookie | 5.1.2 | BSD-3-Clause |
 | tough-cookie | 6.1.0 | BSD-3-Clause |
+| tr46 | 0.0.3 | MIT |
 | tr46 | 5.1.1 | MIT |
 | trim-lines | 3.0.1 | MIT |
 | trough | 2.2.0 | MIT |
@@ -616,10 +665,12 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | vitest | 3.2.7 | MIT |
 | w3c-xmlserializer | 5.0.0 | MIT |
 | web-namespaces | 2.0.1 | MIT |
+| webidl-conversions | 3.0.1 | BSD-2-Clause |
 | webidl-conversions | 7.0.0 | BSD-2-Clause |
 | whatwg-encoding | 3.1.1 | MIT |
 | whatwg-mimetype | 4.0.0 | MIT |
 | whatwg-url | 14.2.0 | MIT |
+| whatwg-url | 5.0.0 | MIT |
 | which | 2.0.2 | ISC |
 | why-is-node-running | 2.3.0 | MIT |
 | widest-line | 5.0.0 | MIT |
@@ -632,6 +683,7 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 | xmlchars | 2.2.0 | MIT |
 | y18n | 5.0.8 | ISC |
 | yallist | 3.1.1 | ISC |
+| yaml | 1.10.3 | ISC |
 | yargs | 17.7.3 | MIT |
 | yargs-parser | 21.1.1 | ISC |
 | ylru | 1.4.0 | MIT |

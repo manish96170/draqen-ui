@@ -13,13 +13,21 @@ Binding docs live in the `docs` repo: `ci-cd.md`, `features/F26-ui-shell-sync-en
 ## Small files and imports (Biome and `scripts/check-max-lines.mjs` enforced)
 
 - Biome formats and lints JS, JSX, JSON and CSS. YAML, HTML and Markdown are no longer format-checked (Prettier did); keep them tidy by hand.
-- Plain JS + JSDoc (`// @ts-check`, `npm run typecheck`); no TypeScript sources.
+- Plain JS + JSDoc (`// @ts-check`, `npm run typecheck`); no hand-written TypeScript. The only `.ts` files are the generated API client in `src/platform/api/generated/`.
 - Components <= 150 lines, hooks (`use*.js`) <= 100, ui-kit files <= 200, functions <= 40, one component per file.
 - Features import only `@/platform` and `@/ui-kit` barrels, never another feature or deep paths (`no-restricted-imports`). Features talk through the store, events and routes.
 - Reuse ui-kit components and platform hooks; do not add a second picker, toast or fetch layer. No moment/lodash/Axios.
 - Every string is an i18n key; no `document.body` portals; no host storage keys (Shadow DOM rules).
 - Bundle: first load <= 180 KB gz (`.size-limit.json`); dependencies > 5 KB gz need a PR note and a size entry.
 - Boot chunk limit is 32 KB gz. Everything new in the shell must be lazy-loaded. Re-review the limit when headroom drops under 3 KB.
+
+## API contract and generated client
+
+`src/platform/api/contract.version` pins one `contract-v<date>-<sha7>` prerelease of the API repo (and the sha256 of its `openapi.yaml`). `npm run gen:api` downloads that asset with `gh` (or reads `DRAQEN_OPENAPI_FILE`), verifies the sha256 and writes one RTK Query file per OpenAPI tag to `src/platform/api/generated/` (`api.injectEndpoints` on `rtk-base.js`). Never edit those files.
+
+- Bump: `npm run gen:api -- --bump` pins the newest release and regenerates; commit the pin and the generated files together.
+- Use: a feature imports only its tag file (`generated/<tag>.ts`) from its own lazy module, so nothing lands in the first-load chunks.
+- `npm run check:api` (part of `lint` and CI) fails when a generated header disagrees with the pin, or when regenerating from the pinned spec differs from what is committed. The second check is skipped with a message when the spec cannot be fetched.
 
 ## CI test selection
 
