@@ -14,6 +14,8 @@ The host token `mock:<email>` (dev, test and e2e builds only) adopts an identity
 | `fieldreader` | `field.definition.read` (Fields page: read only) |
 | `relmanager` | `version.read`, `version.manage`, `release.read`, `release.manage` (Releases page: everything) |
 | `relreader` | `version.read`, `release.read` (Releases page: read only) |
+| `custmanager` | `customer.read`, `customer.create`, `customer.edit`, `customer.financial.read` (Customers page: everything) |
+| `custreader` | `customer.read` (Customers page: read only) |
 | anything else | none (a plain member who can only read) |
 
 ## Cycles
@@ -28,3 +30,7 @@ The host token `mock:<email>` (dev, test and e2e builds only) adopts an identity
 ## Releases
 
 `versions.mjs` serves `GET/POST /v1/versions`, `GET/PATCH/DELETE /v1/versions/{id}` and `GET /v1/versions/{id}/issues` (`kind=fix|affects`). Four versions are seeded: Aurora 1.0 (released, cannot be deleted), Aurora 1.1 (in progress, team ENG, four fix issues), Aurora 2.0 (planned) and Legacy 0.9 (archived).
+
+## Customers
+
+`customers.mjs` serves `GET/POST /v1/customers` (search `q`, `order_by`, `order_dir`, `include_archived`, keyset `first` and `after`, `count`), `GET/PATCH /v1/customers/{id}` (uuid or slug, `expected_version`), `POST /v1/customers/{id}/archive`, `GET .../summary|contacts|domains|notes` and `GET /v1/customer-tiers`. 52 customers are seeded (Acme Corp with contacts, a domain and a note, Globex, Initech a prospect, Legacy Ltd archived, and 48 fillers so the list needs a second page).

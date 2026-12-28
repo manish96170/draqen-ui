@@ -1,6 +1,7 @@
 // Route table of the mock API: problem+json errors, a mock session, a few entity endpoints and the control
 // API (`/__mock/*`) with a latency and a failure knob. Pure: a request goes in, a response comes out.
 import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
+import { customersRoute } from './customers.mjs';
 import { cyclesRoute } from './cycles.mjs';
 import { fieldsRoute } from './fields.mjs';
 import { createState, issueToken } from './state.mjs';
@@ -211,6 +212,7 @@ function planningRoute(s, req, sub) {
       [/^\/(fields|field-configs)/, fieldsRoute],
       [/^\/(workflows|statuses|gate-types)(\/|$)/, workflowsRoute],
       [/^\/versions/, versionsRoute],
+      [/^\/customer(s|-tiers)(\/|$)/, customersRoute],
     ]);
   const group = groups.find(([re]) => re.test(sub));
   if (!group) return null;
