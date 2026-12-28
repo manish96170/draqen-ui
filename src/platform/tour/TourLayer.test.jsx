@@ -201,6 +201,28 @@ describe('TourLayer', () => {
     expect(btn('Resume tour')).toBeTruthy();
   });
 
+  it('Resume on a still-missing anchor is bounded; Skip step then finishes the tour', async () => {
+    const onFinish = vi.fn();
+    const def = {
+      id: 'x.y',
+      steps: [{ ...fixtureTour.steps[2], id: 'miss', target: 'fixture.page.missing' }],
+    };
+    await mount(tourEl({ tour: def, onFinish }));
+    const wait = () =>
+      act(async () => {
+        await new Promise((r) => setTimeout(r, 120));
+      });
+    await wait();
+    for (let i = 0; i < 2; i++) {
+      await click(btn('Resume tour'));
+      await wait();
+      expect(document.body.textContent).toContain('This step is not available right now.');
+    }
+    expect(btn('Resume tour')).toBeUndefined();
+    await click(btn('Done'));
+    expect(onFinish).toHaveBeenCalledWith('completed');
+  });
+
   it('restores focus on close', async () => {
     const { render } = await mount(<Page />);
     q('[data-tour-id="fixture.page.third"]').focus();
@@ -250,6 +272,17 @@ describe('TourRunner', () => {
     cleanups.pop()?.();
     await mount(runner({ settings: createTourSettings({ initial: { userDisabled: true } }) }));
     expect(dialog()).toBeNull();
+  });
+
+  it('records and reports the end once', async () => {
+    const settings = createTourSettings();
+    const mark = vi.spyOn(settings, 'mark');
+    const onEnd = vi.fn();
+    await mount(runner({ settings, onEnd }));
+    await key(/** @type {Element} */ (dialog()), 'Escape');
+    await key(document.body, 'Escape');
+    expect(mark).toHaveBeenCalledTimes(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
   it('an unknown tour renders nothing', async () => {

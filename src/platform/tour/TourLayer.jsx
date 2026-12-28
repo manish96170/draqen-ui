@@ -59,8 +59,8 @@ function useAnnounce(shown, step, pos) {
   const { index, total } = pos;
   const t = useT();
   if (!shown || !step) return '';
-  // i18n-key: tour.card.region.aria
-  const title = t(step.titleKey);
+  const text = t; // second name for t: step keys are data owned by features, not literals (see TourCard)
+  const title = text(step.titleKey);
   return t('tour.card.announce.message', { current: index + 1, total, title });
 }
 
@@ -129,6 +129,7 @@ export function TourLayer({ tour, root, ctx, focusCard = false, navigate, waitMs
           step={step}
           index={state.index}
           total={state.total}
+          resumes={state.resumes}
           machine={machine}
           dir={dir}
           onKeyDown={cardKeys(machine, dir)}

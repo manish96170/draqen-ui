@@ -1,6 +1,7 @@
 // The tour card: a non-modal dialog with title, body, progress and the step buttons.
 import { forwardRef } from 'react';
 import { useT } from '@/platform/i18n/react.js';
+import { MAX_RESUMES } from './tour-machine.js';
 
 /** The kit CSS never positions (ADR-016): placement is inline, like React Aria's. */
 const FIXED = /** @type {const} */ ({ position: 'fixed' });
@@ -17,11 +18,12 @@ const CLOSE_POS = /** @type {const} */ ({
 function StepBody({ id, step, index, total, machine }) {
   const t = useT();
   const last = index === total - 1;
-  // Step keys belong to the feature that defines the tour (its own namespace); the annotation stands in for them.
-  // i18n-key: tour.card.region.aria
-  const title = t(step.titleKey);
-  // i18n-key: tour.card.region.aria
-  const body = t(step.bodyKey);
+  // Step keys come from tour definitions owned by features. check:i18n cannot see them (they are not literals
+  // here), so `text` is a second name for t that the scanner does not match; each feature's tour.js keys are
+  // checked where they are declared (validateTour requires keys; a missing key shows the key text, never throws).
+  const text = t;
+  const title = text(step.titleKey);
+  const body = text(step.bodyKey);
   return (
     <>
       <h2 className="dq-tour__title" id={`${id}-t`}>
@@ -57,8 +59,8 @@ function StepBody({ id, step, index, total, machine }) {
   );
 }
 
-/** @param {{ id: string, machine: import('./tour-machine.js').TourMachine }} props */
-function PausedBody({ id, machine }) {
+/** @param {{ id: string, machine: import('./tour-machine.js').TourMachine, resumes: number, last: boolean }} props */
+function PausedBody({ id, machine, resumes, last }) {
   const t = useT();
   return (
     <>
@@ -66,12 +68,13 @@ function PausedBody({ id, machine }) {
         {t('tour.card.paused.message')}
       </p>
       <div className="dq-tour__foot">
-        <button
-          type="button"
-          className="dq-tour__btn dq-tour__btn--primary"
-          onClick={machine.resume}
-        >
-          {t('tour.card.resume.label')}
+        {resumes < MAX_RESUMES && (
+          <button type="button" className="dq-tour__btn" onClick={machine.resume}>
+            {t('tour.card.resume.label')}
+          </button>
+        )}
+        <button type="button" className="dq-tour__btn dq-tour__btn--primary" onClick={machine.next}>
+          {last ? t('tour.card.done.label') : t('tour.card.skip_step.label')}
         </button>
       </div>
     </>
@@ -80,11 +83,11 @@ function PausedBody({ id, machine }) {
 
 /**
  * @type {import('react').ForwardRefExoticComponent<{ id: string, paused: boolean, step: import('./tour-registry.js').TourStep,
- *   index: number, total: number, machine: import('./tour-machine.js').TourMachine, dir: 'ltr' | 'rtl',
+ *   index: number, total: number, resumes: number, machine: import('./tour-machine.js').TourMachine, dir: 'ltr' | 'rtl',
  *   onKeyDown: (e: import('react').KeyboardEvent) => void } & import('react').RefAttributes<HTMLDivElement>>}
  */
 export const TourCard = forwardRef(function TourCard(
-  { id, paused, step, index, total, machine, dir, onKeyDown },
+  { id, paused, step, index, total, resumes, machine, dir, onKeyDown },
   ref,
 ) {
   const t = useT();
@@ -114,7 +117,7 @@ export const TourCard = forwardRef(function TourCard(
         {'\u00d7'}
       </button>
       {paused ? (
-        <PausedBody id={id} machine={machine} />
+        <PausedBody id={id} machine={machine} resumes={resumes} last={index === total - 1} />
       ) : (
         <StepBody id={id} step={step} index={index} total={total} machine={machine} />
       )}

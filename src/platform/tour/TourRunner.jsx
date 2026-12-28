@@ -1,5 +1,5 @@
 // Entry of the lazy tour chunk: first-run gate, definition lookup, error isolation, progress persistence.
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { TourBoundary, TourLayer } from './TourLayer.jsx';
 import { createTourSettings, shouldStartTour } from './tour-settings.js';
 
@@ -32,6 +32,7 @@ export function TourRunner({
     /** @type {import('./tour-registry.js').TourDef | null} */ (null),
   );
   const [over, setOver] = useState(false);
+  const ended = useRef(false);
   const allowed = shouldStartTour(state, tourId, { explicit });
   useEffect(() => {
     if (!allowed) return undefined;
@@ -46,6 +47,8 @@ export function TourRunner({
   if (!tour || over) return null;
   /** @param {'completed' | 'dismissed'} how */
   const finish = (how) => {
+    if (ended.current) return;
+    ended.current = true;
     setOver(true);
     s.mark(tourId, how);
     onEnd?.(how);
