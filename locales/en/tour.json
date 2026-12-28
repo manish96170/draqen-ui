@@ -1,0 +1,12 @@
+{
+  "tour.card.announce.message": "Step {current} of {total}: {title}",
+  "tour.card.back.label": "Back",
+  "tour.card.close.aria": "Close tour",
+  "tour.card.done.label": "Done",
+  "tour.card.next.label": "Next",
+  "tour.card.paused.message": "This step is not available right now.",
+  "tour.card.progress.label": "{current} of {total}",
+  "tour.card.region.aria": "Product tour",
+  "tour.card.resume.label": "Resume tour",
+  "tour.card.skip_step.label": "Skip step"
+}

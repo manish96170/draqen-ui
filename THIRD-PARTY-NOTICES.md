@@ -1,6 +1,6 @@
 # Third-party notices: draqen-ui
 
-Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 29 runtime and 644 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
+Generated from package-lock.json by scripts/gen-third-party-notices.mjs (`npm run gen:notices`; CI runs `npm run check:notices`). 32 runtime and 644 dev-only distinct name/version entries. The `dev` flag of the lockfile decides the table; a build tool that a runtime package lists as a dependency or optional peer can appear under runtime without being in the shipped bundle. Licence strings come from the lockfile `license` fields (npm registry metadata); entries without one are read by hand in scripts/notices-data.json.
 
 Each component stays under its own licence; the Draqen Commercial Licence (see LICENSE) does not apply to them. Full licence texts are in each package's own LICENSE file (`node_modules/<name>/`). Copyright lines come from those files for packages listed in scripts/notices-data.json; other entries point to the package LICENSE file.
 
@@ -10,6 +10,9 @@ Attributions required (permissive licences): MIT and ISC (keep the copyright and
 
 | Package | Version | Licence | Copyright line |
 |---|---|---|---|
+| @floating-ui/core | 1.8.1 | MIT | see LICENSE in the package |
+| @floating-ui/dom | 1.8.1 | MIT | see LICENSE in the package |
+| @floating-ui/utils | 0.2.13 | MIT | see LICENSE in the package |
 | @internationalized/date | 3.12.4 | Apache-2.0 | Copyright 2019 Adobe |
 | @internationalized/number | 3.6.10 | Apache-2.0 | Copyright 2019 Adobe |
 | @internationalized/string | 3.2.10 | Apache-2.0 | Copyright 2019 Adobe |
