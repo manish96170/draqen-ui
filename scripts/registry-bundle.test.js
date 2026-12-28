@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { dqCss } from '../tools/vite-plugin-dq-css.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TMP = path.join(ROOT, 'tmp', 'bundle-test');
@@ -15,6 +16,8 @@ async function bundle(dev) {
   const result = await build({
     root: ROOT,
     configFile: false,
+    // features lazy-load pages that import ui-kit components, whose styles use the `?dq` suffix
+    plugins: [dqCss()],
     logLevel: 'silent',
     resolve: { alias: { '@': path.join(ROOT, 'src') } },
     define: { 'import.meta.env.DEV': String(dev) },
@@ -29,7 +32,10 @@ async function bundle(dev) {
   return outputs.map((o) => ('code' in o ? o.code : '')).join('\n');
 }
 
-describe('the _example feature in bundles', () => {
+// each test runs a full Vite build that now includes the kit, so CI runners need more than the 5 s default
+const BUILD_TIMEOUT = 60_000;
+
+describe('the _example feature in bundles', { timeout: BUILD_TIMEOUT }, () => {
   beforeAll(() => {
     spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'gen-feature-registry.mjs')], {
       stdio: 'inherit',

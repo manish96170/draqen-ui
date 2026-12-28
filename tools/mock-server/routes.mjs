@@ -1,6 +1,7 @@
 // Route table of the mock API: problem+json errors, a mock session, a few entity endpoints and the control
 // API (`/__mock/*`) with a latency and a failure knob. Pure: a request goes in, a response comes out.
 import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
+import { cyclesRoute } from './cycles.mjs';
 import { createState, issueToken } from './state.mjs';
 
 /** @typedef {import('./state.mjs').MockState} MockState */
@@ -41,6 +42,9 @@ const authorized = (s, req) => {
   const m = /^Bearer (.+)$/i.exec(req.headers.authorization ?? '');
   return Boolean(m && s.tokens.has(m[1]));
 };
+
+/** Any bearer token: a host-managed session brings its own token, which the mock cannot have issued. @param {MockRequest} req */
+const hasBearer = (req) => /^Bearer .+/i.test(req.headers.authorization ?? '');
 
 const SESSION = {
   user: { id: 'user-1', email: 'ada@example.test', name: 'Ada Lovelace' },
@@ -177,8 +181,18 @@ const API = {
   },
   'GET /me': (s, req) => (authorized(s, req) ? json(SESSION) : UNAUTH()),
   'GET /me/navigation': (s, req) =>
-    authorized(s, req)
-      ? json({ items: [{ id: 'example.nav', route: '/_example', group: 'dev' }] })
+    hasBearer(req)
+      ? json({
+          items: [{ id: 'example.nav', route: '/_example', group: 'dev' }],
+          sections: [
+            {
+              id: 'teams',
+              collapsed: false,
+              hidden: false,
+              teams: s.teams.map((t) => ({ ...t, items: [] })),
+            },
+          ],
+        })
       : UNAUTH(),
   'GET /me/prefs': (s, req) => (authorized(s, req) ? json(viewOf(s.prefs)) : UNAUTH()),
   'PATCH /me/prefs': patchPrefs,
@@ -203,6 +217,11 @@ export function handleApi(s, req) {
   }
   const route = API[`${req.method} ${sub}`];
   if (route) return route(s, req);
+  if (sub.startsWith('/cycles')) {
+    if (!hasBearer(req)) return UNAUTH();
+    const hit = cyclesRoute(s, req, sub);
+    if (hit) return hit;
+  }
   if (sub === '/issues' || sub.startsWith('/issues/'))
     return authorized(s, req) ? issuesRoute(s, req) : UNAUTH();
   return problem(404, 'not_found', `no mock for ${req.method} ${sub}`);

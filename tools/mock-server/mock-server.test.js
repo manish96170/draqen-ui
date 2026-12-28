@@ -179,3 +179,42 @@ test('prefs: an Idempotency-Key replays the first response without applying the 
   expect(again.body).toEqual(first.body);
   expect((await call('/v1/me/prefs', { token })).body.version).toBe(2);
 });
+
+test('cycles: list, create with overlap refusal, get, capacity, preview and delete rules', async () => {
+  const call = scoped();
+  const { access_token: token } = (await call('/v1/auth/session', { method: 'POST' })).body;
+  const list = await call('/v1/cycles?team_id=team-1&first=2', { token });
+  expect(list.body.nodes.map((/** @type {any} */ c) => c.number)).toEqual([3, 2]);
+  expect(list.body.page_info.has_next_page).toBe(true);
+  expect((await call('/v1/cycles?team_id=team-2', { token })).body.nodes).toEqual([]);
+  expect((await call('/v1/cycles', { token })).status).toBe(400);
+  expect((await call('/v1/cycles?team_id=team-1')).status).toBe(401);
+  const mine = (await call('/v1/cycles?team_id=team-1', { token })).body.nodes;
+  const clash = await call('/v1/cycles', {
+    method: 'POST',
+    token,
+    body: { team_id: 'team-1', starts_at: mine[0].starts_at, ends_at: mine[0].ends_at },
+  });
+  expect([clash.status, clash.body.code]).toEqual([409, 'cycle_overlap']);
+  const made = await call('/v1/cycles', {
+    method: 'POST',
+    token,
+    body: { team_id: 'team-2', starts_at: '2027-01-01T00:00:00Z', ends_at: '2027-01-15T00:00:00Z' },
+  });
+  expect([made.status, made.body.cycle.number, made.body.cycle.state]).toEqual([
+    201,
+    1,
+    'upcoming',
+  ]);
+  const id = made.body.cycle.id;
+  expect((await call(`/v1/cycles/${id}`, { token })).body.id).toBe(id);
+  expect((await call(`/v1/cycles/${id}/capacity`, { token })).body.rows).toEqual([]);
+  expect(
+    (await call(`/v1/cycles/${mine[1].id}/complete-preview`, { token })).body.unfinished_count,
+  ).toBe(5);
+  expect((await call(`/v1/cycles/${mine[1].id}`, { method: 'DELETE', token })).body.code).toBe(
+    'cycle_started',
+  );
+  expect((await call(`/v1/cycles/${id}`, { method: 'DELETE', token })).status).toBe(204);
+  expect((await call(`/v1/cycles/${id}`, { token })).status).toBe(404);
+});

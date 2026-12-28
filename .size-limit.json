@@ -39,10 +39,11 @@
       "dist/chunks/use-ime-safe-enter-*.js",
       "!dist/chunks/rac-PreferencesPage-*.js",
       "!dist/chunks/rac-{Appearance,Accessibility,Behaviour,Translation,Layout,Notifications,Shortcuts,Account}Section-*.js",
-      "!dist/chunks/rac-PrefField-*.js"
+      "!dist/chunks/rac-PrefField-*.js",
+      "!dist/chunks/*CyclesPage-*.js"
     ],
     "gzip": true,
-    "limit": "76.5 kB"
+    "limit": "84 kB"
   },
   {
     "name": "Preferences chunks (page, all sections, shared fields, services and catalog)",
@@ -55,6 +56,16 @@
     ],
     "gzip": true,
     "limit": "37.3 kB"
+  },
+  {
+    "name": "Cycles page chunks (lazy: page, drawer, dialogs and its generated API client)",
+    "path": [
+      "dist/chunks/*CyclesPage-*.js",
+      "dist/chunks/cycles-*.js",
+      "dist/chunks/navigation-*.js"
+    ],
+    "gzip": true,
+    "limit": "34 kB"
   },
   {
     "name": "settings shell (lazy loader and layout)",
