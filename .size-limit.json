@@ -41,7 +41,8 @@
       "!dist/chunks/rac-{Appearance,Accessibility,Behaviour,Translation,Layout,Notifications,Shortcuts,Account}Section-*.js",
       "!dist/chunks/rac-PrefField-*.js",
       "!dist/chunks/*CyclesPage-*.js",
-      "!dist/chunks/*AdminFieldsPage-*.js"
+      "!dist/chunks/*AdminFieldsPage-*.js",
+      "!dist/chunks/*ReleasesPage-*.js"
     ],
     "gzip": true,
     "limit": "91 kB"
@@ -83,6 +84,12 @@
     "path": "dist/chunks/*AdminWorkflowsPage-*.js",
     "gzip": true,
     "limit": "9 kB"
+  },
+  {
+    "name": "Releases page chunks (lazy: page, drawer, dialogs, issue scope and its generated versions client)",
+    "path": ["dist/chunks/*ReleasesPage-*.js", "dist/chunks/versions-*.js"],
+    "gzip": true,
+    "limit": "14 kB"
   },
   {
     "name": "settings shell (lazy loader and layout)",

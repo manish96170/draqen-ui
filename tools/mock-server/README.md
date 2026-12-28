@@ -12,6 +12,8 @@ The host token `mock:<email>` (dev, test and e2e builds only) adopts an identity
 | `planner` | `cycle.read`, `cycle.manage`, `cycle.complete` (Cycles page: create, delete, completion preview) |
 | `fieldadmin` | `field.definition.read`, `field.definition.manage`, `field.usage.read`, `field.config.read`, `field.config.edit` (Fields page: everything) |
 | `fieldreader` | `field.definition.read` (Fields page: read only) |
+| `relmanager` | `version.read`, `version.manage`, `release.read`, `release.manage` (Releases page: everything) |
+| `relreader` | `version.read`, `release.read` (Releases page: read only) |
 | anything else | none (a plain member who can only read) |
 
 ## Cycles
@@ -22,3 +24,7 @@ The host token `mock:<email>` (dev, test and e2e builds only) adopts an identity
 
 `fields.mjs` serves `GET/POST /v1/fields`, `GET/PATCH /v1/fields/{id}`, `PUT /v1/fields/{id}/options`, `POST /v1/fields/{id}/archive|restore`, `GET /v1/fields/{id}/usage`, `GET /v1/field-configs` (workspace matrix with a draft of two changed cells) and `DELETE /v1/field-configs/draft`. Three built-in fields, one role field and three custom fields (one archived) are seeded.
 `workflows.mjs` serves `GET/PATCH /v1/workflows/{id}` (draft ops `status.update`, `status.set_sla_pause`, `transition.upsert`; `expected_draft_version` and `Idempotency-Key` replay), `DELETE /v1/workflows/{id}/draft`, `POST /v1/workflows/{id}/validate|publish|archive|restore`, `GET /v1/gate-types` and `GET/PUT /v1/statuses/{id}/visibility`. One workflow, `00000000-0000-4000-8000-000000000a01` (Support, four statuses, three transitions), is seeded; the unmounted `listWorkflows` is not served.
+
+## Releases
+
+`versions.mjs` serves `GET/POST /v1/versions`, `GET/PATCH/DELETE /v1/versions/{id}` and `GET /v1/versions/{id}/issues` (`kind=fix|affects`). Four versions are seeded: Aurora 1.0 (released, cannot be deleted), Aurora 1.1 (in progress, team ENG, four fix issues), Aurora 2.0 (planned) and Legacy 0.9 (archived).

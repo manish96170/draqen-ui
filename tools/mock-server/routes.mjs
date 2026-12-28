@@ -4,6 +4,7 @@ import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
 import { cyclesRoute } from './cycles.mjs';
 import { fieldsRoute } from './fields.mjs';
 import { createState, issueToken } from './state.mjs';
+import { versionsRoute } from './versions.mjs';
 import { workflowsRoute } from './workflows.mjs';
 
 /** @typedef {import('./state.mjs').MockState} MockState */
@@ -202,6 +203,20 @@ const API = {
   'GET /teams': (s, req) => (authorized(s, req) ? json({ items: s.teams }) : UNAUTH()),
 };
 
+/** Bearer-guarded planning route groups, each dispatching to its own module; null when none matches. @param {MockState} s @param {MockRequest} req @param {string} sub @returns {MockResponse | null} */
+function planningRoute(s, req, sub) {
+  const groups =
+    /** @type {[RegExp, (s: MockState, r: MockRequest, p: string) => MockResponse | null][]} */ ([
+      [/^\/cycles/, cyclesRoute],
+      [/^\/(fields|field-configs)/, fieldsRoute],
+      [/^\/(workflows|statuses|gate-types)(\/|$)/, workflowsRoute],
+      [/^\/versions/, versionsRoute],
+    ]);
+  const group = groups.find(([re]) => re.test(sub));
+  if (!group) return null;
+  return hasBearer(req) ? group[1](s, req, sub) : UNAUTH();
+}
+
 /**
  * The `/v1` API. Counts the request, applies the failure knob, then dispatches. `/v1/problems/<status>`
  * always answers that status.
@@ -219,21 +234,8 @@ export function handleApi(s, req) {
   }
   const route = API[`${req.method} ${sub}`];
   if (route) return route(s, req);
-  if (sub.startsWith('/cycles')) {
-    if (!hasBearer(req)) return UNAUTH();
-    const hit = cyclesRoute(s, req, sub);
-    if (hit) return hit;
-  }
-  if (sub.startsWith('/fields') || sub.startsWith('/field-configs')) {
-    if (!hasBearer(req)) return UNAUTH();
-    const hit = fieldsRoute(s, req, sub);
-    if (hit) return hit;
-  }
-  if (/^\/(workflows|statuses|gate-types)(\/|$)/.test(sub)) {
-    if (!hasBearer(req)) return UNAUTH();
-    const hit = workflowsRoute(s, req, sub);
-    if (hit) return hit;
-  }
+  const planning = planningRoute(s, req, sub);
+  if (planning) return planning;
   if (sub === '/issues' || sub.startsWith('/issues/'))
     return authorized(s, req) ? issuesRoute(s, req) : UNAUTH();
   return problem(404, 'not_found', `no mock for ${req.method} ${sub}`);
