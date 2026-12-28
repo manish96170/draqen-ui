@@ -2,6 +2,15 @@ import { useT } from '@/platform';
 import { Button, DatePicker, Dialog, FormField, Input } from '@/ui-kit';
 import { useCreateCycle } from './use-create-cycle.js';
 
+/** Rendered only with a message, so the alert role is absent otherwise. @param {{ text: string }} props */
+function FormError({ text }) {
+  return text ? (
+    <p className="dq-cycles__muted" role="alert">
+      {text}
+    </p>
+  ) : null;
+}
+
 /** Create form over the generated `createCycle`.
  * @param {{ open: boolean, onOpenChange: (open: boolean) => void, teamId: string, onDone: () => unknown }} props */
 export function CreateCycleDialog({ open, onOpenChange, teamId, onDone }) {
@@ -62,11 +71,7 @@ export function CreateCycleDialog({ open, onOpenChange, teamId, onDone }) {
             min={form.starts ?? undefined}
           />
         </div>
-        {error && (
-          <p className="dq-cycles__muted" role="alert">
-            {error}
-          </p>
-        )}
+        <FormError text={error} />
       </form>
     </Dialog>
   );
