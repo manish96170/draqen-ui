@@ -269,6 +269,6 @@ describe('ReleasesPage', () => {
     expect(text(rowOf(host, 'Aurora 1.0'))).toContain('Nov 20, 2026');
     press('Enter', rowOf(host, 'Aurora 1.1'));
     await vi.waitFor(() => expect(layer.textContent).toContain('Release date Jan 15, 2027'));
-    expect(layer.textContent).toContain('Completed');
+    await vi.waitFor(() => expect(layer.textContent).toContain('Completed'));
   });
 });
