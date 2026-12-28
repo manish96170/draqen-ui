@@ -4,6 +4,7 @@
 /** @typedef {{ id: string, title: string, status: string, teamId: string, version: number }} Issue */
 
 import { seedCycles } from './cycles.mjs';
+import { seedVersions } from './versions.mjs';
 import { seedFields } from './fields.mjs';
 import { seedVisibility, seedWorkflow } from './workflows.mjs';
 import { createPrefsState } from '../../src/platform/prefs-ui/prefs-model.js';
@@ -28,6 +29,7 @@ export function createState() {
     teams: TEAMS,
     issues: seedIssues(12),
     cycles: /** @type {any[]} */ (seedCycles()),
+    versions: /** @type {any[]} */ (seedVersions()),
     fields: /** @type {any[]} */ (seedFields()),
     fieldDraft: 2,
     workflow: /** @type {any} */ (seedWorkflow()),
