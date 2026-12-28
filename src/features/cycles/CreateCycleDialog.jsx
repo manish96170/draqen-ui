@@ -62,9 +62,11 @@ export function CreateCycleDialog({ open, onOpenChange, teamId, onDone }) {
             min={form.starts ?? undefined}
           />
         </div>
-        <p className="dq-cycles__muted" role="alert">
-          {error}
-        </p>
+        {error && (
+          <p className="dq-cycles__muted" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </Dialog>
   );
