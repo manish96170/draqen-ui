@@ -32,7 +32,7 @@
     "limit": "32 kB"
   },
   {
-    "name": "lazy React Aria and shared interaction chunks (dialog, list, menu, modal, IME, popover, Tabs, IconButton and command query engine)",
+    "name": "lazy React Aria and shared interaction chunks (dialog, list, menu, modal, IME, popover, Tabs, IconButton and command query engine; 91 KB since the Fields page shares Select, Tabs and SearchBar code that used to sit in the Preferences and Cycles chunks)",
     "path": [
       "dist/chunks/rac-*.js",
       "dist/chunks/modal-layer-*.js",
@@ -40,10 +40,11 @@
       "!dist/chunks/rac-PreferencesPage-*.js",
       "!dist/chunks/rac-{Appearance,Accessibility,Behaviour,Translation,Layout,Notifications,Shortcuts,Account}Section-*.js",
       "!dist/chunks/rac-PrefField-*.js",
-      "!dist/chunks/*CyclesPage-*.js"
+      "!dist/chunks/*CyclesPage-*.js",
+      "!dist/chunks/*AdminFieldsPage-*.js"
     ],
     "gzip": true,
-    "limit": "84 kB"
+    "limit": "91 kB"
   },
   {
     "name": "Preferences chunks (page, all sections, shared fields, services and catalog)",
@@ -66,6 +67,16 @@
     ],
     "gzip": true,
     "limit": "34 kB"
+  },
+  {
+    "name": "Fields page chunks (lazy: page, drawer, dialogs, matrix and its generated API clients)",
+    "path": [
+      "dist/chunks/*AdminFieldsPage-*.js",
+      "dist/chunks/fields-*.js",
+      "dist/chunks/field-configs-*.js"
+    ],
+    "gzip": true,
+    "limit": "20 kB"
   },
   {
     "name": "settings shell (lazy loader and layout)",

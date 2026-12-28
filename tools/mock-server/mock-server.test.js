@@ -218,3 +218,38 @@ test('cycles: list, create with overlap refusal, get, capacity, preview and dele
   expect((await call(`/v1/cycles/${id}`, { method: 'DELETE', token })).status).toBe(204);
   expect((await call(`/v1/cycles/${id}`, { token })).status).toBe(404);
 });
+
+test('fields: list with filters, create with duplicate refusal, patch with version check, archive, usage and matrix', async () => {
+  const call = scoped();
+  const { access_token: token } = (await call('/v1/auth/session', { method: 'POST' })).body;
+  const active = (await call('/v1/fields', { token })).body.nodes;
+  expect(active.some((/** @type {any} */ f) => f.archived)).toBe(false);
+  const all = (await call('/v1/fields?include_archived=true', { token })).body.nodes;
+  expect(all.length).toBe(active.length + 1);
+  expect((await call('/v1/fields?kind=role', { token })).body.nodes).toHaveLength(1);
+  expect((await call('/v1/fields')).status).toBe(401);
+  const body = { key: 'region', type: 'select', name_i18n: { en: 'Region' } };
+  const made = await call('/v1/fields', { method: 'POST', token, body });
+  expect([made.status, made.body.kind]).toEqual([201, 'custom']);
+  expect((await call('/v1/fields', { method: 'POST', token, body })).body.code).toBe('duplicate');
+  const id = made.body.id;
+  const stale = await call(`/v1/fields/${id}`, {
+    method: 'PATCH',
+    token,
+    body: { expected_version: 9, name_i18n: { en: 'Area' } },
+  });
+  expect(stale.body.code).toBe('version_conflict');
+  const patched = await call(`/v1/fields/${id}`, {
+    method: 'PATCH',
+    token,
+    body: { expected_version: 1, name_i18n: { en: 'Area' } },
+  });
+  expect([patched.body.name_i18n.en, patched.body.version]).toEqual(['Area', 2]);
+  const archived = await call(`/v1/fields/${id}/archive`, { method: 'POST', token });
+  expect(archived.body.archived).toBe(true);
+  expect((await call(`/v1/fields/${id}/usage`, { token })).body.issues_with_value.count).toBe(0);
+  const matrix = (await call('/v1/field-configs?scope=workspace', { token })).body;
+  expect(matrix.draft.changed_cells).toBe(2);
+  expect((await call('/v1/field-configs/draft', { method: 'DELETE', token })).status).toBe(204);
+  expect((await call('/v1/field-configs?scope=workspace', { token })).body.draft).toBeNull();
+});
