@@ -6,8 +6,8 @@ import { useCustomerAction } from './use-customer-action.js';
 import { useMutation } from './use-query.js';
 
 /** Form state and submit of the create and edit dialog: `createCustomer`, or `updateCustomer` with `expected_version`.
- * @param {{ customer: import('./customers-model.js').Customer | null, onSaved: () => void }} o */
-export function useCustomerForm({ customer, onSaved }) {
+ * @param {{ customer: import('./customers-model.js').Customer | null, onSaved: () => void, onStale?: () => unknown }} o */
+export function useCustomerForm({ customer, onSaved, onStale }) {
   const t = useT();
   const create = useMutation(customersApi.createCustomer);
   const update = useMutation(customersApi.updateCustomer);
@@ -21,6 +21,9 @@ export function useCustomerForm({ customer, onSaved }) {
   const act = useCustomerAction(
     customer ? 'customers.edit.done.toast' : 'customers.create.done.toast',
     onSaved,
+    (e) => {
+      if (customer && e?.code === 'conflict') void onStale?.();
+    },
   );
   const set = (/** @type {Partial<typeof form>} */ p) => setForm({ ...form, ...p });
   const body = customer ? patchBody(customer, form) : createBody(form);

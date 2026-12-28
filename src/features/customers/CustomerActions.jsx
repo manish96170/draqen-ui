@@ -13,8 +13,8 @@ const labelsOf = (t) =>
 
 /** Buttons of the detail drawer. Edit and archive are real; merging, import, the health explanation and tier admin are
  * disabled with a stated reason until the page reads them.
- * @param {{ customer: import('./customers-model.js').Customer, permissions: string[], onChanged: () => unknown, onClose: () => void }} props */
-export function CustomerActions({ customer, permissions, onChanged, onClose }) {
+ * @param {{ customer: import('./customers-model.js').Customer, permissions: string[], onChanged: () => unknown, onClose: () => void, onStale: () => unknown }} props */
+export function CustomerActions({ customer, permissions, onChanged, onClose, onStale }) {
   const t = useT();
   const [dialog, setDialog] = useState(/** @type {null | 'edit' | 'archive'} */ (null));
   const archived = customer.status === 'archived';
@@ -42,6 +42,7 @@ export function CustomerActions({ customer, permissions, onChanged, onClose }) {
           customer={customer}
           onClose={() => setDialog(null)}
           onDone={onChanged}
+          onStale={onStale}
         />
       )}
       {dialog === 'archive' && (

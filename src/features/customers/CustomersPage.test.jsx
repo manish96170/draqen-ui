@@ -203,12 +203,15 @@ describe('CustomersPage', () => {
     expect(post?.headers?.['Idempotency-Key']).toBeTruthy();
   });
 
-  it('edit sends expected_version, reuses the key for an unchanged retry and takes a new one when the body changes', async () => {
-    let n = 0;
+  it('after a 409 the edit refetches the customer and retries with the fresh expected_version and a new key', async () => {
+    let current = 1;
     const routes = {
       ...detail,
-      'PATCH /customers/c1': () =>
-        ++n < 3 ? apiError(409, 'conflict') : { customer: ACME, success: true },
+      'GET /customers/c1': () => ({ customer: { ...ACME, version: current }, success: true }),
+      'PATCH /customers/c1': (/** @type {any} */ o) =>
+        o.body.expected_version === current
+          ? { customer: { ...ACME, version: current + 1 }, success: true }
+          : apiError(409, 'conflict'),
     };
     const { host, layer, calls } = await mountCustomers({ routes, permissions: EDIT });
     await vi.waitFor(() => expect(rowOf(host, 'Acme Corp')).toBeTruthy());
@@ -216,21 +219,37 @@ describe('CustomersPage', () => {
     await vi.waitFor(() => expect(button(layer, /^Edit$/)).toBeTruthy());
     click(button(layer, /^Edit$/));
     await vi.waitFor(() => expect(layer.textContent).toContain('Save changes'));
+    current = 2;
     click(button(layer, /Save changes/));
-    await vi.waitFor(() => expect(layer.textContent).toContain('Someone else changed'));
-    click(button(layer, /Save changes/));
-    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(2));
+    await vi.waitFor(() => expect(layer.textContent).toContain('latest version is loaded'));
+    await vi.waitFor(() =>
+      expect(
+        calls.filter((c) => c.method === 'GET' && c.path === '/customers/c1').length,
+      ).toBeGreaterThan(1),
+    );
     await vi.waitFor(() =>
       expect(button(layer, /Save changes/).getAttribute('aria-busy')).toBeNull(),
     );
-    const inputs = [...layer.querySelectorAll('input')];
-    type(/** @type {HTMLInputElement} */ (inputs.find((i) => i.value === 'Acme Corp')), 'Acme Inc');
     click(button(layer, /Save changes/));
-    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(3));
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'PATCH')).toHaveLength(2));
     const patches = calls.filter((c) => c.method === 'PATCH');
-    expect(patches[0].body).toMatchObject({ expected_version: 1, name: 'Acme Corp' });
-    expect(patches[0].headers['Idempotency-Key']).toBe(patches[1].headers['Idempotency-Key']);
-    expect(patches[2].headers['Idempotency-Key']).not.toBe(patches[0].headers['Idempotency-Key']);
+    expect(patches[0].body.expected_version).toBe(1);
+    expect(patches[1].body.expected_version).toBe(2);
+    expect(patches[1].headers['Idempotency-Key']).not.toBe(patches[0].headers['Idempotency-Key']);
+  });
+
+  it('opening the drawer asks only for the active tab, gates include like the list, and fetches a tab on first use', async () => {
+    const { host, layer, calls } = await mountCustomers({ routes: detail, permissions: EDIT });
+    await vi.waitFor(() => expect(rowOf(host, 'Acme Corp')).toBeTruthy());
+    press('Enter', rowOf(host, 'Acme Corp'));
+    await vi.waitFor(() => expect(layer.textContent).toContain('ada@acme.example.test'));
+    const paths = calls.map((c) => c.path);
+    expect(paths).toContain('/customers/c1/contacts');
+    expect(paths).not.toContain('/customers/c1/domains');
+    expect(paths).not.toContain('/customers/c1/notes');
+    expect(calls.find((c) => c.path === '/customers/c1')?.query?.include).toBe('tier');
+    click([...layer.querySelectorAll('[role="tab"]')].find((x) => text(x) === 'Notes') ?? layer);
+    await vi.waitFor(() => expect(calls.map((c) => c.path)).toContain('/customers/c1/notes'));
   });
 
   it('archives after confirmation and reloads', async () => {

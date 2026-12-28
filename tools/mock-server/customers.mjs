@@ -6,6 +6,8 @@
 /** @typedef {import('./routes.mjs').MockRequest} MockRequest */
 /** @typedef {import('./routes.mjs').MockResponse} MockResponse */
 
+import { profileOf } from '../../src/features/auth/gate/mock-provider.js';
+
 const STAMP = '2026-11-01T00:00:00Z';
 const COMMON = { 'content-type': 'application/problem+json' };
 const TIER = '00000000-0000-4000-8000-000000000b01';
@@ -67,6 +69,22 @@ export function seedCustomers() {
   return [...named, ...filler];
 }
 
+/** Permissions of the bearer: a `mock:<email>` host token adopts that identity, any other token holds none. @param {MockRequest} req @returns {string[]} */
+const permsOf = (req) => {
+  const m = /^Bearer mock:(.+)$/i.exec(req.headers.authorization ?? '');
+  return m ? profileOf(m[1]).permissions : [];
+};
+
+/** ARR is returned only to a caller with customer.financial.read who asked for `include=financial`. @param {MockRequest} req @param {any} c */
+function shape(req, c) {
+  const allowed =
+    permsOf(req).includes('customer.financial.read') &&
+    (req.query.get('include') ?? '').split(',').includes('financial');
+  if (allowed) return c;
+  const { arr: _arr, arr_base: _base, ...rest } = c;
+  return rest;
+}
+
 /** @param {MockState} s */
 const live = (s) => s.customers.filter((c) => !c.deleted);
 
@@ -96,7 +114,7 @@ function list(s, req) {
   return {
     status: 200,
     body: {
-      nodes: rows.slice(start, end),
+      nodes: rows.slice(start, end).map((c) => shape(req, c)),
       page_info: {
         end_cursor: end < rows.length ? String(end) : null,
         has_next_page: end < rows.length,
@@ -119,7 +137,10 @@ function create(s, req) {
     tier_id: b.tier_id ?? TIER,
   });
   s.customers.push(made);
-  return { status: 201, body: { customer: made, last_sync_id: s.customers.length, success: true } };
+  return {
+    status: 201,
+    body: { customer: shape(req, made), last_sync_id: s.customers.length, success: true },
+  };
 }
 
 /** @param {MockRequest} req @param {any} c @returns {MockResponse} */
@@ -130,7 +151,7 @@ function patch(req, c) {
   if (b.name !== undefined && !String(b.name).trim()) return fail(422, 'validation_failed');
   for (const k of ['name', 'website_url', 'status', 'tier_id']) if (b[k] !== undefined) c[k] = b[k];
   c.version += 1;
-  return { status: 200, body: { customer: c, last_sync_id: c.version, success: true } };
+  return { status: 200, body: { customer: shape(req, c), last_sync_id: c.version, success: true } };
 }
 
 const PEOPLE = [
@@ -222,11 +243,15 @@ function one(s, req, id, sub) {
     c.status = 'archived';
     c.archived_at = STAMP;
     c.version += 1;
-    return { status: 200, body: { customer: c, last_sync_id: c.version, success: true } };
+    return {
+      status: 200,
+      body: { customer: shape(req, c), last_sync_id: c.version, success: true },
+    };
   }
   if (sub && req.method === 'GET') return related(c, sub);
   if (sub) return fail(404, 'not_found');
-  if (req.method === 'GET') return { status: 200, body: { customer: c, success: true } };
+  if (req.method === 'GET')
+    return { status: 200, body: { customer: shape(req, c), success: true } };
   return req.method === 'PATCH' ? patch(req, c) : fail(404, 'not_found');
 }
 

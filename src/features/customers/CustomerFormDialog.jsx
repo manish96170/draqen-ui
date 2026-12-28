@@ -42,11 +42,12 @@ function CustomerFields({ form, set }) {
 }
 
 /** Create (no `customer`) or edit form. Mounted only while open, so it starts from the current customer.
- * @param {{ customer: import('./customers-model.js').Customer | null, onClose: () => void, onDone: () => unknown }} props */
-export function CustomerFormDialog({ customer, onClose, onDone }) {
+ * @param {{ customer: import('./customers-model.js').Customer | null, onClose: () => void, onDone: () => unknown, onStale?: () => unknown }} props */
+export function CustomerFormDialog({ customer, onClose, onDone, onStale }) {
   const t = useT();
   const f = useCustomerForm({
     customer,
+    onStale,
     onSaved: () => {
       onClose();
       void onDone();

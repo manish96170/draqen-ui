@@ -42,7 +42,7 @@
   "customers.empty.filtered.title": "No customers match",
   "customers.empty.readonly.body": "Ask a customer manager to create one.",
   "customers.empty.title": "No customers yet",
-  "customers.error.conflict.body": "Someone else changed this customer. Close it and open it again.",
+  "customers.error.conflict.body": "Someone else changed this customer. The latest version is loaded; check your changes and save again.",
   "customers.error.entitlement.body": "Customers are not part of your plan.",
   "customers.error.forbidden.body": "You do not have permission to do this.",
   "customers.error.generic.body": "Something went wrong. Try again.",

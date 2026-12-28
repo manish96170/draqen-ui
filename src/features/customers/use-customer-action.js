@@ -5,8 +5,8 @@ import { errorText } from './customers-model.js';
 
 /** Runs `work(idempotencyKey)` with a busy flag and a mapped error. One key per logical attempt: a retry after a
  * failure resends it only while the body is unchanged (a changed body gets a new key), a success makes the next one.
- * @param {string} doneKey toast text key @param {() => void} onDone */
-export function useCustomerAction(doneKey, onDone) {
+ * @param {string} doneKey toast text key @param {() => void} onDone @param {(e: any) => void} [onFail] */
+export function useCustomerAction(doneKey, onDone, onFail) {
   const t = useT();
   const toast = useToast();
   const [error, setError] = useState('');
@@ -35,6 +35,7 @@ export function useCustomerAction(doneKey, onDone) {
       return true;
     } catch (e) {
       setError(errorText(t, e));
+      onFail?.(e);
       return false;
     } finally {
       setBusy(false);

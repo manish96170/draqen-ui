@@ -23,10 +23,13 @@ export const FINANCIAL = 'customer.financial.read';
 /** @param {Filters} f */
 export const isFiltered = (f) => f.q.trim() !== '' || f.state !== NO_FILTERS.state;
 
+/** The `include` csv of the list and the detail: financial fields only for callers who may read them. @param {string[]} permissions */
+export const includeOf = (permissions) =>
+  permissions.includes(FINANCIAL) ? 'tier,financial' : 'tier';
+
 /** The arguments of listCustomers. Archived customers are only fetched for the "all" and "archived" states.
  * @param {Filters} f @param {string[]} permissions @param {string} [after] */
 export function listArgs(f, permissions, after) {
-  const money = permissions.includes(FINANCIAL);
   return {
     first: 50,
     count: true,
@@ -35,7 +38,7 @@ export function listArgs(f, permissions, after) {
     orderBy: /** @type {any} */ (f.orderBy),
     orderDir: f.orderDir,
     includeArchived: f.state === 'all' || f.state === 'archived',
-    include: money ? 'tier,financial' : 'tier',
+    include: includeOf(permissions),
   };
 }
 

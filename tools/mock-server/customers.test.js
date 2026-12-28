@@ -69,3 +69,27 @@ test('customers: list with search, sort and keyset paging, create, patch with ve
   expect((await call(`/v1/customers/${acme}/summary`, { token })).body.open_issue_count).toBe(5);
   expect((await call('/v1/customers/nope', { token })).status).toBe(404);
 });
+
+test('customers: ARR only for customer.financial.read together with include=financial; stale expected_version is refused', async () => {
+  const get = async (/** @type {string} */ who, /** @type {string} */ path) =>
+    (await call(`/v1/customers${path}`, { token: `mock:${who}@example.test` })).body;
+  const listed = async (/** @type {string} */ who, /** @type {string} */ inc) =>
+    (await get(who, `?q=acme&include=${inc}`)).nodes[0];
+  expect((await listed('custmanager', 'tier,financial')).arr_base).toBeTruthy();
+  expect((await listed('custmanager', 'tier')).arr_base).toBeUndefined();
+  expect((await listed('custreader', 'tier,financial')).arr_base).toBeUndefined();
+  const id = (await listed('custreader', 'tier,financial')).id;
+  const one = await get('custreader', `/${id}?include=tier,financial`);
+  expect(one.customer.arr_base).toBeUndefined();
+  const token = 'mock:custmanager@example.test';
+  const patch = (/** @type {number} */ v) =>
+    call(`/v1/customers/${id}`, {
+      method: 'PATCH',
+      token,
+      body: { expected_version: v, name: 'Acme Corp' },
+    });
+  expect((await patch(7)).body.code).toBe('conflict');
+  expect((await patch(1)).status).toBe(200);
+  expect((await patch(1)).status).toBe(409);
+  expect((await patch(2)).status).toBe(200);
+});

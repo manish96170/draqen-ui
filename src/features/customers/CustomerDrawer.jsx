@@ -3,7 +3,7 @@ import { Banner, Chip, Drawer, EmptyState, Skeleton, StatTile } from '@/ui-kit';
 import { customersApi } from './api.js';
 import { CustomerActions } from './CustomerActions.jsx';
 import { CustomerRelated } from './CustomerRelated.jsx';
-import { FINANCIAL, customerOf } from './customers-model.js';
+import { FINANCIAL, customerOf, includeOf } from './customers-model.js';
 import { HealthChip, money } from './CustomersTable.jsx';
 import { statusLabel } from './CustomersToolbar.jsx';
 import { useQuery } from './use-query.js';
@@ -72,7 +72,7 @@ export function CustomerDrawer({ id, permissions, onClose, onChanged }) {
   const t = useT();
   const q = useQuery(
     customersApi.getCustomer,
-    { customerId: id, include: 'tier,financial' },
+    { customerId: id, include: includeOf(permissions) },
     { skip: !id },
   );
   const c = customerOf(q.data);
@@ -106,6 +106,7 @@ export function CustomerDrawer({ id, permissions, onClose, onChanged }) {
             permissions={permissions}
             onClose={onClose}
             onChanged={change}
+            onStale={q.refetch}
           />
         </div>
       )}
