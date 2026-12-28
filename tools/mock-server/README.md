@@ -21,3 +21,4 @@ The host token `mock:<email>` (dev, test and e2e builds only) adopts an identity
 ## Fields
 
 `fields.mjs` serves `GET/POST /v1/fields`, `GET/PATCH /v1/fields/{id}`, `PUT /v1/fields/{id}/options`, `POST /v1/fields/{id}/archive|restore`, `GET /v1/fields/{id}/usage`, `GET /v1/field-configs` (workspace matrix with a draft of two changed cells) and `DELETE /v1/field-configs/draft`. Three built-in fields, one role field and three custom fields (one archived) are seeded.
+`workflows.mjs` serves `GET/PATCH /v1/workflows/{id}` (draft ops `status.update`, `status.set_sla_pause`, `transition.upsert`; `expected_draft_version` and `Idempotency-Key` replay), `DELETE /v1/workflows/{id}/draft`, `POST /v1/workflows/{id}/validate|publish|archive|restore`, `GET /v1/gate-types` and `GET/PUT /v1/statuses/{id}/visibility`. One workflow, `00000000-0000-4000-8000-000000000a01` (Support, four statuses, three transitions), is seeded; the unmounted `listWorkflows` is not served.

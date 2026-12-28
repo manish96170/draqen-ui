@@ -9,7 +9,7 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const DEFAULT_EMAIL = 'member@example.test';
 
-/** Permission atoms by mock identity; `planner` holds the cycle atoms; `fieldadmin` and `fieldreader` the field atoms. */
+/** Permission atoms by mock identity; `planner` holds the cycle atoms; `fieldadmin` and `fieldreader` the field atoms; `wfadmin` and `wfreader` the workflow atoms. */
 const PERMISSIONS = /** @type {Record<string, string[]>} */ ({
   admin: ['workspace.admin', 'admin.access'],
   multi: ['workspace.admin', 'admin.access'],
@@ -22,6 +22,17 @@ const PERMISSIONS = /** @type {Record<string, string[]>} */ ({
     'field.config.edit',
   ],
   fieldreader: ['field.definition.read'],
+  wfadmin: [
+    'workflow.read',
+    'workflow.edit',
+    'workflow.transitions.edit',
+    'workflow.publish',
+    'workflow.status.visibility.manage',
+    'gate.read',
+    'gate.manage',
+    'sla.policy.manage',
+  ],
+  wfreader: ['workflow.read', 'gate.read'],
 });
 
 /** @param {string} email @returns {Profile} */
