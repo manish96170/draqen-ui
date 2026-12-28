@@ -11,6 +11,11 @@ const scopeText = (t, kind, part) =>
   // i18n-key: releases.issues.fix.aria, releases.issues.fix.label, releases.issues.affects.aria, releases.issues.affects.label
   t(`releases.issues.${kind}.${part}`);
 
+/** @param {ReturnType<typeof useT>} t @param {string} c */
+const categoryLabel = (t, c) =>
+  // i18n-key: releases.issues.category.backlog.label, releases.issues.category.unstarted.label, releases.issues.category.in_progress.label, releases.issues.category.completed.label, releases.issues.category.canceled.label, releases.issues.category.triage.label
+  t(`releases.issues.category.${c}.label`);
+
 /** @param {{ id: string, kind: 'fix' | 'affects' }} props */
 function Scope({ id, kind }) {
   const t = useT();
@@ -32,7 +37,7 @@ function Scope({ id, kind }) {
       render: (/** @type {any} */ i) => (
         <Chip
           tone={i.status_category === 'completed' ? 'success' : 'neutral'}
-          label={i.status_category.replace('_', ' ')}
+          label={categoryLabel(t, i.status_category)}
         />
       ),
     },

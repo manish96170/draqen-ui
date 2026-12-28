@@ -26,7 +26,9 @@ export function DeleteReleaseDialog({ release, onClose, onDeleted }) {
           <Button
             variant="danger"
             loading={act.busy}
-            onPress={() => act.submit(() => del({ id: release.id }), { name: release.name })}
+            onPress={() =>
+              act.submit(() => del({ id: release.id }), { name: release.name }, { id: release.id })
+            }
           >
             {t('releases.delete.confirm.label')}
           </Button>

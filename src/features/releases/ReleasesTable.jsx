@@ -39,7 +39,9 @@ function columnsOf(t, fmt, teams) {
       id: 'date',
       header: t('releases.col.date.label'),
       render: (/** @type {any} */ v) =>
-        v.release_date ? fmt.date(new Date(v.release_date)) : t('releases.col.no_date.label'),
+        v.release_date
+          ? fmt.dateOnly(v.release_date.slice(0, 10))
+          : t('releases.col.no_date.label'),
     },
     {
       id: 'progress',

@@ -28,7 +28,9 @@ function Body({ release, teams, permissions, onClose, onChanged }) {
       <p className="dq-releases__muted">
         <Chip tone="neutral" label={stateLabel(t, release.state)} />{' '}
         {release.release_date
-          ? t('releases.detail.date.label', { date: fmt.date(new Date(release.release_date)) })
+          ? t('releases.detail.date.label', {
+              date: fmt.dateOnly(release.release_date.slice(0, 10)),
+            })
           : t('releases.detail.no_date.label')}
       </p>
       {release.description && <p>{release.description}</p>}

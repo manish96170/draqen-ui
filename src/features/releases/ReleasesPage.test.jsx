@@ -219,4 +219,56 @@ describe('ReleasesPage', () => {
     expect(patches[0].body).toMatchObject({ expected_version: 1, name: 'Aurora 1.1' });
     expect(patches[0].headers['Idempotency-Key']).toBe(patches[1].headers['Idempotency-Key']);
   });
+
+  it('a retry after a failure sends a new Idempotency-Key when the body changed', async () => {
+    let n = 0;
+    const routes = {
+      ...base,
+      'POST /versions': () =>
+        ++n < 3
+          ? apiError(409, 'version_name_taken')
+          : { version: release('r9', 'C', 'planned'), success: true },
+    };
+    const { host, layer, calls } = await mountReleases({ routes, permissions: MANAGE });
+    await vi.waitFor(() => expect(button(host, /New release/)).toBeTruthy());
+    click(button(host, /New release/));
+    await vi.waitFor(() => expect(layer.querySelector('input')).toBeTruthy());
+    const type = (/** @type {string} */ v) => {
+      const input = /** @type {HTMLInputElement} */ (layer.querySelector('input'));
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      act(() => {
+        set?.call(input, v);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    };
+    type('A');
+    click(button(layer, /^Create release$/));
+    await vi.waitFor(() => expect(layer.textContent).toContain('already exists'));
+    click(button(layer, /^Create release$/));
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'POST')).toHaveLength(2));
+    await vi.waitFor(() =>
+      expect(button(layer, /^Create release$/).getAttribute('aria-busy')).toBeNull(),
+    );
+    type('B');
+    click(button(layer, /^Create release$/));
+    await vi.waitFor(() => expect(calls.filter((c) => c.method === 'POST')).toHaveLength(3));
+    const keys = calls.filter((c) => c.method === 'POST').map((c) => c.headers['Idempotency-Key']);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+
+  it('formats a date-only release date without shifting the day, and translates the status', async () => {
+    const routes = {
+      ...base,
+      'GET /versions/r2': LIST.nodes[1],
+      'GET /versions/r2/issues': ISSUES,
+    };
+    const { host, layer } = await mountReleases({ routes });
+    await vi.waitFor(() => expect(rowOf(host, 'Aurora 1.1')).toBeTruthy());
+    expect(text(rowOf(host, 'Aurora 1.1'))).toContain('Jan 15, 2027');
+    expect(text(rowOf(host, 'Aurora 1.0'))).toContain('Nov 20, 2026');
+    press('Enter', rowOf(host, 'Aurora 1.1'));
+    await vi.waitFor(() => expect(layer.textContent).toContain('Release date Jan 15, 2027'));
+    expect(layer.textContent).toContain('Completed');
+  });
 });
