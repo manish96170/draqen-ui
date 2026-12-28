@@ -1,5 +1,6 @@
 # features/admin-fields
 
-Owner feature: F06 (docs/features/F06-*.md, section 9 UI design).
-Contents (created by that feature's work units): `feature.js` (routes, entities, shortcuts), `shortcuts.json`, `i18n/<lang>.json`, components <= 150 lines.
-Import only `@/platform` and `@/ui-kit`; never another feature (Biome `noRestrictedImports` and the `no-cross-feature-import` plugin).
+Owner feature: F06 (docs/features/F06-*.md, section 9 UI design). Route `/admin/fields`, guarded by `field.definition.read`.
+Built: field catalogue with search and kind, type and status filters (`listFields`), create (`createField`), detail drawer (`getField`, `getFieldUsage`), edit (`updateField` with `expected_version`, `putFieldOptions` for selects), archive and restore (`archiveField`, `restoreField`), read-only configuration matrix per workspace or team (`getFieldConfigMatrix`) and discard of the pending draft (`discardFieldConfigDraft`). Gated with `PermissionGate` (`field.definition.manage`, `field.usage.read`, `field.config.read`, `field.config.edit`).
+Not mounted in the API yet, so shown disabled with "Not available yet": change type (`convertFieldPreview`, `convertField`), backfill (`backfillField`), change jobs (`getFieldChangeJob`, `cancelFieldChangeJob`, `rollbackFieldChangeJob`). Matrix editing, validate, publish, versions, role access and the create-config preview (`putFieldConfigCells`, `validateFieldConfigDraft`, `publishFieldConfigDraft`, `listFieldConfigVersions`, `restoreFieldConfigVersion`, `getRoleFieldAccess`, `getCreateConfig`, `getIssueFieldConfig`) are not on this page yet.
+Uses only the generated client (`generated/fields.ts`, `generated/field-configs.ts`, `generated/navigation.ts` for the team list), loaded from the lazy page chunk. Import only `@/platform` and `@/ui-kit`; never another feature (Biome `noRestrictedImports` and the `no-cross-feature-import` plugin).

@@ -2,6 +2,7 @@
 // API (`/__mock/*`) with a latency and a failure knob. Pure: a request goes in, a response comes out.
 import { applyPatch, viewOf } from '../../src/platform/prefs-ui/prefs-model.js';
 import { cyclesRoute } from './cycles.mjs';
+import { fieldsRoute } from './fields.mjs';
 import { createState, issueToken } from './state.mjs';
 
 /** @typedef {import('./state.mjs').MockState} MockState */
@@ -220,6 +221,11 @@ export function handleApi(s, req) {
   if (sub.startsWith('/cycles')) {
     if (!hasBearer(req)) return UNAUTH();
     const hit = cyclesRoute(s, req, sub);
+    if (hit) return hit;
+  }
+  if (sub.startsWith('/fields') || sub.startsWith('/field-configs')) {
+    if (!hasBearer(req)) return UNAUTH();
+    const hit = fieldsRoute(s, req, sub);
     if (hit) return hit;
   }
   if (sub === '/issues' || sub.startsWith('/issues/'))
