@@ -91,6 +91,10 @@ export const TourCard = forwardRef(function TourCard(
   ref,
 ) {
   const t = useT();
+  // The name is the step title as a plain string: aria-labelledby on this card crashes the Firefox content process
+  // under axe-core's aria-dialog-name rule (found by CI e2e-browsers).
+  const text = t; // step keys are data from tour definitions, not literals (see StepBody)
+  const title = paused ? '' : text(step.titleKey);
   return (
     <div
       className="dq-tour__card"
@@ -98,8 +102,7 @@ export const TourCard = forwardRef(function TourCard(
       id={id}
       role="dialog"
       aria-modal="false"
-      aria-label={paused ? t('tour.card.region.aria') : undefined}
-      aria-labelledby={paused ? undefined : `${id}-t`}
+      aria-label={paused ? t('tour.card.region.aria') : title}
       aria-describedby={`${id}-b`}
       tabIndex={-1}
       dir={dir}
