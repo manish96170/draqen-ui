@@ -9,6 +9,13 @@
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const DEFAULT_EMAIL = 'member@example.test';
 
+/** Permission atoms by mock identity; `planner` holds the cycle atoms. */
+const PERMISSIONS = /** @type {Record<string, string[]>} */ ({
+  admin: ['workspace.admin', 'admin.access'],
+  multi: ['workspace.admin', 'admin.access'],
+  planner: ['cycle.read', 'cycle.manage', 'cycle.complete'],
+});
+
 /** @param {string} email @returns {Profile} */
 export function profileOf(email) {
   const name = email.split('@')[0];
@@ -26,7 +33,7 @@ export function profileOf(email) {
           ]
         : [{ id: 'wsp_demo', name: 'Demo workspace' }],
     memberType: name === 'customer' ? 'customer' : name === 'admin' ? 'admin' : 'member',
-    permissions: name === 'admin' || name === 'multi' ? ['workspace.admin', 'admin.access'] : [],
+    permissions: PERMISSIONS[name] ?? [],
     entitlements: [],
   };
 }

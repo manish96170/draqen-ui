@@ -3,6 +3,7 @@
 
 /** @typedef {{ id: string, title: string, status: string, teamId: string, version: number }} Issue */
 
+import { seedCycles } from './cycles.mjs';
 import { createPrefsState } from '../../src/platform/prefs-ui/prefs-model.js';
 
 const TEAMS = [
@@ -24,6 +25,7 @@ export function createState() {
   return {
     teams: TEAMS,
     issues: seedIssues(12),
+    cycles: /** @type {any[]} */ (seedCycles()),
     idempotent: /** @type {Map<string, { status: number, body: unknown }>} */ (new Map()),
     prefs: createPrefsState({ locked: ['density'] }),
     tokens: /** @type {Set<string>} */ (new Set()),
